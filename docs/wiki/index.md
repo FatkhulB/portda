@@ -7,7 +7,7 @@ On 2026-11-28 (Task 1 foundation following base commit `ef6c3c3`), this Chief-of
 ## Categorized Wiki Index
 
 ### Governance & Decisions
-- [decisions.md](decisions.md) — Dated log of the 8 locked `/grill-me` product/engineering decisions and pre-flight rulings established on 2026-11-28.
+- [decisions.md](decisions.md) — Dated log of the 8 locked `/grill-me` decisions, pre-flight & Task 1 Q7 CV rulings, and Task 2 RED baseline evidence + `math-da-case-study` skill decision recorded on 2026-11-28.
 
 ### Candidate Ground Truth
 - [profile-facts.md](profile-facts.md) — Verified identity, education, 4 CV organizational roles, skills, 10 Dicoding/DQLab certificate URLs, and strict privacy exclusions audited on 2026-11-28.

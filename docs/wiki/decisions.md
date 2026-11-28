@@ -22,3 +22,17 @@
 - **On 2026-11-28, base git commit ruling:** An initial empty commit `ef6c3c3` (`chore: initialize portfolio-da repository`) was created before Task 1 so `BASE..HEAD` diffs operate cleanly across all tasks.
 - **On 2026-11-28, canonical paths vs. isolated test paths ruling:** Downstream pipeline modules (`build_ecommerce_db`, `run_case1`, `generate_experiment_csv`, `run_case2`, `generate_credit_csv`, `run_case3`, `run_case4`) were specified to use canonical `data/` defaults when invoked by `pipelines/run_all.py` while accepting explicit path arguments so `pytest` runs (`tmp_path`) never pollute committed `data/` outputs.
 - **On 2026-11-28, frontend/backend key pinning ruling:** Exact `charts` and `tables` JSON keys were specified to be pinned across Case 1–4 task briefs and mirrored identically by Task 8 (`js/charts.js` and `js/case-viewer.js`).
+
+## 2026-11-28 — Task 1 Review Ruling: Unmodified CV PDF vs. Web Privacy Boundary
+
+- **On 2026-11-28, Task 1 Q7 CV PDF preservation ruling:** Following Task 1 completion (`953d014`) and the user's explicit Q7 directive ("nomor tetap ada di CV"), `assets/cv-fatkhul-barri.pdf` was ruled to remain byte-identical to `../folder 1/assets/cv-fatkhul-barri.pdf` so recruiters downloading the CV receive the unmodified document, while zero personal mobile/WhatsApp phone numbers remain strictly enforced across all HTML, JS, CSS, JSON, and Markdown files under `portfolio-da/`.
+
+## 2026-11-28 — Task 2 TDD Skill Creation (`math-da-case-study`) & RED Baseline Evidence
+
+- **On 2026-11-28, Task 2 RED baseline probes (`199cfb26`, `6dbc2abd`):** Prior to authoring `math-da-case-study`, two fresh subagent probes were run without the skill under time-pressure and skip-check conditions. Both baselines refused to fabricate metrics, but exposed 5 concrete gaps:
+  1. **Uninstalled library assumptions (`6dbc2abd`):** Emitted `pandas`, `scikit-learn`, and `statsmodels` imports without verifying runtime availability (the local Python environment provides `sqlite3`, `numpy`, `scipy`, and `pytest`).
+  2. **Stopping at statistical tests without decision economics (`6dbc2abd`):** Stopped A/B analysis at Z-test/Welch t-test (`1.96` multiplier) without Power/MDE, CUPED variance reduction, or Bayesian Expected Loss, and stopped credit scoring at `Base=600, PDO=20` scaling without Expected Profit cutoff optimization ($\arg\max_\tau E[\text{Profit}(\tau)]$).
+  3. **Silent `NaN` / edge-case exposure (`6dbc2abd`):** Used `NaN`-prone `cut`/binning without an unseen/out-of-range fallback bucket, `math.isfinite`, or `json.dumps(..., allow_nan=False)`.
+  4. **Contract shape mismatch (`199cfb26`):** Emitted `math_formulation` as a `dict` instead of `list[str]`, `sql_snippets` as bare strings instead of `[{title, sql}]`, and empty `charts: []` lists instead of finite chart series.
+  5. **Missing portability & privacy guardrails:** Omitted dual-mode `window.PORTFOLIO_DATA` bundle rules and explicit phone/PII scrubbing.
+- **On 2026-11-28, `math-da-case-study` skill authoring decision:** Created `.agents/skills/math-da-case-study/SKILL.md` at workspace root (`472` whitespace-delimited words, strictly `< 500` words) with a trigger-only SDO `description`, a 6-part Required Case Study Contract, a Rationalization Table & Red Flags targeting all 5 RED gaps, a 13-line runnable `sqlite3`+Python pre-split WoE check pattern (`allow_nan=False`), and a 4-domain Quick Reference table. Green subagent verification against the completed skill is queued immediately following Task 2 commit.
