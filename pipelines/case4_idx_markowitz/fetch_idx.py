@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import http.client
 import json
 import math
 import urllib.error
@@ -21,6 +22,7 @@ MIN_CACHED_TRADING_DAYS = 30
 _NETWORK_EXCEPTIONS = (
     urllib.error.URLError,
     urllib.error.HTTPError,
+    http.client.HTTPException,
     TimeoutError,
     OSError,
     json.JSONDecodeError,
@@ -57,7 +59,11 @@ def _fetch_ticker_series(ticker: str) -> dict[str, float]:
         else None
     )
 
-    if adjcloses is not None and len(adjcloses) == len(timestamps):
+    if (
+        adjcloses is not None
+        and len(adjcloses) == len(timestamps)
+        and any(px is not None for px in adjcloses)
+    ):
         raw_prices = adjcloses
     elif len(closes) == len(timestamps):
         raw_prices = closes

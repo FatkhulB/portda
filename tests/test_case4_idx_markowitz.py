@@ -3,64 +3,75 @@
 from __future__ import annotations
 
 import csv
+import http.client
+import io
 import json
 import math
 import urllib.error
+from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
+from scipy.optimize import OptimizeResult
 
-from pipelines.case4_idx_markowitz.analyze import RF_ANNUAL, run_case4
-from pipelines.case4_idx_markowitz.fetch_idx import TICKERS, load_idx_prices
+from pipelines.case4_idx_markowitz.analyze import (
+    REFERENCE_CAPITAL_IDR,
+    RF_ANNUAL,
+    _compute_efficient_frontier,
+    run_case4,
+)
+from pipelines.case4_idx_markowitz.fetch_idx import (
+    TICKERS,
+    _fetch_ticker_series,
+    load_idx_prices,
+)
 from pipelines.common.schema import validate_case_payload
 
 EXPECTED_TICKERS = ["BBCA.JK", "BBRI.JK", "BMRI.JK", "TLKM.JK", "ASII.JK", "ICBP.JK"]
 
 
-@pytest.fixture(scope="module")
-def live_case4_artifacts(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, dict]:
-    """Run live Yahoo IDX pipeline once per test module into a temporary directory."""
-    work_dir = tmp_path_factory.mktemp("case4_live")
-    snapshot_csv = work_dir / "idx_prices_snapshot.csv"
-    out_json = work_dir / "case4_idx_markowitz.json"
-    payload = run_case4(snapshot_csv, out_json, allow_network=True, seed=202604)
-    return snapshot_csv, out_json, payload
+def _write_deterministic_idx_csv(csv_path: Path, n_days: int = 320, seed: int = 202604) -> Path:
+    """Create a deterministic 6-ticker local IDX snapshot CSV for offline unit/integration tests."""
+    rng = np.random.default_rng(seed)
+    ann_mu = np.array([0.04, -0.02, 0.03, -0.05, 0.18, 0.02], dtype=np.float64)
+    ann_vol = np.array([0.22, 0.28, 0.27, 0.30, 0.25, 0.18], dtype=np.float64)
+
+    # Correlated market + idiosyncratic daily log-returns.
+    market_factor = rng.normal(0.0, 1.0, size=(n_days - 1, 1))
+    idio = rng.normal(0.0, 1.0, size=(n_days - 1, len(EXPECTED_TICKERS)))
+    beta = np.array([0.55, 0.65, 0.65, 0.50, 0.50, 0.35])
+    daily_shock = beta * market_factor + np.sqrt(1.0 - beta**2) * idio
+    daily_log_ret = (ann_mu / 252.0) + (ann_vol / math.sqrt(252.0)) * daily_shock
+
+    start_prices = np.array([8500.0, 4800.0, 5200.0, 3400.0, 4900.0, 9600.0])
+    prices = np.vstack([start_prices, start_prices * np.exp(np.cumsum(daily_log_ret, axis=0))])
+
+    trading_dates: list[str] = []
+    cur = date(2025, 1, 2)
+    while len(trading_dates) < n_days:
+        if cur.weekday() < 5:
+            trading_dates.append(cur.isoformat())
+        cur += timedelta(days=1)
+
+    with csv_path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["date", *EXPECTED_TICKERS])
+        for d_str, row in zip(trading_dates, prices):
+            writer.writerow([d_str, *(f"{float(v):.6f}" for v in row)])
+    return csv_path
 
 
-def test_live_idx_run_passes_schema_validation_and_pinned_contract(
-    live_case4_artifacts: tuple[Path, Path, dict],
-) -> None:
-    snapshot_csv, out_json, payload = live_case4_artifacts
-
-    assert snapshot_csv.exists()
-    assert out_json.exists()
+def _assert_pinned_payload_structure(payload: dict[str, Any], out_json: Path) -> None:
+    """Assert schema validity, strict JSON round-trip, and pinned Case 4 chart/table contracts."""
     validate_case_payload(payload)
-
-    assert TICKERS == EXPECTED_TICKERS
     assert payload["id"] == "case-4"
     assert payload["slug"] == "idx-markowitz-portfolio-risk"
     assert payload["number"] == "04"
-    assert payload["data_source_mode"] == "live_yahoo_idx"
-    assert payload["data_provenance"] == "Real IDX Market Data (Yahoo Finance)"
     assert isinstance(payload["math_formulation"], list)
     assert len(payload["math_formulation"]) >= 3
 
-    with snapshot_csv.open("r", encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
-        assert reader.fieldnames == ["date", *EXPECTED_TICKERS]
-        rows = list(reader)
-
-    assert len(rows) >= 250
-    dates = [row["date"] for row in rows]
-    assert dates == sorted(dates)
-    assert len(set(dates)) == len(dates)
-    for row in rows[:50]:
-        for ticker in EXPECTED_TICKERS:
-            val = float(row[ticker])
-            assert math.isfinite(val) and val > 0.0
-
-    # Strict JSON round-trip check with allow_nan=False.
     reloaded = json.loads(out_json.read_text(encoding="utf-8"))
     json.dumps(reloaded, allow_nan=False)
     validate_case_payload(reloaded)
@@ -88,12 +99,9 @@ def test_live_idx_run_passes_schema_validation_and_pinned_contract(
 
     dd = reloaded["charts"]["drawdown_curve"]
     assert len(dd["dates"]) == len(ewma["dates"])
-    assert len(dd["max_sharpe_dd_pct"]) == len(dd["dates"])
-    assert len(dd["min_variance_dd_pct"]) == len(dd["dates"])
-    assert len(dd["equal_weight_dd_pct"]) == len(dd["dates"])
-    assert all(v <= 0.0 for v in dd["max_sharpe_dd_pct"])
-    assert all(v <= 0.0 for v in dd["min_variance_dd_pct"])
-    assert all(v <= 0.0 for v in dd["equal_weight_dd_pct"])
+    for key in ("max_sharpe_dd_pct", "min_variance_dd_pct", "equal_weight_dd_pct"):
+        assert len(dd[key]) == len(dd["dates"])
+        assert all(v <= 0.0 for v in dd[key])
 
     snippets = reloaded["sql_snippets"]
     assert isinstance(snippets, list) and len(snippets) >= 2
@@ -103,11 +111,8 @@ def test_live_idx_run_passes_schema_validation_and_pinned_contract(
     )
 
 
-def test_markowitz_weights_sum_to_100_and_dominance_invariants(
-    live_case4_artifacts: tuple[Path, Path, dict],
-) -> None:
-    _, _, payload = live_case4_artifacts
-
+def _assert_markowitz_and_frontier_invariants(payload: dict[str, Any]) -> None:
+    """Assert weight simplex, Sharpe/variance optimality, and frontier monotonicity + Min-Var parity."""
     weights = payload["charts"]["portfolio_weights"]
     assert weights["tickers"] == EXPECTED_TICKERS
     for key in ("min_variance_pct", "max_sharpe_pct", "equal_weight_pct"):
@@ -132,7 +137,6 @@ def test_markowitz_weights_sum_to_100_and_dominance_invariants(
     assert max_sharpe["sharpe_ratio"] >= equal_wt["sharpe_ratio"] - 1e-4
     assert max_sharpe["sharpe_ratio"] >= min_var["sharpe_ratio"] - 1e-4
 
-    # Verify Sharpe consistency with RF_ANNUAL = 6%.
     expected_ms_sharpe = (max_sharpe["ann_return_pct"] / 100.0 - RF_ANNUAL) / (
         max_sharpe["ann_vol_pct"] / 100.0
     )
@@ -142,14 +146,43 @@ def test_markowitz_weights_sum_to_100_and_dominance_invariants(
     rets = frontier["frontier_ret_pct"]
     vols = frontier["frontier_vol_pct"]
     assert all(rets[i] <= rets[i + 1] + 1e-6 for i in range(len(rets) - 1))
+    assert all(vols[i] <= vols[i + 1] + 1e-4 for i in range(len(vols) - 1))
     assert all(v > 0.0 and math.isfinite(v) for v in vols)
+    assert vols[0] == pytest.approx(min_var["ann_vol_pct"], abs=0.01)
+    assert rets[0] == pytest.approx(min_var["ann_return_pct"], abs=0.01)
+
+
+@pytest.fixture(scope="module")
+def offline_case4_artifacts(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path, dict[str, Any]]:
+    """Build deterministic offline snapshot CSV and run Case 4 without network access."""
+    work_dir = tmp_path_factory.mktemp("case4_offline")
+    snapshot_csv = _write_deterministic_idx_csv(work_dir / "idx_prices_snapshot.csv")
+    out_json = work_dir / "case4_offline.json"
+    payload = run_case4(snapshot_csv, out_json, allow_network=False, seed=202604)
+    return snapshot_csv, out_json, payload
+
+
+def test_offline_snapshot_runs_schema_and_pinned_contract(
+    offline_case4_artifacts: tuple[Path, Path, dict[str, Any]],
+) -> None:
+    _, out_json, payload = offline_case4_artifacts
+    assert TICKERS == EXPECTED_TICKERS
+    assert payload["data_source_mode"] == "cached_idx_snapshot"
+    assert "Cached IDX Historical Snapshot" in payload["data_provenance"]
+    _assert_pinned_payload_structure(payload, out_json)
+
+
+def test_markowitz_weights_frontier_monotonicity_and_dominance_invariants(
+    offline_case4_artifacts: tuple[Path, Path, dict[str, Any]],
+) -> None:
+    _, _, payload = offline_case4_artifacts
+    _assert_markowitz_and_frontier_invariants(payload)
 
 
 def test_monte_carlo_tail_risk_invariants(
-    live_case4_artifacts: tuple[Path, Path, dict],
+    offline_case4_artifacts: tuple[Path, Path, dict[str, Any]],
 ) -> None:
-    _, _, payload = live_case4_artifacts
-
+    _, _, payload = offline_case4_artifacts
     comp = payload["tables"]["portfolio_comparison"]
     required_cols = {
         "strategy",
@@ -170,46 +203,120 @@ def test_monte_carlo_tail_risk_invariants(
         assert row["cvar_99_1m_pct"] >= row["var_99_1m_pct"]
         assert row["cvar_99_1m_pct"] >= row["cvar_95_1m_pct"]
         assert row["max_drawdown_pct"] > 0.0
+        assert row["cvar_95_1m_idr"] == pytest.approx(
+            row["cvar_95_1m_pct"] / 100.0 * REFERENCE_CAPITAL_IDR,
+            rel=0.01,
+        )
 
 
-def test_offline_fallback_uses_cached_snapshot_and_matches_metrics(
-    live_case4_artifacts: tuple[Path, Path, dict],
-    tmp_path: Path,
+def test_compute_efficient_frontier_raises_on_slsqp_failure(
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    snapshot_csv, _, live_payload = live_case4_artifacts
-    offline_json = tmp_path / "case4_offline.json"
+    mu = np.array([0.05, 0.08, 0.12], dtype=np.float64)
+    sigma = np.diag([0.04, 0.06, 0.09])
+    w_mv = np.array([0.5, 0.3, 0.2], dtype=np.float64)
 
-    offline_payload = run_case4(snapshot_csv, offline_json, allow_network=False, seed=202604)
+    def _always_fail(*args: Any, **kwargs: Any) -> OptimizeResult:
+        return OptimizeResult(x=w_mv, success=False, status=8, message="forced SLSQP failure")
 
-    assert offline_json.exists()
-    validate_case_payload(offline_payload)
-    assert offline_payload["data_source_mode"] == "cached_idx_snapshot"
-    assert "Cached IDX Historical Snapshot" in offline_payload["data_provenance"]
+    monkeypatch.setattr("pipelines.case4_idx_markowitz.analyze.minimize", _always_fail)
+    with pytest.raises(RuntimeError, match="SLSQP failed to converge"):
+        _compute_efficient_frontier(mu, sigma, w_mv, n_points=5)
 
-    # Deterministic quantitative output parity between live run and cached CSV run.
-    assert offline_payload["tables"]["portfolio_comparison"] == live_payload["tables"]["portfolio_comparison"]
-    assert offline_payload["tables"]["asset_stats"] == live_payload["tables"]["asset_stats"]
-    assert offline_payload["charts"]["efficient_frontier"] == live_payload["charts"]["efficient_frontier"]
+
+def test_fetch_ticker_series_mocked_json_parsing_and_error_handling(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class _FakeResponse(io.BytesIO):
+        def __enter__(self) -> "_FakeResponse":
+            return self
+
+        def __exit__(self, *args: Any) -> None:
+            self.close()
+
+    # 1. adjclose preferred, None/NaN/non-positive dropped, gmtoffset WIB shifts 17:00 UTC to next WIB date.
+    payload_adj = {
+        "chart": {
+            "error": None,
+            "result": [
+                {
+                    "meta": {"gmtoffset": 25200},
+                    "timestamp": [1735664400, 1735783200, 1735869600, 1735956000],  # 2024-12-31 17:00 UTC -> 2025-01-01 WIB
+                    "indicators": {
+                        "quote": [{"close": [9000.0, 9100.0, 9200.0, 9300.0]}],
+                        "adjclose": [{"adjclose": [8800.5, None, -10.0, 9150.25]}],
+                    },
+                }
+            ],
+        }
+    }
+    monkeypatch.setattr(
+        "urllib.request.urlopen",
+        lambda req, timeout=10: _FakeResponse(json.dumps(payload_adj).encode("utf-8")),
+    )
+    parsed_adj = _fetch_ticker_series("BBCA.JK")
+    assert parsed_adj == {"2025-01-01": 8800.5, "2025-01-04": 9150.25}
+
+    # 2. Falls back to quote[0].close when adjclose is missing or misaligned in length.
+    payload_close_fallback = {
+        "chart": {
+            "error": None,
+            "result": [
+                {
+                    "meta": {"gmtoffset": 25200},
+                    "timestamp": [1735783200, 1735869600],
+                    "indicators": {
+                        "quote": [{"close": [3100.0, 3150.0]}],
+                        "adjclose": [{"adjclose": [3000.0]}],  # misaligned length -> use close
+                    },
+                }
+            ],
+        }
+    }
+    monkeypatch.setattr(
+        "urllib.request.urlopen",
+        lambda req, timeout=10: _FakeResponse(json.dumps(payload_close_fallback).encode("utf-8")),
+    )
+    parsed_close = _fetch_ticker_series("BBRI.JK")
+    assert parsed_close == {"2025-01-02": 3100.0, "2025-01-03": 3150.0}
+
+    # 3. Raises ValueError when Yahoo returns chart.error.
+    payload_err = {"chart": {"error": {"code": "Not Found"}, "result": None}}
+    monkeypatch.setattr(
+        "urllib.request.urlopen",
+        lambda req, timeout=10: _FakeResponse(json.dumps(payload_err).encode("utf-8")),
+    )
+    with pytest.raises(ValueError, match="Yahoo Finance returned error"):
+        _fetch_ticker_series("BAD.JK")
 
 
 def test_network_failure_falls_back_to_snapshot_and_errors_without_fake_data(
-    live_case4_artifacts: tuple[Path, Path, dict],
+    offline_case4_artifacts: tuple[Path, Path, dict[str, Any]],
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    snapshot_csv, _, _ = live_case4_artifacts
+    snapshot_csv, _, offline_payload = offline_case4_artifacts
 
-    def _raise_network_error(*args, **kwargs):  # type: ignore[no-untyped-def]
-        raise urllib.error.URLError("simulated Yahoo Finance outage")
+    for exc_factory in (
+        lambda: urllib.error.URLError("simulated Yahoo Finance outage"),
+        lambda: http.client.RemoteDisconnected("simulated incomplete HTTP response"),
+    ):
+        def _raise_err(*args: Any, _f=exc_factory, **kwargs: Any) -> Any:
+            raise _f()
 
-    monkeypatch.setattr("urllib.request.urlopen", _raise_network_error)
+        monkeypatch.setattr("urllib.request.urlopen", _raise_err)
 
-    # Fallback succeeds cleanly when a real cached snapshot exists.
-    dates, tickers, prices, mode = load_idx_prices(snapshot_csv, allow_network=True)
-    assert mode == "cached_idx_snapshot"
-    assert tickers == EXPECTED_TICKERS
-    assert len(dates) >= 250
-    assert isinstance(prices, np.ndarray) and prices.shape == (len(dates), 6)
+        # Fallback succeeds cleanly when cached snapshot exists.
+        dates, tickers, prices, mode = load_idx_prices(snapshot_csv, allow_network=True)
+        assert mode == "cached_idx_snapshot"
+        assert tickers == EXPECTED_TICKERS
+        assert len(dates) >= 250
+        assert isinstance(prices, np.ndarray) and prices.shape == (len(dates), 6)
+
+        fallback_json = tmp_path / "fallback_case4.json"
+        fallback_payload = run_case4(snapshot_csv, fallback_json, allow_network=True, seed=202604)
+        assert fallback_payload["data_source_mode"] == "cached_idx_snapshot"
+        assert fallback_payload["tables"] == offline_payload["tables"]
 
     # Never fabricates fake market prices when snapshot is absent.
     missing_csv = tmp_path / "missing_snapshot.csv"
@@ -226,3 +333,33 @@ def test_network_failure_falls_back_to_snapshot_and_errors_without_fake_data(
     )
     with pytest.raises(ValueError):
         load_idx_prices(bad_csv, allow_network=False)
+
+
+def test_live_yahoo_idx_integration_and_cache_parity(tmp_path: Path) -> None:
+    """Cleanly scoped live Yahoo Finance IDX probe verifying real market ingestion and cache parity."""
+    snapshot_csv = tmp_path / "live_idx_snapshot.csv"
+    live_json = tmp_path / "live_case4.json"
+    offline_json = tmp_path / "offline_case4.json"
+
+    try:
+        live_payload = run_case4(snapshot_csv, live_json, allow_network=True, seed=202604)
+    except FileNotFoundError:
+        pytest.skip("Yahoo Finance network unavailable in offline test environment")
+
+    assert live_payload["data_source_mode"] == "live_yahoo_idx"
+    assert live_payload["data_provenance"] == "Real IDX Market Data (Yahoo Finance)"
+    _assert_pinned_payload_structure(live_payload, live_json)
+    _assert_markowitz_and_frontier_invariants(live_payload)
+
+    with snapshot_csv.open("r", encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        assert reader.fieldnames == ["date", *EXPECTED_TICKERS]
+        rows = list(reader)
+    assert len(rows) >= 250
+
+    offline_payload = run_case4(snapshot_csv, offline_json, allow_network=False, seed=202604)
+    assert offline_payload["data_source_mode"] == "cached_idx_snapshot"
+    assert "Cached IDX Historical Snapshot" in offline_payload["data_provenance"]
+    assert offline_payload["tables"]["portfolio_comparison"] == live_payload["tables"]["portfolio_comparison"]
+    assert offline_payload["tables"]["asset_stats"] == live_payload["tables"]["asset_stats"]
+    assert offline_payload["charts"]["efficient_frontier"] == live_payload["charts"]["efficient_frontier"]

@@ -328,7 +328,9 @@ def _compute_efficient_frontier(
                 break
 
         if solved is None:
-            solved = _normalize_weights(x0_blend)
+            raise RuntimeError(
+                f"SLSQP failed to converge on efficient frontier target return {target_ret:.6f}"
+            )
 
         w_prev = solved
         ann_ret, ann_vol, _ = _portfolio_stats(solved, mu, sigma)
@@ -631,7 +633,8 @@ def run_case4(
         ),
         (
             f"Use EWMA volatility (lambda=0.94) as a dynamic rebalancing trigger rather than calendar rebalancing: "
-            f"scale equity beta down whenever 21-day EWMA annualized volatility (currently {latest_ewma_mv:.2f}% Min-Var / {latest_ewma_ms:.2f}% Max-Sharpe) "
+            f"scale equity beta down whenever EWMA annualized volatility (lambda=0.94, 21-day init window; "
+            f"currently {latest_ewma_mv:.2f}% Min-Var / {latest_ewma_ms:.2f}% Max-Sharpe) "
             f"exceeds the Min-Variance baseline ({mv_row['ann_vol_pct']:.2f}%) and park excess cash in {rf_pct:.1f}% BI-Rate money market instruments."
         ),
         (
