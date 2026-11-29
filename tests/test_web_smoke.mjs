@@ -1,0 +1,395 @@
+/**
+ * Standalone Node.js ESM smoke, asset-integrity, bundle-parity, and privacy test suite.
+ * Zero external npm dependencies (uses pure node:fs, node:path, node:assert/strict, node:url, node:vm).
+ */
+
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const REPO_ROOT = path.resolve(__dirname, "..");
+
+const REQUIRED_FILES = [
+  "index.html",
+  "case-study.html",
+  "css/tokens.css",
+  "css/styles.css",
+  "js/vendor/chart.umd.min.js",
+  "js/data-loader.js",
+  "js/charts.js",
+  "js/app.js",
+  "js/case-viewer.js",
+  "data/portfolio_data.json",
+  "data/portfolio_data.js",
+  "README.md",
+];
+
+const REQUIRED_CASE_SLUGS = [
+  "ecommerce-cohort-survival",
+  "ab-testing-bayesian-cuped",
+  "fintech-credit-risk-cutoff",
+  "idx-markowitz-portfolio-risk",
+];
+
+const JS_BUNDLE_PREFIX = "window.PORTFOLIO_DATA = ";
+const MIN_VENDOR_CHARTJS_BYTES = 150 * 1024;
+
+/**
+ * Recursively collect files inside a directory while honoring optional skip predicates.
+ * @param {string} dirPath
+ * @param {(fullPath: string, name: string, isDir: boolean) => boolean} [shouldInclude]
+ * @returns {string[]}
+ */
+function walkFiles(dirPath, shouldInclude = () => true) {
+  if (!fs.existsSync(dirPath)) return [];
+  const results = [];
+  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    const fullPath = path.join(dirPath, entry.name);
+    const isDir = entry.isDirectory();
+    if (!shouldInclude(fullPath, entry.name, isDir)) continue;
+    if (isDir) {
+      results.push(...walkFiles(fullPath, shouldInclude));
+    } else if (entry.isFile()) {
+      results.push(fullPath);
+    }
+  }
+  return results;
+}
+
+/**
+ * Construct forbidden phone detection regex dynamically from ASCII codepoints so this file
+ * never embeds literal phone digits or regional prefixes that could cause false positives.
+ * @returns {RegExp}
+ */
+function buildForbiddenPhoneRegex() {
+  const decode = (codes) => String.fromCharCode(...codes);
+  const plus62 = decode([43, 54, 50]);
+  const opA = decode([56, 50, 50]);
+  const opB = decode([56, 53, 49]);
+  const segA1 = decode([51, 52, 53, 52]);
+  const segA2 = decode([51, 52, 48, 55]);
+  const segB1 = decode([57, 56, 51, 50]);
+  const segB2 = decode([51, 52, 48, 50]);
+
+  const escapedPrefix = plus62.replace("+", "\\+");
+  const sep = "[\\s\\-]?";
+  const regex = new RegExp(
+    `(?:${escapedPrefix}\\s*(?:${opA}|${opB})|${opA}${sep}${segA1}${sep}${segA2}|${opB}${sep}${segB1}${sep}${segB2})`
+  );
+
+  // Self-verify dynamic regex catches hyphenated, compact, and +62 variants without literal strings.
+  assert.equal(regex.test([opA, segA1, segA2].join("-")), true, "Phone regex self-check failed (hyphen A)");
+  assert.equal(regex.test([opA, segA1, segA2].join("")), true, "Phone regex self-check failed (compact A)");
+  assert.equal(regex.test([opB, segB1, segB2].join("-")), true, "Phone regex self-check failed (hyphen B)");
+  assert.equal(regex.test([opB, segB1, segB2].join("")), true, "Phone regex self-check failed (compact B)");
+  assert.equal(regex.test(`${plus62} ${opA}`), true, "Phone regex self-check failed (+62 A)");
+  assert.equal(regex.test(`${plus62} ${opB}`), true, "Phone regex self-check failed (+62 B)");
+  return regex;
+}
+
+/**
+ * Verify all required static assets and vendored Chart.js bundle exist with expected sizes.
+ */
+function checkRequiredFilesExist() {
+  for (const relPath of REQUIRED_FILES) {
+    const absPath = path.join(REPO_ROOT, relPath);
+    assert.equal(fs.existsSync(absPath), true, `Missing required file: ${relPath}`);
+    const stat = fs.statSync(absPath);
+    assert.equal(stat.isFile(), true, `Expected regular file at: ${relPath}`);
+    assert.ok(stat.size > 0, `Required file must be non-empty: ${relPath}`);
+  }
+
+  const chartJsPath = path.join(REPO_ROOT, "js/vendor/chart.umd.min.js");
+  const chartJsSize = fs.statSync(chartJsPath).size;
+  assert.ok(
+    chartJsSize > MIN_VENDOR_CHARTJS_BYTES,
+    `Vendored Chart.js too small (${chartJsSize} bytes <= ${MIN_VENDOR_CHARTJS_BYTES})`
+  );
+}
+
+/**
+ * Verify every local relative src= and href= in HTML pages resolves to an existing file on disk.
+ */
+function checkHtmlAssetLinks() {
+  const attrRegex = /(?:^|\s)(?:src|href)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+  const skipPrefixes = ["http://", "https://", "mailto:", "tel:", "data:", "javascript:", "//"];
+  const allowedOutsidePath = path.resolve(REPO_ROOT, "../folder 1/index.html");
+
+  for (const htmlFile of ["index.html", "case-study.html"]) {
+    const htmlContent = fs.readFileSync(path.join(REPO_ROOT, htmlFile), "utf8");
+    let match;
+    while ((match = attrRegex.exec(htmlContent)) !== null) {
+      const rawRef = (match[1] ?? match[2] ?? "").trim();
+      if (!rawRef || rawRef.startsWith("#")) continue;
+      const lowerRef = rawRef.toLowerCase();
+      if (skipPrefixes.some((prefix) => lowerRef.startsWith(prefix))) continue;
+
+      const cleanRel = rawRef.split("#")[0].split("?")[0];
+      if (!cleanRel) continue;
+
+      const resolved = path.resolve(REPO_ROOT, cleanRel);
+      const isInsideRepo =
+        resolved === REPO_ROOT || resolved.startsWith(REPO_ROOT + path.sep);
+      const isAllowedCreativeLink = resolved === allowedOutsidePath;
+
+      assert.ok(
+        isInsideRepo || isAllowedCreativeLink,
+        `${htmlFile} references disallowed path outside portfolio-da/: ${rawRef}`
+      );
+      assert.equal(
+        fs.existsSync(resolved) && fs.statSync(resolved).isFile(),
+        true,
+        `${htmlFile} references missing local target: ${rawRef} (resolved: ${resolved})`
+      );
+    }
+  }
+}
+
+/**
+ * Verify all profile media, CV PDF, and all 10 certificate assets + https verify URLs.
+ * @param {object} bundle
+ */
+function checkPortfolioAssetsAndCertificates(bundle) {
+  assert.ok(bundle && typeof bundle === "object", "Portfolio bundle must be an object");
+  const profile = bundle.profile;
+  assert.ok(profile && typeof profile === "object", "Missing profile section");
+
+  const expectedProfileAssets = [
+    ["avatar", "assets/foto.jpg"],
+    ["favicon", "assets/favicon.png"],
+    ["cv_url", "assets/cv-fatkhul-barri.pdf"],
+  ];
+  for (const [key, expectedPath] of expectedProfileAssets) {
+    assert.equal(profile[key], expectedPath, `Expected profile.${key} === ${expectedPath}`);
+    const absPath = path.join(REPO_ROOT, profile[key]);
+    assert.equal(
+      fs.existsSync(absPath) && fs.statSync(absPath).isFile() && fs.statSync(absPath).size > 0,
+      true,
+      `Missing or empty profile asset profile.${key}: ${profile[key]}`
+    );
+  }
+
+  const certs = bundle.certificates;
+  assert.ok(Array.isArray(certs), "certificates must be an array");
+  assert.equal(certs.length, 10, `Expected exactly 10 certificates, found ${certs.length}`);
+
+  for (const cert of certs) {
+    assert.ok(
+      typeof cert.image === "string" && cert.image.startsWith("assets/certs/"),
+      `Certificate ${cert.id} image must reside under assets/certs/: ${cert.image}`
+    );
+    const imgPath = path.join(REPO_ROOT, cert.image);
+    assert.equal(
+      fs.existsSync(imgPath) && fs.statSync(imgPath).isFile() && fs.statSync(imgPath).size > 0,
+      true,
+      `Missing or empty certificate image for ${cert.id}: ${cert.image}`
+    );
+    assert.ok(
+      typeof cert.verify_url === "string" && cert.verify_url.startsWith("https://"),
+      `Certificate ${cert.id} verify_url must start with https://: ${cert.verify_url}`
+    );
+  }
+}
+
+/**
+ * Verify zero external CDN runtime dependencies across HTML, CSS, and first-party JS files.
+ */
+function checkZeroExternalCdns() {
+  const filesToInspect = [
+    path.join(REPO_ROOT, "index.html"),
+    path.join(REPO_ROOT, "case-study.html"),
+    ...walkFiles(path.join(REPO_ROOT, "css"), (_full, name, isDir) => (isDir ? true : name.endsWith(".css"))),
+    ...walkFiles(path.join(REPO_ROOT, "js"), (_full, name, isDir) => (isDir ? name !== "vendor" : name.endsWith(".js"))),
+  ];
+
+  const forbiddenPatterns = [
+    { label: "https://cdn.", regex: /https?:\/\/cdn\./i },
+    { label: "Google Fonts", regex: /fonts\.(?:googleapis|gstatic)\.com/i },
+    { label: "External CDN host", regex: /(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)/i },
+    { label: "External <script src>", regex: /<script[^>]+src\s*=\s*["']https?:\/\//i },
+    { label: "External <link href>", regex: /<link[^>]+href\s*=\s*["']https?:\/\//i },
+    { label: "External CSS @import", regex: /@import\s+(?:url\()?["']?https?:\/\//i },
+    { label: "External CSS url()", regex: /url\(\s*["']?https?:\/\//i },
+  ];
+
+  for (const filePath of filesToInspect) {
+    const content = fs.readFileSync(filePath, "utf8");
+    const relPath = path.relative(REPO_ROOT, filePath);
+    for (const { label, regex } of forbiddenPatterns) {
+      assert.equal(
+        regex.test(content),
+        false,
+        `Forbidden external CDN dependency (${label}) found in ${relPath}`
+      );
+    }
+  }
+}
+
+/**
+ * Scan repository web, data, docs, and pipeline files for forbidden phone number leaks.
+ */
+function checkPrivacyAcrossRepo() {
+  const forbiddenPhoneRegex = buildForbiddenPhoneRegex();
+  const textExtensions = new Set([".html", ".css", ".js", ".json", ".md", ".py", ".sql", ".txt", ".csv"]);
+
+  const scanTargets = [
+    path.join(REPO_ROOT, "index.html"),
+    path.join(REPO_ROOT, "case-study.html"),
+    path.join(REPO_ROOT, "README.md"),
+    ...walkFiles(path.join(REPO_ROOT, "css")),
+    ...walkFiles(path.join(REPO_ROOT, "js"), (_full, name, isDir) => !(isDir && name === "vendor")),
+    ...walkFiles(
+      path.join(REPO_ROOT, "data"),
+      (_full, name, isDir) => !isDir && (name.endsWith(".json") || name.endsWith(".js"))
+    ),
+    ...walkFiles(path.join(REPO_ROOT, "docs")),
+    ...walkFiles(path.join(REPO_ROOT, "pipelines"), (full, name, isDir) => {
+      if (isDir) return name !== "__pycache__";
+      return textExtensions.has(path.extname(full).toLowerCase());
+    }),
+  ];
+
+  assert.ok(scanTargets.length >= 20, `Privacy scan collected unexpectedly few files: ${scanTargets.length}`);
+
+  for (const filePath of scanTargets) {
+    const content = fs.readFileSync(filePath, "utf8");
+    const relPath = path.relative(REPO_ROOT, filePath);
+    assert.equal(
+      forbiddenPhoneRegex.test(content),
+      false,
+      `Privacy violation: forbidden phone pattern detected in ${relPath}`
+    );
+  }
+}
+
+/**
+ * Recursively verify all numbers in a parsed JSON object are finite and no string is "NaN"/"Infinity".
+ * @param {unknown} value
+ * @param {string} currentPath
+ */
+function assertFiniteValues(value, currentPath = "bundle") {
+  if (typeof value === "number") {
+    assert.equal(Number.isFinite(value), true, `Non-finite number at ${currentPath}`);
+    return;
+  }
+  if (typeof value === "string") {
+    assert.equal(
+      /^(?:NaN|-?Infinity)$/.test(value.trim()),
+      false,
+      `Forbidden NaN/Infinity string token at ${currentPath}: ${value}`
+    );
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item, idx) => assertFiniteValues(item, `${currentPath}[${idx}]`));
+    return;
+  }
+  if (value && typeof value === "object") {
+    for (const [key, item] of Object.entries(value)) {
+      assertFiniteValues(item, `${currentPath}.${key}`);
+    }
+  }
+}
+
+/**
+ * Verify portfolio_data.json and portfolio_data.js parity, finite numerics, and 4 case contracts.
+ * @returns {object}
+ */
+function checkJsonAndJsBundleParity() {
+  const jsonPath = path.join(REPO_ROOT, "data/portfolio_data.json");
+  const jsPath = path.join(REPO_ROOT, "data/portfolio_data.js");
+
+  const jsonText = fs.readFileSync(jsonPath, "utf8");
+  const jsText = fs.readFileSync(jsPath, "utf8");
+
+  assert.equal(
+    jsText.startsWith(JS_BUNDLE_PREFIX),
+    true,
+    `data/portfolio_data.js must start with ${JSON.stringify(JS_BUNDLE_PREFIX)}`
+  );
+
+  const strippedJs = jsText.slice(JS_BUNDLE_PREFIX.length).trimEnd();
+  assert.equal(strippedJs.endsWith(";"), true, "data/portfolio_data.js must end with a semicolon");
+
+  const parsedJson = JSON.parse(jsonText);
+  const parsedJs = JSON.parse(strippedJs.slice(0, -1));
+  assert.deepStrictEqual(parsedJs, parsedJson, "portfolio_data.js payload diverges from portfolio_data.json");
+
+  assertFiniteValues(parsedJson);
+
+  const cases = parsedJson.case_studies;
+  assert.ok(Array.isArray(cases) && cases.length === 4, "Expected exactly 4 case studies in bundle");
+  assert.deepStrictEqual(
+    cases.map((c) => c.slug),
+    REQUIRED_CASE_SLUGS,
+    "Case study slugs or ordering mismatch"
+  );
+
+  for (const cs of cases) {
+    assert.ok(Array.isArray(cs.kpis) && cs.kpis.length > 0, `Empty KPIs in case ${cs.slug}`);
+    assert.ok(
+      cs.charts && typeof cs.charts === "object" && Object.keys(cs.charts).length > 0,
+      `Empty charts in case ${cs.slug}`
+    );
+    assert.ok(
+      typeof cs.data_provenance === "string" && cs.data_provenance.trim().length > 0,
+      `Missing data_provenance in case ${cs.slug}`
+    );
+  }
+
+  return parsedJson;
+}
+
+/**
+ * Verify interactive DOM/JS markers (Case 3 cutoff slider, theme toggle) and first-party JS syntax.
+ */
+function checkInteractiveMarkersAndJsSyntax() {
+  const indexHtml = fs.readFileSync(path.join(REPO_ROOT, "index.html"), "utf8");
+  const caseHtml = fs.readFileSync(path.join(REPO_ROOT, "case-study.html"), "utf8");
+  const dataLoaderJs = fs.readFileSync(path.join(REPO_ROOT, "js/data-loader.js"), "utf8");
+  const chartsJs = fs.readFileSync(path.join(REPO_ROOT, "js/charts.js"), "utf8");
+  const appJs = fs.readFileSync(path.join(REPO_ROOT, "js/app.js"), "utf8");
+  const caseViewerJs = fs.readFileSync(path.join(REPO_ROOT, "js/case-viewer.js"), "utf8");
+
+  // Validate JavaScript syntax across all first-party frontend scripts without executing DOM code.
+  for (const [relPath, src] of [
+    ["js/data-loader.js", dataLoaderJs],
+    ["js/charts.js", chartsJs],
+    ["js/app.js", appJs],
+    ["js/case-viewer.js", caseViewerJs],
+  ]) {
+    new vm.Script(src, { filename: relPath });
+  }
+
+  // Light/Dark theme toggle wired on both index.html and case-study.html.
+  assert.match(indexHtml, /id\s*=\s*["']theme-toggle["']/, "index.html missing #theme-toggle");
+  assert.match(caseHtml, /id\s*=\s*["']theme-toggle["']/, "case-study.html missing #theme-toggle");
+  assert.match(dataLoaderJs, /function\s+initThemeToggle\s*\(/, "js/data-loader.js missing initThemeToggle");
+  assert.match(appJs, /initThemeToggle\s*\(\s*document\.getElementById\(\s*["']theme-toggle["']\s*\)/, "js/app.js missing #theme-toggle wiring");
+  assert.match(caseViewerJs, /initThemeToggle\s*\(\s*document\.getElementById\(\s*["']theme-toggle["']\s*\)/, "js/case-viewer.js missing #theme-toggle wiring");
+
+  // Case 3 underwriting PD cutoff slider wired in case-study.html + js/case-viewer.js.
+  assert.match(caseHtml, /id\s*=\s*["']explorer-container["']/, "case-study.html missing #explorer-container");
+  assert.match(caseHtml, /js\/case-viewer\.js/, "case-study.html must load js/case-viewer.js");
+  assert.match(caseViewerJs, /fintech-credit-risk-cutoff/, "js/case-viewer.js missing Case 3 slug handler");
+  assert.match(caseViewerJs, /id\s*:\s*["']cutoff-slider["']/, "js/case-viewer.js missing #cutoff-slider control");
+  assert.match(caseViewerJs, /for\s*:\s*["']cutoff-slider["']/, "js/case-viewer.js missing label for #cutoff-slider");
+  assert.match(caseViewerJs, /sliderInput\.addEventListener\(\s*["']input["']/, "js/case-viewer.js missing input listener on cutoff slider");
+}
+
+function main() {
+  checkRequiredFilesExist();
+  checkHtmlAssetLinks();
+  const bundle = checkJsonAndJsBundleParity();
+  checkPortfolioAssetsAndCertificates(bundle);
+  checkZeroExternalCdns();
+  checkPrivacyAcrossRepo();
+  checkInteractiveMarkersAndJsSyntax();
+  console.log("ALL WEB SMOKE CHECKS PASSED");
+}
+
+main();
