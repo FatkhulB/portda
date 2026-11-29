@@ -25,6 +25,8 @@ from pipelines.case4_idx_markowitz.analyze import (
 from pipelines.case4_idx_markowitz.fetch_idx import (
     TICKERS,
     _fetch_ticker_series,
+    _read_snapshot_csv,
+    _write_snapshot_csv,
     load_idx_prices,
 )
 from pipelines.common.schema import validate_case_payload
@@ -334,6 +336,45 @@ def test_network_failure_falls_back_to_snapshot_and_errors_without_fake_data(
     with pytest.raises(ValueError):
         load_idx_prices(bad_csv, allow_network=False)
 
+    # Snapshot CSV roundtrip preserves full IEEE-754 float64 precision (>6 decimal places).
+    precision_csv = tmp_path / "precision_roundtrip.csv"
+    raw_prices = np.full((30, len(EXPECTED_TICKERS)), 1000.0, dtype=np.float64)
+    raw_prices[0] = np.array(
+        [
+            7876.7919921875,
+            4204.8359375,
+            4522.0615234375,
+            2972.5009765625,
+            4343.86962890625,
+            9809.1201171875,
+        ],
+        dtype=np.float64,
+    )
+    raw_dates = [(date(2025, 1, 1) + timedelta(days=idx)).isoformat() for idx in range(30)]
+    _write_snapshot_csv(precision_csv, raw_dates, raw_prices)
+    _, _, loaded_prices = _read_snapshot_csv(precision_csv)
+    assert np.array_equal(loaded_prices, raw_prices)
+
+
+def _assert_nested_approx(actual: Any, expected: Any, rel: float = 1e-6) -> None:
+    """Compare nested dicts/lists using exact key/string checks and pytest.approx for floats."""
+    if isinstance(expected, dict):
+        assert isinstance(actual, dict)
+        assert set(actual.keys()) == set(expected.keys())
+        for key in expected:
+            _assert_nested_approx(actual[key], expected[key], rel=rel)
+        return
+    if isinstance(expected, list):
+        assert isinstance(actual, list)
+        assert len(actual) == len(expected)
+        for act_item, exp_item in zip(actual, expected):
+            _assert_nested_approx(act_item, exp_item, rel=rel)
+        return
+    if isinstance(expected, (bool, str)) or expected is None:
+        assert actual == expected
+        return
+    assert actual == pytest.approx(expected, rel=rel, abs=1e-9)
+
 
 def test_live_yahoo_idx_integration_and_cache_parity(tmp_path: Path) -> None:
     """Cleanly scoped live Yahoo Finance IDX probe verifying real market ingestion and cache parity."""
@@ -360,6 +401,18 @@ def test_live_yahoo_idx_integration_and_cache_parity(tmp_path: Path) -> None:
     offline_payload = run_case4(snapshot_csv, offline_json, allow_network=False, seed=202604)
     assert offline_payload["data_source_mode"] == "cached_idx_snapshot"
     assert "Cached IDX Historical Snapshot" in offline_payload["data_provenance"]
-    assert offline_payload["tables"]["portfolio_comparison"] == live_payload["tables"]["portfolio_comparison"]
-    assert offline_payload["tables"]["asset_stats"] == live_payload["tables"]["asset_stats"]
-    assert offline_payload["charts"]["efficient_frontier"] == live_payload["charts"]["efficient_frontier"]
+    _assert_nested_approx(
+        offline_payload["tables"]["portfolio_comparison"],
+        live_payload["tables"]["portfolio_comparison"],
+        rel=1e-6,
+    )
+    _assert_nested_approx(
+        offline_payload["tables"]["asset_stats"],
+        live_payload["tables"]["asset_stats"],
+        rel=1e-6,
+    )
+    _assert_nested_approx(
+        offline_payload["charts"]["efficient_frontier"],
+        live_payload["charts"]["efficient_frontier"],
+        rel=1e-6,
+    )

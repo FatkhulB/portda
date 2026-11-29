@@ -120,7 +120,7 @@ def _write_snapshot_csv(
         writer = csv.writer(handle)
         writer.writerow(["date", *TICKERS])
         for date_str, row in zip(dates, prices_matrix):
-            writer.writerow([date_str, *(f"{float(val):.6f}" for val in row)])
+            writer.writerow([date_str, *(repr(float(val)) for val in row)])
 
 
 def _read_snapshot_csv(snapshot_csv: Path) -> tuple[list[str], list[str], np.ndarray]:

@@ -1,5 +1,5 @@
 window.PORTFOLIO_DATA = {
-  "generated_at": "2026-11-29T07:33:56Z",
+  "generated_at": "2026-11-29T08:06:53Z",
   "profile": {
     "name": "Fatkhul Barri",
     "title": "B.Sc. Mathematics Student (ITS) — Data Analyst & Quantitative Problem Solver",
@@ -870,7 +870,7 @@ window.PORTFOLIO_DATA = {
           }
         ]
       },
-      "generated_at": "2026-11-29T07:33:53Z"
+      "generated_at": "2026-11-29T08:06:50Z"
     },
     {
       "id": "case-2",
@@ -1288,7 +1288,7 @@ window.PORTFOLIO_DATA = {
           "decision": "SHIP"
         }
       },
-      "generated_at": "2026-11-29T07:33:54Z"
+      "generated_at": "2026-11-29T08:06:50Z"
     },
     {
       "id": "case-3",
@@ -1758,7 +1758,7 @@ window.PORTFOLIO_DATA = {
           "lgd": 0.7
         }
       },
-      "generated_at": "2026-11-29T07:33:54Z"
+      "generated_at": "2026-11-29T08:06:50Z"
     },
     {
       "id": "case-4",
@@ -1869,7 +1869,7 @@ window.PORTFOLIO_DATA = {
             30.3369,
             31.1013,
             31.8969,
-            32.7217,
+            32.7216,
             33.5733,
             34.469
           ],
@@ -2496,10 +2496,10 @@ window.PORTFOLIO_DATA = {
             "cvar_95_1m_pct": 13.0,
             "var_99_1m_pct": 14.51,
             "cvar_99_1m_pct": 16.57,
-            "var_95_1m_idr": 10522121.0,
+            "var_95_1m_idr": 10522118.0,
             "cvar_95_1m_idr": 13000827.0,
-            "var_99_1m_idr": 14513463.0,
-            "cvar_99_1m_idr": 16569802.0,
+            "var_99_1m_idr": 14513466.0,
+            "cvar_99_1m_idr": 16569803.0,
             "max_drawdown_pct": 38.06
           },
           {
@@ -2511,10 +2511,10 @@ window.PORTFOLIO_DATA = {
             "cvar_95_1m_pct": 17.62,
             "var_99_1m_pct": 19.9,
             "cvar_99_1m_pct": 22.55,
-            "var_95_1m_idr": 14225634.0,
-            "cvar_95_1m_idr": 17617560.0,
-            "var_99_1m_idr": 19897823.0,
-            "cvar_99_1m_idr": 22547993.0,
+            "var_95_1m_idr": 14225631.0,
+            "cvar_95_1m_idr": 17617558.0,
+            "var_99_1m_idr": 19897819.0,
+            "cvar_99_1m_idr": 22547990.0,
             "max_drawdown_pct": 40.15
           },
           {
@@ -2526,9 +2526,9 @@ window.PORTFOLIO_DATA = {
             "cvar_95_1m_pct": 13.79,
             "var_99_1m_pct": 15.36,
             "cvar_99_1m_pct": 17.34,
-            "var_95_1m_idr": 11184287.0,
+            "var_95_1m_idr": 11184289.0,
             "cvar_95_1m_idr": 13789080.0,
-            "var_99_1m_idr": 15361518.0,
+            "var_99_1m_idr": 15361516.0,
             "cvar_99_1m_idr": 17341796.0,
             "max_drawdown_pct": 36.48
           }
@@ -2610,7 +2610,7 @@ window.PORTFOLIO_DATA = {
         "ewma_lambda": 0.94,
         "seed": 202604
       },
-      "generated_at": "2026-11-29T07:33:56Z"
+      "generated_at": "2026-11-29T08:06:53Z"
     }
   ]
 };
