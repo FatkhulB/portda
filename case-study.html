@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive quantitative data analytics case study with mathematical formulations, Chart.js visualizations, parameter exploration, and reproducible SQL snippets.">
+  <title>Case Study | Fatkhul Barri · Quant DA</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("da_theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#case-main-content">Skip to case study content</a>
+
+  <header class="site-header">
+    <nav class="container navbar" aria-label="Case study navigation">
+      <a class="brand" href="index.html#case-studies">
+        <span class="brand-mark" aria-hidden="true">&larr;</span>
+        <span>All Case Studies</span>
+      </a>
+
+      <div class="case-switcher" id="case-switcher" aria-label="Switch between case studies"></div>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-ghost" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode">
+          <span>Dark</span>
+        </button>
+        <a class="btn btn-primary" id="case-cv-link" href="assets/cv-fatkhul-barri.pdf" download>
+          Download CV
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="case-main-content">
+    <section class="case-hero">
+      <div class="container">
+        <div class="provenance-banner" id="case-provenance-banner"></div>
+
+        <span class="section-kicker" id="case-number-domain"></span>
+        <h1 class="case-title-main" id="case-title"></h1>
+        <p class="case-subtitle-main" id="case-subtitle"></p>
+        <div class="tag-groups" id="case-tags"></div>
+
+        <div class="kpi-grid" id="case-kpis-grid" aria-label="Executive KPIs"></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="narrative-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Decision Context</span>
+            <h2 class="section-title" id="narrative-heading">Business Problem, Executive Summary &amp; Pipeline Steps</h2>
+          </div>
+        </div>
+
+        <div class="narrative-grid">
+          <article class="surface-card narrative-card">
+            <h3>Business Problem</h3>
+            <p id="case-problem-text"></p>
+          </article>
+          <article class="surface-card narrative-card">
+            <h3>Executive Summary</h3>
+            <p id="case-summary-text"></p>
+          </article>
+        </div>
+
+        <article class="surface-card narrative-card">
+          <h3>Reproducible Analytical Methodology</h3>
+          <ol class="steps-list" id="case-steps-list"></ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="math-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Mathematical Specification</span>
+            <h2 class="section-title" id="math-heading">Exact Quantitative Formulations</h2>
+          </div>
+        </div>
+
+        <div class="math-grid" id="case-math-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="explorer-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Sensitivity &amp; Policy Simulation</span>
+            <h2 class="section-title" id="explorer-heading">Interactive Parameter Explorer</h2>
+          </div>
+        </div>
+
+        <div class="explorer-panel" id="explorer-container"></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="charts-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Visual Evidence</span>
+            <h2 class="section-title" id="charts-heading">Analytical Charts &amp; Empirical Diagnostics</h2>
+          </div>
+        </div>
+
+        <div class="charts-grid" id="case-charts-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="tables-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Structured Outputs</span>
+            <h2 class="section-title" id="tables-heading">Audited Data Tables</h2>
+          </div>
+        </div>
+
+        <div class="tables-stack" id="case-tables-stack"></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="sql-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">SQL &amp; Query Engineering</span>
+            <h2 class="section-title" id="sql-heading">SQLite CTE &amp; Window Function Audit Queries</h2>
+          </div>
+        </div>
+
+        <div class="surface-card sql-viewer" id="case-sql-viewer"></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="recs-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Decision Impact</span>
+            <h2 class="section-title" id="recs-heading">Actionable Business Recommendations</h2>
+          </div>
+        </div>
+
+        <ul class="recommendations-list" id="case-recommendations-list"></ul>
+
+        <nav class="case-nav-footer" id="case-nav-footer" aria-label="Adjacent case study navigation"></nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <span>Fatkhul Barri · Quantitative Data Analyst Portfolio</span>
+        <span> · </span>
+        <span id="footer-generated-at"></span>
+      </div>
+      <a class="footer-mode-link" id="footer-creative-link" href="../folder 1/index.html">
+        Creative Mode: Persona 3 Reload Portfolio &rarr;
+      </a>
+    </div>
+  </footer>
+
+  <script src="js/vendor/chart.umd.min.js"></script>
+  <script src="data/portfolio_data.js"></script>
+  <script src="js/data-loader.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/case-viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Fatkhul Barri — B.Sc. Mathematics student at ITS applying probability, optimization, stochastic modeling, SQL, and Python to reproducible Data Analytics case studies.">
+  <title>Fatkhul Barri · Quantitative Data Analyst Portfolio</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("da_theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <nav class="container navbar" aria-label="Primary navigation">
+      <a class="brand" href="#overview">
+        <span class="brand-mark" aria-hidden="true">FB</span>
+        <span>Fatkhul Barri · Quant DA</span>
+      </a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#case-studies">Case Studies</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#credentials">Credentials</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-ghost" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode">
+          <span>Dark</span>
+        </button>
+        <a class="btn btn-primary" id="nav-cv-link" href="assets/cv-fatkhul-barri.pdf" download>
+          Download CV
+        </a>
+        <button type="button" class="btn btn-ghost nav-menu-toggle" id="nav-menu-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation menu">
+          Menu
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="overview" aria-labelledby="hero-name">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow">ITS Mathematics · Reproducible Quantitative Analytics</span>
+          <h1 class="hero-title" id="hero-name">Fatkhul Barri</h1>
+          <p class="hero-role" id="hero-title"></p>
+          <p class="hero-bio" id="hero-bio"></p>
+
+          <div class="hero-cta-row">
+            <a class="btn btn-primary" href="#case-studies">Explore Case Studies</a>
+            <a class="btn btn-secondary" id="hero-cv-link" href="assets/cv-fatkhul-barri.pdf" download>Download CV (PDF)</a>
+          </div>
+
+          <div class="hero-kpi-strip" id="hero-kpi-strip" aria-label="Portfolio summary metrics"></div>
+        </div>
+
+        <aside class="hero-portrait-card" aria-label="Analyst profile card">
+          <div class="hero-portrait-frame">
+            <img id="hero-avatar" src="assets/foto.jpg" alt="Fatkhul Barri portrait">
+          </div>
+          <div class="hero-portrait-meta">
+            <span class="hero-portrait-name" id="hero-portrait-name"></span>
+            <span class="hero-portrait-loc" id="hero-location"></span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="case-studies" aria-labelledby="cases-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Quantitative Case Studies</span>
+            <h2 class="section-title" id="cases-heading">End-to-End SQL, Python &amp; Mathematical Decision Pipelines</h2>
+            <p class="section-subtitle">
+              Every case study pairs auditable SQLite queries and deterministic Python modeling with interactive parameter exploration and explicit data-provenance labeling.
+            </p>
+          </div>
+        </div>
+
+        <div class="cases-grid" id="cases-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="skills" aria-labelledby="skills-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Mathematics to Execution</span>
+            <h2 class="section-title" id="skills-heading">Quantitative Skill Matrix</h2>
+            <p class="section-subtitle">
+              Connecting undergraduate B.Sc. Mathematics theory directly to SQL engineering, statistical inference, optimization, and executive BI.
+            </p>
+          </div>
+        </div>
+
+        <div class="skills-grid" id="skills-foundations-grid"></div>
+        <div class="tools-grid" id="skills-tools-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="credentials" aria-labelledby="certs-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Verified Training</span>
+            <h2 class="section-title" id="certs-heading">Data, SQL, Python &amp; Finance Credentials</h2>
+            <p class="section-subtitle">
+              Filter verified credentials by analytical discipline, inspect certificate previews, or open each issuer verification URL directly.
+            </p>
+          </div>
+        </div>
+
+        <div class="filter-bar" id="cert-filter-bar" role="group" aria-label="Filter credentials by category"></div>
+        <div class="certs-grid" id="certs-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="experience" aria-labelledby="exp-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Background &amp; Leadership</span>
+            <h2 class="section-title" id="exp-heading">Academic Foundation &amp; Organizational Experience</h2>
+            <p class="section-subtitle">
+              Formal mathematical coursework at Institut Teknologi Sepuluh Nopember (ITS) alongside cross-functional campus technical and media execution.
+            </p>
+          </div>
+        </div>
+
+        <div class="edu-exp-grid">
+          <article class="surface-card edu-card" id="education-card"></article>
+          <div class="exp-list" id="experience-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact" aria-labelledby="contact-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Public Channels</span>
+            <h2 class="section-title" id="contact-heading">Connect &amp; Inspect Source Repositories</h2>
+            <p class="section-subtitle">
+              Reach out for Data Analyst internships, quantitative product analytics, risk modeling, or collaborative research.
+            </p>
+          </div>
+        </div>
+
+        <div class="contact-grid" id="contact-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <span>Fatkhul Barri · Quantitative Data Analyst Portfolio</span>
+        <span> · </span>
+        <span id="footer-generated-at"></span>
+      </div>
+      <a class="footer-mode-link" id="footer-creative-link" href="../folder 1/index.html">
+        Creative Mode: Persona 3 Reload Portfolio &rarr;
+      </a>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="cert-modal" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <h3 class="cert-title" id="cert-modal-title"></h3>
+          <p class="cert-issuer-year" id="cert-modal-meta"></p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="cert-modal-close" aria-label="Close credential preview">
+          Close
+        </button>
+      </div>
+      <img class="modal-image" id="cert-modal-img" src="" alt="">
+      <div class="cert-actions" style="margin-top: 1rem;">
+        <span class="case-domain">Press Esc to close</span>
+        <a class="btn btn-primary btn-sm" id="cert-modal-verify" href="#" target="_blank" rel="noopener noreferrer">
+          Verify Credential &nearr;
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/vendor/chart.umd.min.js"></script>
+  <script src="data/portfolio_data.js"></script>
+  <script src="js/data-loader.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
