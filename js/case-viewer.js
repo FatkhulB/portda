@@ -1,7 +1,477 @@
-/* Interactive Case Study Deep-Dive controller for case-study.html. */
+/* Interactive Case Study Deep-Dive controller for case-study.html (Cobalt/White + EN/ID i18n). */
 
 (function (global) {
   "use strict";
+
+  const CASE_STRINGS = {
+    en: {
+      "case.skip_to_content": "Skip to case study content",
+      "case.all_cases": "All Case Studies",
+      "case.case_prefix": "Case ",
+      "case.mode_label": "Mode: ",
+      "case.methods_label": "Methods:",
+      "case.stack_label": "Stack:",
+      "case.tldr_kicker": "30-Second Executive Brief",
+      "case.tldr_title": "Plain-Language Summary & Analytical Flow",
+      "case.tldr_problem": "1. Business Question",
+      "case.tldr_finding": "2. What the Data Showed",
+      "case.tldr_action": "3. Recommended Action",
+      "case.context_kicker": "Decision Context & Data Audit",
+      "case.context_title": "Business Problem, Executive Summary & Dataset Profile",
+      "case.problem_heading": "Business Problem",
+      "case.summary_heading": "Executive Summary",
+      "case.methodology_heading": "Reproducible Analytical Methodology",
+      "case.dataset_heading": "Dataset Profile & Key Variables (Data Dictionary)",
+      "case.dataset_col_var": "Variable / Column",
+      "case.dataset_col_type": "Type",
+      "case.dataset_col_unit": "Unit",
+      "case.dataset_col_meaning": "Plain-Language Meaning",
+      "case.dataset_source_tile": "Data Provenance Mode",
+      "case.explorer_kicker": "Sensitivity & Policy Simulation",
+      "case.explorer_title": "Interactive Parameter Explorer",
+      "case.charts_kicker": "Guided Visual Evidence",
+      "case.charts_title": "Analytical Charts & Empirical Diagnostics",
+      "case.how_to_read": "How to read this chart",
+      "case.key_takeaway": "Key takeaway",
+      "case.tables_kicker": "Structured Outputs",
+      "case.tables_title": "Audited Data Tables",
+      "case.math_kicker": "Mathematical Specification",
+      "case.math_title": "Business Intuition & Exact Quantitative Formulations",
+      "case.equation_label": "Equation",
+      "case.glossary_toggle": "Plain-Language Mathematical Glossary ({n} key terms — click to expand)",
+      "case.sql_kicker": "SQL & Query Engineering",
+      "case.sql_title": "SQLite CTE & Window Function Audit Queries",
+      "sql.purpose_label": "What this query computes:",
+      "case.recs_kicker": "Decision Impact & Governance",
+      "case.recs_title": "Actionable Business Recommendations & Limitations",
+      "case.limitations_heading": "Assumptions, Limitations & Production Next Steps",
+      "case.nav_prev": "← Previous Case Study",
+      "case.nav_overview_dir": "Portfolio Overview",
+      "case.nav_overview_title": "All Quantitative Case Studies",
+      "case.nav_next": "Next Case Study →",
+      "case.footer_brand": "Fatkhul Barri · Quantitative Data Analyst Portfolio",
+      "case.footer_generated": "Case Pipeline Generated: ",
+      "case.footer_creative": "Creative Mode: Persona 3 Reload Portfolio →",
+      "case.not_found_kicker": "Case Study Not Found",
+      "case.not_found_title": "No case study matches \"{slug}\"",
+      "case.not_found_desc": "Select one of the four verified quantitative case studies below or return to the portfolio overview.",
+      "case.back_portfolio": "Back to Portfolio",
+      "case.heatmap_title": "Monthly Cohort Retention Matrix (M0–M11)",
+      "case.heatmap_caption": "Right-censored diagonal layout: cells marked — fall outside the {cutoff} observation cutoff.",
+      "case.heatmap_col": "Cohort",
+
+      /* Case 1 Explorer & Tables */
+      "exp1.kicker": "Interactive Channel Explorer",
+      "exp1.title": "Focus Acquisition Channel & 95% Greenwood Confidence Band",
+      "exp1.all_channels": "All Channels",
+      "exp1.total_cust": "Total Customers",
+      "exp1.channels_note": "{n} acquisition channels",
+      "exp1.top_m6": "Top M6 Survival",
+      "exp1.lead_note": "{ch} lead",
+      "exp1.low_m6": "Lowest M6 Survival",
+      "exp1.cliff_note": "{ch} churn cliff",
+      "exp1.peak_ltv": "Peak 12M LTV:CAC",
+      "exp1.selected_ch": "Selected Channel",
+      "exp1.cust_note": "{n} customers",
+      "exp1.repeat_rate": "Repeat Rate",
+      "exp1.repeat_note": "2+ completed orders",
+      "exp1.m6_surv": "M6 Survival",
+      "exp1.km_note": "Kaplan-Meier estimate",
+      "exp1.ltv_12m": "12M Survival LTV",
+      "exp1.disc_note": "Discounted at 1.0%/mo",
+      "exp1.ltv_cac": "LTV:CAC Ratio",
+      "tbl1.econ_title": "Channel Retention & Payback Unit Economics",
+      "tbl1.col_channel": "Channel",
+      "tbl1.col_cust": "Customers",
+      "tbl1.col_repeat": "Repeat Rate",
+      "tbl1.col_m6": "M6 Survival",
+      "tbl1.col_ltv": "12M Survival LTV",
+      "tbl1.col_cac": "Channel CAC",
+      "tbl1.col_ratio": "LTV:CAC",
+      "tbl1.rfm_title": "RFM Quartile Segment Summary (NTILE(4))",
+      "tbl1.col_segment": "Segment",
+      "tbl1.col_cshare": "Customer Share",
+      "tbl1.col_rshare": "Revenue Share",
+      "tbl1.col_recency": "Avg Recency (Days)",
+      "tbl1.col_orders": "Avg Orders",
+
+      /* Case 2 Explorer & Tables */
+      "exp2.kicker": "Interactive Inference Switcher",
+      "exp2.title": "Compare Frequentist, CUPED & Bayesian Decision Readouts",
+      "exp2.mode_freq": "Frequentist Z-Test",
+      "exp2.mode_cuped": "CUPED Variance Reduction",
+      "exp2.mode_bayes": "Bayesian Expected Loss",
+      "exp2.cr_compare": "Control vs Treatment CR",
+      "exp2.sessions_note": "{n} sessions",
+      "exp2.lift_label": "Absolute / Relative Lift",
+      "exp2.rel_note": "+{v}% relative",
+      "exp2.z_label": "Two-Proportion Z / p",
+      "exp2.ci_label": "95% Confidence Interval",
+      "exp2.wald_note": "Unpooled Wald CI",
+      "exp2.srm_label": "SRM & Latency Guardrail",
+      "exp2.latency_note": "Latency +{v} ms (<5 ms)",
+      "exp2.raw_rpu": "Raw RPU Diff",
+      "exp2.cuped_rpu": "CUPED RPU Diff",
+      "exp2.var_red": "SE² Variance Reduction",
+      "exp2.cov_note": "Covariate: pre_spend_30d",
+      "exp2.cuped_ci": "CUPED 95% CI",
+      "exp2.tight_note": "Tighter decision bounds",
+      "exp2.cuped_p": "CUPED p-value",
+      "exp2.decisive_note": "Statistically decisive",
+      "exp2.prob_b": "P(Treatment > Control)",
+      "exp2.prior_note": "Uniform Beta(1, 1) prior",
+      "exp2.loss_b": "Expected Loss (Ship B)",
+      "exp2.downside_note": "Negligible downside risk",
+      "exp2.loss_a": "Expected Loss (Keep A)",
+      "exp2.opp_note": "Opportunity cost of holding",
+      "exp2.cred_ci": "95% Credible Lift",
+      "exp2.mc_note": "Monte Carlo posterior",
+      "exp2.decision": "Release Decision",
+      "exp2.rollout_note": "Roll out to 100% traffic",
+      "tbl2.seg_title": "Device-Stratified Experiment Parity (Simpson's Paradox Audit)",
+      "tbl2.col_tier": "Device Tier",
+      "tbl2.col_nc": "n Control",
+      "tbl2.col_nt": "n Treatment",
+      "tbl2.col_crc": "Control CR",
+      "tbl2.col_crt": "Treatment CR",
+      "tbl2.col_lift": "Lift (pp)",
+      "tbl2.col_cuped": "CUPED RPU Lift",
+      "tbl2.sum_title": "Consolidated Guardrail & Inference Summary",
+      "tbl2.col_audit": "Statistical Audit",
+      "tbl2.col_val": "Measured Value",
+      "tbl2.col_interp": "Interpretation",
+      "tbl2.row_srm": "SRM Chi-Square / p-value",
+      "tbl2.note_srm": "50/50 split validity",
+      "tbl2.row_cr": "Conversion Lift (Abs / Rel)",
+      "tbl2.row_cuped": "CUPED RPU Lift & Variance Cut",
+      "tbl2.row_bayes": "Bayesian Ship Decision",
+
+      /* Case 3 Explorer & Tables */
+      "exp3.kicker": "Live Underwriting Simulator",
+      "exp3.title": "Interactive PD Approval Cutoff Explorer (Holdout Portfolio)",
+      "exp3.reset_btn": "Reset to Optimal ({v}%)",
+      "exp3.slider_label": "Maximum Approved Probability of Default (PD Cutoff):",
+      "exp3.optimal_tag": " (Optimal)",
+      "exp3.cutoff_lbl": "PD Cutoff Threshold",
+      "exp3.opt_note": "Profit-maximizing point",
+      "exp3.be_note": "Break-even PD: {v}%",
+      "exp3.approval_lbl": "Approval Rate",
+      "exp3.loans_note": "{a} / {b} loans",
+      "exp3.exp_npl": "Expected NPL",
+      "exp3.exp_npl_note": "Predicted portfolio default",
+      "exp3.real_npl": "Realized Holdout NPL",
+      "exp3.real_npl_note": "Actual untouched test defaults",
+      "exp3.exp_profit": "Expected Profit",
+      "exp3.vs_all_note": "{v} vs approve-all",
+      "exp3.real_profit": "Realized Profit",
+      "exp3.all_base_note": "Approve-all: {v}",
+      "tbl3.decile_title": "Holdout Risk Decile Capture & Lift (n = {n} Test Split)",
+      "tbl3.col_decile": "Decile",
+      "tbl3.col_loans": "Loans",
+      "tbl3.col_def": "Defaults",
+      "tbl3.col_dr": "Default Rate",
+      "tbl3.col_cum": "Cum. Bad Capture",
+      "tbl3.col_lift": "Risk Lift",
+      "tbl3.woe_title": "Train-Only Laplace Weight of Evidence & Information Value",
+      "tbl3.col_pred": "Predictor",
+      "tbl3.col_iv": "Information Value (IV)",
+      "tbl3.col_tier": "Predictive Tier",
+
+      /* Case 4 Explorer & Tables */
+      "exp4.kicker": "Interactive Portfolio Strategy Switcher",
+      "exp4.title": "Inspect Risk-Return, 1M Monte Carlo VaR/CVaR & Ticker Weights",
+      "exp4.min_var": "Min-Variance",
+      "exp4.max_sharpe": "Max-Sharpe",
+      "exp4.eq_wt": "Equal-Weight",
+      "exp4.ann_ret": "Annualized Return",
+      "exp4.strat_note": "{s} strategy",
+      "exp4.ann_vol": "Annualized Volatility",
+      "exp4.days_note": "252 trading-day scaling",
+      "exp4.sharpe": "Sharpe Ratio (rf={rf}%)",
+      "exp4.hurdle_note": "vs {rf}% BI-Rate hurdle",
+      "exp4.var95": "1M 95% VaR",
+      "exp4.on_cap": "{v} on {cap}",
+      "exp4.cvar95": "1M 95% CVaR",
+      "exp4.es_note": "{v} Expected Shortfall",
+      "exp4.cvar99": "1M 99% CVaR / Max DD",
+      "exp4.tail_note": "{v} tail stress",
+      "exp4.alloc_title": "{s} Capital Allocation Breakdown ({cap} Reference Mandate)",
+      "tbl4.col_ticker": "IDX Ticker",
+      "tbl4.col_wt": "Target Weight",
+      "tbl4.col_cap": "Allocated Capital",
+      "tbl4.comp_title": "Portfolio Strategy Comparison ({sims}-Path {days}-Day Monte Carlo)",
+      "tbl4.col_strat": "Strategy",
+      "tbl4.col_ret": "Ann. Return",
+      "tbl4.col_vol": "Ann. Vol",
+      "tbl4.col_sharpe": "Sharpe",
+      "tbl4.col_var95": "1M 95% VaR",
+      "tbl4.col_cvar95": "1M 95% CVaR",
+      "tbl4.col_cvar99": "1M 99% CVaR",
+      "tbl4.col_dd": "Max Drawdown",
+      "tbl4.assets_title": "IDX Blue-Chip Constituent Risk & Optimized Weights",
+      "tbl4.col_minw": "Min-Var Wt",
+      "tbl4.col_maxw": "Max-Sharpe Wt"
+    },
+    id: {
+      "case.skip_to_content": "Lewati ke konten studi kasus",
+      "case.all_cases": "Semua Studi Kasus",
+      "case.case_prefix": "Kasus ",
+      "case.mode_label": "Mode: ",
+      "case.methods_label": "Metode:",
+      "case.stack_label": "Stack:",
+      "case.tldr_kicker": "Ringkasan Eksekutif 30 Detik",
+      "case.tldr_title": "Intisari Bahasa Awam & Alur Pipeline Analitik",
+      "case.tldr_problem": "1. Masalah Bisnis",
+      "case.tldr_finding": "2. Temuan Utama Data",
+      "case.tldr_action": "3. Rekomendasi Aksi",
+      "case.context_kicker": "Konteks Keputusan & Audit Data",
+      "case.context_title": "Masalah Bisnis, Ringkasan Eksekutif & Profil Dataset",
+      "case.problem_heading": "Masalah Bisnis",
+      "case.summary_heading": "Ringkasan Eksekutif",
+      "case.methodology_heading": "Metodologi Analitik Reproduksibel",
+      "case.dataset_heading": "Profil Dataset & Kamus Variabel Utama (Data Dictionary)",
+      "case.dataset_col_var": "Variabel / Kolom",
+      "case.dataset_col_type": "Tipe",
+      "case.dataset_col_unit": "Satuan",
+      "case.dataset_col_meaning": "Arti dalam Bahasa Sehari-hari",
+      "case.dataset_source_tile": "Mode Asal Data",
+      "case.explorer_kicker": "Simulasi Sensitivitas & Kebijakan",
+      "case.explorer_title": "Eksplorer Parameter Interaktif",
+      "case.charts_kicker": "Bukti Visual Terpandu",
+      "case.charts_title": "Grafik Analitik & Diagnostik Empiris",
+      "case.how_to_read": "Cara membaca grafik ini",
+      "case.key_takeaway": "Temuan utama",
+      "case.tables_kicker": "Keluaran Terstruktur",
+      "case.tables_title": "Tabel Data Teraudit",
+      "case.math_kicker": "Spesifikasi Matematis",
+      "case.math_title": "Intuisi Bisnis & Formulasi Kuantitatif Eksak",
+      "case.equation_label": "Persamaan",
+      "case.glossary_toggle": "Glosarium Istilah Matematika Bahasa Awam ({n} istilah kunci — klik untuk membuka)",
+      "case.sql_kicker": "Rekayasa Kueri SQL",
+      "case.sql_title": "Kueri Audit SQLite CTE & Window Function",
+      "sql.purpose_label": "Apa yang dihitung kueri ini:",
+      "case.recs_kicker": "Dampak Keputusan & Tata Kelola",
+      "case.recs_title": "Rekomendasi Bisnis & Batasan Model",
+      "case.limitations_heading": "Asumsi, Batasan Model & Langkah Produksi Berikutnya",
+      "case.nav_prev": "← Studi Kasus Sebelumnya",
+      "case.nav_overview_dir": "Ringkasan Portofolio",
+      "case.nav_overview_title": "Semua Studi Kasus Kuantitatif",
+      "case.nav_next": "Studi Kasus Berikutnya →",
+      "case.footer_brand": "Fatkhul Barri · Portofolio Quantitative Data Analyst",
+      "case.footer_generated": "Pipeline Kasus Dihasilkan: ",
+      "case.footer_creative": "Mode Kreatif: Portofolio Persona 3 Reload →",
+      "case.not_found_kicker": "Studi Kasus Tidak Ditemukan",
+      "case.not_found_title": "Tidak ada studi kasus yang cocok dengan \"{slug}\"",
+      "case.not_found_desc": "Pilih salah satu dari empat studi kasus kuantitatif terverifikasi di bawah ini atau kembali ke ringkasan portofolio.",
+      "case.back_portfolio": "Kembali ke Portofolio",
+      "case.heatmap_title": "Matriks Retensi Kohort Bulanan (M0–M11)",
+      "case.heatmap_caption": "Tata letak diagonal right-censored: sel bertanda — berada di luar batas observasi {cutoff}.",
+      "case.heatmap_col": "Kohort",
+
+      /* Case 1 Explorer & Tables */
+      "exp1.kicker": "Eksplorer Kanal Akuisisi Interaktif",
+      "exp1.title": "Fokus Kanal Akuisisi & Pita Kepercayaan Greenwood 95%",
+      "exp1.all_channels": "Semua Kanal",
+      "exp1.total_cust": "Total Pelanggan",
+      "exp1.channels_note": "{n} kanal akuisisi",
+      "exp1.top_m6": "Survival M6 Tertinggi",
+      "exp1.lead_note": "Unggul di {ch}",
+      "exp1.low_m6": "Survival M6 Terendah",
+      "exp1.cliff_note": "Penurunan tajam di {ch}",
+      "exp1.peak_ltv": "Puncak LTV:CAC 12 Bulan",
+      "exp1.selected_ch": "Kanal Terpilih",
+      "exp1.cust_note": "{n} pelanggan",
+      "exp1.repeat_rate": "Tingkat Belanja Ulang",
+      "exp1.repeat_note": "2+ pesanan selesai",
+      "exp1.m6_surv": "Survival Bulan ke-6",
+      "exp1.km_note": "Estimasi Kaplan-Meier",
+      "exp1.ltv_12m": "Survival LTV 12 Bulan",
+      "exp1.disc_note": "Diskonto 1,0%/bulan",
+      "exp1.ltv_cac": "Rasio LTV:CAC",
+      "tbl1.econ_title": "Ekonomi Unit Retensi & Payback per Kanal",
+      "tbl1.col_channel": "Kanal",
+      "tbl1.col_cust": "Pelanggan",
+      "tbl1.col_repeat": "Belanja Ulang",
+      "tbl1.col_m6": "Survival M6",
+      "tbl1.col_ltv": "Survival LTV 12B",
+      "tbl1.col_cac": "CAC Kanal",
+      "tbl1.col_ratio": "LTV:CAC",
+      "tbl1.rfm_title": "Ringkasan Segmen Kuartil RFM (NTILE(4))",
+      "tbl1.col_segment": "Segmen",
+      "tbl1.col_cshare": "Porsi Pelanggan",
+      "tbl1.col_rshare": "Porsi Pendapatan",
+      "tbl1.col_recency": "Rata-Rata Recency (Hari)",
+      "tbl1.col_orders": "Rata-Rata Pesanan",
+
+      /* Case 2 Explorer & Tables */
+      "exp2.kicker": "Pengalih Inferensi Interaktif",
+      "exp2.title": "Bandingkan Hasil Keputusan Frequentist, CUPED & Bayesian",
+      "exp2.mode_freq": "Uji Z Frequentist",
+      "exp2.mode_cuped": "Reduksi Varians CUPED",
+      "exp2.mode_bayes": "Expected Loss Bayesian",
+      "exp2.cr_compare": "CR Kontrol vs Perlakuan",
+      "exp2.sessions_note": "{n} sesi",
+      "exp2.lift_label": "Lift Absolut / Relatif",
+      "exp2.rel_note": "+{v}% relatif",
+      "exp2.z_label": "Uji Z Dua Proporsi / p",
+      "exp2.ci_label": "Interval Kepercayaan 95%",
+      "exp2.wald_note": "Wald CI unpooled",
+      "exp2.srm_label": "Guardrail SRM & Latensi",
+      "exp2.latency_note": "Latensi +{v} ms (<5 ms)",
+      "exp2.raw_rpu": "Selisih RPU Mentah",
+      "exp2.cuped_rpu": "Selisih RPU CUPED",
+      "exp2.var_red": "Reduksi Varians SE²",
+      "exp2.cov_note": "Kovariat: pre_spend_30d",
+      "exp2.cuped_ci": "CI 95% CUPED",
+      "exp2.tight_note": "Batas keputusan lebih presisi",
+      "exp2.cuped_p": "p-value CUPED",
+      "exp2.decisive_note": "Sangat signifikan secara statistik",
+      "exp2.prob_b": "P(Perlakuan > Kontrol)",
+      "exp2.prior_note": "Prior seragam Beta(1, 1)",
+      "exp2.loss_b": "Expected Loss (Rilis B)",
+      "exp2.downside_note": "Risiko kerugian nyaris nol",
+      "exp2.loss_a": "Expected Loss (Tahan A)",
+      "exp2.opp_note": "Biaya peluang jika menahan rilis",
+      "exp2.cred_ci": "95% Credible Lift",
+      "exp2.mc_note": "Posterior Monte Carlo",
+      "exp2.decision": "Keputusan Rilis",
+      "exp2.rollout_note": "Terapkan ke 100% traffic",
+      "tbl2.seg_title": "Paritas Eksperimen per Perangkat (Audit Simpson's Paradox)",
+      "tbl2.col_tier": "Kategori Perangkat",
+      "tbl2.col_nc": "n Kontrol",
+      "tbl2.col_nt": "n Perlakuan",
+      "tbl2.col_crc": "CR Kontrol",
+      "tbl2.col_crt": "CR Perlakuan",
+      "tbl2.col_lift": "Lift (pp)",
+      "tbl2.col_cuped": "Lift RPU CUPED",
+      "tbl2.sum_title": "Ringkasan Konsolidasi Guardrail & Inferensi",
+      "tbl2.col_audit": "Audit Statistik",
+      "tbl2.col_val": "Nilai Terukur",
+      "tbl2.col_interp": "Interpretasi",
+      "tbl2.row_srm": "SRM Chi-Square / p-value",
+      "tbl2.note_srm": "Validitas pembagian 50/50",
+      "tbl2.row_cr": "Lift Konversi (Absolut / Relatif)",
+      "tbl2.row_cuped": "Lift RPU CUPED & Pemangkasan Varians",
+      "tbl2.row_bayes": "Keputusan Rilis Bayesian",
+
+      /* Case 3 Explorer & Tables */
+      "exp3.kicker": "Simulator Underwriting Langsung",
+      "exp3.title": "Eksplorer Interaktif Batas Cutoff PD Persetujuan (Portofolio Holdout)",
+      "exp3.reset_btn": "Reset ke Optimal ({v}%)",
+      "exp3.slider_label": "Batas Maksimum Probability of Default yang Disetujui (Cutoff PD):",
+      "exp3.optimal_tag": " (Optimal)",
+      "exp3.cutoff_lbl": "Ambang Cutoff PD",
+      "exp3.opt_note": "Titik pemaksimal profit",
+      "exp3.be_note": "PD impas (break-even): {v}%",
+      "exp3.approval_lbl": "Tingkat Persetujuan",
+      "exp3.loans_note": "{a} / {b} pinjaman",
+      "exp3.exp_npl": "Estimasi NPL",
+      "exp3.exp_npl_note": "Prediksi gagal bayar portofolio",
+      "exp3.real_npl": "NPL Aktual Holdout",
+      "exp3.real_npl_note": "Gagal bayar aktual pada data uji",
+      "exp3.exp_profit": "Estimasi Profit",
+      "exp3.vs_all_note": "{v} vs setujui semua",
+      "exp3.real_profit": "Profit Aktual",
+      "exp3.all_base_note": "Baseline setujui semua: {v}",
+      "tbl3.decile_title": "Tangkapan Risiko & Lift per Desil Holdout (n = {n} Data Uji)",
+      "tbl3.col_decile": "Desil",
+      "tbl3.col_loans": "Pinjaman",
+      "tbl3.col_def": "Gagal Bayar",
+      "tbl3.col_dr": "Tingkat Default",
+      "tbl3.col_cum": "Tangkapan Bad Kumulatif",
+      "tbl3.col_lift": "Risk Lift",
+      "tbl3.woe_title": "Weight of Evidence (Laplace) & Information Value Khusus Data Latih",
+      "tbl3.col_pred": "Prediktor",
+      "tbl3.col_iv": "Information Value (IV)",
+      "tbl3.col_tier": "Kekuatan Prediktif",
+
+      /* Case 4 Explorer & Tables */
+      "exp4.kicker": "Pengalih Strategi Portofolio Interaktif",
+      "exp4.title": "Tinjau Risiko-Imbal Hasil, Monte Carlo VaR/CVaR 1 Bulan & Bobot Saham",
+      "exp4.min_var": "Min-Variance",
+      "exp4.max_sharpe": "Max-Sharpe",
+      "exp4.eq_wt": "Bobot Merata",
+      "exp4.ann_ret": "Imbal Hasil Tahunan",
+      "exp4.strat_note": "Strategi {s}",
+      "exp4.ann_vol": "Volatilitas Tahunan",
+      "exp4.days_note": "Skala 252 hari bursa",
+      "exp4.sharpe": "Sharpe Ratio (rf={rf}%)",
+      "exp4.hurdle_note": "vs acuan BI-Rate {rf}%",
+      "exp4.var95": "VaR 95% (1 Bulan)",
+      "exp4.on_cap": "{v} dari {cap}",
+      "exp4.cvar95": "CVaR 95% (1 Bulan)",
+      "exp4.es_note": "{v} Expected Shortfall",
+      "exp4.cvar99": "CVaR 99% (1B) / Max DD",
+      "exp4.tail_note": "{v} tekanan ekor ekstrem",
+      "exp4.alloc_title": "Rincian Alokasi Modal {s} (Mandat Acuan {cap})",
+      "tbl4.col_ticker": "Emiten IDX",
+      "tbl4.col_wt": "Bobot Target",
+      "tbl4.col_cap": "Alokasi Modal",
+      "tbl4.comp_title": "Perbandingan Strategi Portofolio (Monte Carlo {sims} Jalur · {days} Hari)",
+      "tbl4.col_strat": "Strategi",
+      "tbl4.col_ret": "Imbal Hasil/Thn",
+      "tbl4.col_vol": "Vol/Thn",
+      "tbl4.col_sharpe": "Sharpe",
+      "tbl4.col_var95": "VaR 95% 1B",
+      "tbl4.col_cvar95": "CVaR 95% 1B",
+      "tbl4.col_cvar99": "CVaR 99% 1B",
+      "tbl4.col_dd": "Max Drawdown",
+      "tbl4.assets_title": "Risiko Konstituen Blue-Chip IDX & Bobot Optimal",
+      "tbl4.col_minw": "Bobot Min-Var",
+      "tbl4.col_maxw": "Bobot Max-Sharpe"
+    }
+  };
+
+  if (global.PortfolioI18n && typeof global.PortfolioI18n.registerStrings === "function") {
+    global.PortfolioI18n.registerStrings(CASE_STRINGS);
+  }
+
+  function getLang() {
+    return (global.PortfolioI18n && global.PortfolioI18n.getActiveLang()) || "en";
+  }
+
+  function t(key, vars) {
+    const lang = getLang();
+    if (global.PortfolioI18n && typeof global.PortfolioI18n.t === "function") {
+      return global.PortfolioI18n.t(key, lang, vars);
+    }
+    let out = (CASE_STRINGS[lang] && CASE_STRINGS[lang][key]) || CASE_STRINGS.en[key] || key;
+    if (vars) {
+      Object.keys(vars).forEach(function (k) {
+        out = out.replace("{" + k + "}", String(vars[k]));
+      });
+    }
+    return out;
+  }
+
+  function localizeMetric(text) {
+    const lang = getLang();
+    if (global.PortfolioI18n && typeof global.PortfolioI18n.localizeMetricText === "function") {
+      return global.PortfolioI18n.localizeMetricText(text, lang);
+    }
+    return text;
+  }
+
+  function withLang(href) {
+    const lang = getLang();
+    if (global.PortfolioI18n && typeof global.PortfolioI18n.withLangParam === "function") {
+      return global.PortfolioI18n.withLangParam(href, lang);
+    }
+    return href;
+  }
+
+  function getCaseContent(cs) {
+    const I = global.PortfolioI18n;
+    if (!I || typeof I.getCaseContent !== "function") return null;
+    return I.getCaseContent(cs.slug, getLang());
+  }
+
+  function applyStaticTranslations() {
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      const key = el.getAttribute("data-i18n");
+      if (key) el.textContent = t(key);
+    });
+  }
 
   function buildDataTableCard(title, columns, rows, highlightFn) {
     const L = global.PortfolioLoader;
@@ -53,31 +523,68 @@
     });
   }
 
-  function createChartCard(canvasId, title, caption, isWide) {
+  function buildChartGuideBox(guide) {
     const L = global.PortfolioLoader;
-    return L.createEl("article", {
-      className: "surface-card chart-card" + (isWide ? " is-wide" : ""),
+    if (!guide || (!guide.how_to_read && !guide.takeaway)) return null;
+    return L.createEl("div", {
+      className: "chart-guide-box",
       children: [
         L.createEl("div", {
-          className: "chart-card-head",
+          className: "chart-guide-row",
           children: [
-            L.createEl("h3", { text: title }),
-            L.createEl("p", { className: "chart-card-caption", text: caption })
+            L.createEl("span", {
+              className: "chart-guide-label",
+              children: [L.createSvgIcon("info"), L.createEl("span", { text: t("case.how_to_read") })]
+            }),
+            L.createEl("p", { text: guide.how_to_read || "" })
           ]
         }),
         L.createEl("div", {
-          className: "chart-canvas-wrap",
+          className: "chart-guide-row",
           children: [
-            L.createEl("canvas", {
-              attrs: {
-                id: canvasId,
-                role: "img",
-                "aria-label": title
-              }
-            })
+            L.createEl("span", {
+              className: "chart-guide-label",
+              children: [L.createSvgIcon("target"), L.createEl("span", { text: t("case.key_takeaway") })]
+            }),
+            L.createEl("p", { text: guide.takeaway || "" })
           ]
         })
       ]
+    });
+  }
+
+  function createChartCard(canvasId, title, caption, isWide, guide) {
+    const L = global.PortfolioLoader;
+    const cardTitle = (guide && guide.title) || title;
+    const cardCaption = (guide && guide.caption && caption && caption !== guide.caption)
+      ? guide.caption + " " + caption
+      : ((guide && guide.caption) || caption || "");
+    const children = [
+      L.createEl("div", {
+        className: "chart-card-head",
+        children: [
+          L.createEl("h3", { text: cardTitle }),
+          L.createEl("p", { className: "chart-card-caption", text: cardCaption })
+        ]
+      }),
+      L.createEl("div", {
+        className: "chart-canvas-wrap",
+        children: [
+          L.createEl("canvas", {
+            attrs: {
+              id: canvasId,
+              role: "img",
+              "aria-label": cardTitle
+            }
+          })
+        ]
+      })
+    ];
+    const guideEl = buildChartGuideBox(guide);
+    if (guideEl) children.push(guideEl);
+    return L.createEl("article", {
+      className: "surface-card chart-card" + (isWide ? " is-wide" : ""),
+      children: children
     });
   }
 
@@ -85,15 +592,16 @@
     const match = /^(\d{4})-(\d{2})$/.exec(String(raw || "").trim());
     if (!match) return String(raw || "final");
     const dt = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1));
-    return dt.toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+    const locale = getLang() === "id" ? "id-ID" : "en-US";
+    return dt.toLocaleString(locale, { month: "long", year: "numeric", timeZone: "UTC" });
   }
 
-  function buildCohortHeatmapCard(heatmap) {
+  function buildCohortHeatmapCard(heatmap, guide) {
     const L = global.PortfolioLoader;
     const cohorts = Array.isArray(heatmap.cohorts) ? heatmap.cohorts : [];
     const cutoffLabel = cohorts.length ? formatCohortCutoff(cohorts[cohorts.length - 1]) : "final";
     const headRow = L.createEl("tr", {
-      children: [L.createEl("th", { text: "Cohort" })]
+      children: [L.createEl("th", { text: t("case.heatmap_col") })]
     });
     (heatmap.months || []).forEach(function (m) {
       headRow.appendChild(L.createEl("th", { className: "num-cell", text: m }));
@@ -111,10 +619,10 @@
           return;
         }
         const pct = Number(val);
-        const alpha = Math.max(0.06, Math.min(0.62, (pct / 100) * 0.58));
+        const alpha = Math.max(0.06, Math.min(0.56, (pct / 100) * 0.52));
         const td = L.createEl("td", {
           className: "heatmap-cell num-cell",
-          text: pct.toFixed(1) + "%"
+          text: L.formatPct(pct, 1)
         });
         td.style.backgroundColor = "rgba(var(--heatmap-rgb), " + alpha.toFixed(3) + ")";
         td.style.fontWeight = pct >= 50 ? "700" : "500";
@@ -123,32 +631,36 @@
       tbody.appendChild(tr);
     });
 
+    const children = [
+      L.createEl("div", {
+        className: "chart-card-head",
+        children: [
+          L.createEl("h3", { text: (guide && guide.title) || t("case.heatmap_title") }),
+          L.createEl("p", {
+            className: "chart-card-caption",
+            text: t("case.heatmap_caption", { cutoff: cutoffLabel })
+          })
+        ]
+      }),
+      L.createEl("div", {
+        className: "heatmap-wrap",
+        children: [
+          L.createEl("table", {
+            className: "heatmap-table",
+            children: [
+              L.createEl("thead", { children: [headRow] }),
+              tbody
+            ]
+          })
+        ]
+      })
+    ];
+    const guideEl = buildChartGuideBox(guide);
+    if (guideEl) children.push(guideEl);
+
     return L.createEl("article", {
       className: "surface-card chart-card is-wide",
-      children: [
-        L.createEl("div", {
-          className: "chart-card-head",
-          children: [
-            L.createEl("h3", { text: "Monthly Cohort Retention Matrix (M0–M11)" }),
-            L.createEl("p", {
-              className: "chart-card-caption",
-              text: "Right-censored diagonal layout: cells marked — fall outside the " + cutoffLabel + " observation cutoff."
-            })
-          ]
-        }),
-        L.createEl("div", {
-          className: "heatmap-wrap",
-          children: [
-            L.createEl("table", {
-              className: "heatmap-table",
-              children: [
-                L.createEl("thead", { children: [headRow] }),
-                tbody
-              ]
-            })
-          ]
-        })
-      ]
+      children: children
     });
   }
 
@@ -170,23 +682,29 @@
   }
 
   /* ------------------------------------------------------------------------ */
-  /* Header, Switcher & Core Case Sections                                    */
+  /* Header, Switcher, Clarity Blocks & Core Narrative                        */
   /* ------------------------------------------------------------------------ */
 
   function renderTopBar(data, activeCase) {
     const L = global.PortfolioLoader;
+    const backLink = document.getElementById("case-back-link");
+    if (backLink) {
+      backLink.setAttribute("href", withLang("index.html#case-studies"));
+    }
+
     const switcher = document.getElementById("case-switcher");
     if (switcher) {
       L.clearEl(switcher);
       (data.case_studies || []).forEach(function (cs) {
         const isCurrent = activeCase && cs.slug === activeCase.slug;
+        const loc = getCaseContent(cs);
         switcher.appendChild(
           L.createEl("a", {
             className: "case-switch-pill" + (isCurrent ? " is-active" : ""),
             text: cs.number,
             attrs: {
-              href: "case-study.html?id=" + encodeURIComponent(cs.slug),
-              title: cs.title,
+              href: withLang("case-study.html?id=" + encodeURIComponent(cs.slug)),
+              title: (loc && loc.title) || cs.title,
               "aria-current": isCurrent ? "page" : null
             }
           })
@@ -212,16 +730,18 @@
     linksRow.appendChild(
       L.createEl("a", {
         className: "btn btn-primary",
-        text: "Back to Portfolio",
-        attrs: { href: "index.html#case-studies" }
+        text: t("case.back_portfolio"),
+        attrs: { href: withLang("index.html#case-studies") }
       })
     );
     (data.case_studies || []).forEach(function (cs) {
+      const loc = getCaseContent(cs);
+      const dom = ((loc && loc.domain) || cs.domain || "").split("&")[0].trim();
       linksRow.appendChild(
         L.createEl("a", {
           className: "btn btn-secondary btn-sm",
-          text: cs.number + " · " + cs.domain.split("&")[0].trim(),
-          attrs: { href: "case-study.html?id=" + encodeURIComponent(cs.slug) }
+          text: cs.number + " · " + dom,
+          attrs: { href: withLang("case-study.html?id=" + encodeURIComponent(cs.slug)) }
         })
       );
     });
@@ -233,12 +753,9 @@
           L.createEl("div", {
             className: "surface-card empty-state-card",
             children: [
-              L.createEl("span", { className: "section-kicker", text: "Case Study Not Found" }),
-              L.createEl("h1", { className: "section-title", text: "No case study matches \"" + unknownSlug + "\"" }),
-              L.createEl("p", {
-                className: "section-subtitle",
-                text: "Select one of the four verified quantitative case studies below or return to the portfolio overview."
-              }),
+              L.createEl("span", { className: "section-kicker", text: t("case.not_found_kicker") }),
+              L.createEl("h1", { className: "section-title", text: t("case.not_found_title", { slug: unknownSlug }) }),
+              L.createEl("p", { className: "section-subtitle", text: t("case.not_found_desc") }),
               linksRow
             ]
           })
@@ -247,9 +764,240 @@
     );
   }
 
-  function renderCaseHeaderAndNarrative(cs) {
+  function deriveDatasetTiles(cs, dsProfile) {
     const L = global.PortfolioLoader;
-    document.title = cs.number + " · " + cs.title + " | Fatkhul Barri";
+    const prov = L.getProvenanceInfo(cs);
+    const meta = cs.metadata || {};
+    const tiles = [];
+
+    if (cs.slug === "ecommerce-cohort-survival") {
+      const econ = (cs.tables && cs.tables.channel_economics) || [];
+      const totalCust = econ.reduce(function (s, r) { return s + (Number(r.customers) || 0); }, 0);
+      const totalOrders = ((cs.charts && cs.charts.monthly_revenue && cs.charts.monthly_revenue.orders) || [])
+        .reduce(function (s, v) { return s + (Number(v) || 0); }, 0);
+      const cohorts = (cs.charts && cs.charts.cohort_heatmap && cs.charts.cohort_heatmap.cohorts) || [];
+      if (totalCust > 0) {
+        tiles.push({
+          label: dsProfile.rows_label || "Records",
+          value: L.formatNumber(totalCust) + " / " + L.formatNumber(totalOrders)
+        });
+      }
+      if (cohorts.length > 0) {
+        tiles.push({
+          label: dsProfile.window_label || "Window",
+          value: cohorts[0] + " — " + cohorts[cohorts.length - 1]
+        });
+      }
+    } else if (cs.slug === "ab-testing-bayesian-cuped") {
+      const segs = (cs.tables && cs.tables.segment_table) || [];
+      const totalSessions = segs.reduce(function (s, r) {
+        return s + (Number(r.n_control) || 0) + (Number(r.n_treatment) || 0);
+      }, 0);
+      if (totalSessions > 0) {
+        tiles.push({ label: dsProfile.rows_label || "Sessions", value: L.formatNumber(totalSessions) });
+      }
+      if (segs.length > 0) {
+        tiles.push({ label: dsProfile.window_label || "Strata", value: segs.map(function (r) { return r.segment; }).join(" & ") });
+      }
+    } else if (cs.slug === "fintech-credit-risk-cutoff") {
+      const trainN = Number(meta.train_size) || 0;
+      const testN = Number(meta.test_size) || 0;
+      if (trainN + testN > 0) {
+        const trainPct = Math.round((trainN / (trainN + testN)) * 100);
+        const testPct = 100 - trainPct;
+        tiles.push({
+          label: dsProfile.rows_label || "Applications",
+          value: L.formatNumber(trainN + testN)
+        });
+        tiles.push({
+          label: dsProfile.window_label || "Train / Holdout Split",
+          value: L.formatNumber(trainN) + " / " + L.formatNumber(testN) + " (" + trainPct + "% / " + testPct + "%)"
+        });
+      }
+    } else if (cs.slug === "idx-markowitz-portfolio-risk") {
+      const days = Number(meta.trading_days) || 0;
+      const tickers = (cs.charts && cs.charts.portfolio_weights && cs.charts.portfolio_weights.tickers) || [];
+      const dates = (cs.charts && cs.charts.drawdown_curve && cs.charts.drawdown_curve.dates) || [];
+      if (days > 0) {
+        tiles.push({
+          label: dsProfile.rows_label || "Trading Days",
+          value: L.formatNumber(days) + " · " + tickers.length + " IDX"
+        });
+      }
+      if (dates.length > 1) {
+        tiles.push({
+          label: dsProfile.window_label || "Window",
+          value: dates[0] + " — " + dates[dates.length - 1]
+        });
+      }
+    }
+
+    tiles.push({
+      label: t("case.dataset_source_tile"),
+      value: prov.badgeText
+    });
+    return tiles;
+  }
+
+  function renderTldrAndPipeline(cs, loc) {
+    const L = global.PortfolioLoader;
+    const tldrWrap = document.getElementById("case-tldr");
+    if (tldrWrap) {
+      L.clearEl(tldrWrap);
+      if (loc && loc.tldr) {
+        tldrWrap.appendChild(
+          L.createEl("div", {
+            className: "tldr-card",
+            children: [
+              L.createEl("div", {
+                className: "tldr-col",
+                children: [
+                  L.createEl("span", {
+                    className: "tldr-label",
+                    children: [L.createSvgIcon("compass"), L.createEl("span", { text: t("case.tldr_problem") })]
+                  }),
+                  L.createEl("p", { text: loc.tldr.problem })
+                ]
+              }),
+              L.createEl("div", {
+                className: "tldr-col",
+                children: [
+                  L.createEl("span", {
+                    className: "tldr-label",
+                    children: [L.createSvgIcon("chart"), L.createEl("span", { text: t("case.tldr_finding") })]
+                  }),
+                  L.createEl("p", { text: loc.tldr.finding })
+                ]
+              }),
+              L.createEl("div", {
+                className: "tldr-col",
+                children: [
+                  L.createEl("span", {
+                    className: "tldr-label",
+                    children: [L.createSvgIcon("target"), L.createEl("span", { text: t("case.tldr_action") })]
+                  }),
+                  L.createEl("p", { text: loc.tldr.action })
+                ]
+              })
+            ]
+          })
+        );
+      }
+    }
+
+    const pipeWrap = document.getElementById("case-pipeline-flow");
+    if (pipeWrap) {
+      L.clearEl(pipeWrap);
+      const nodes = (loc && Array.isArray(loc.pipeline_flow)) ? loc.pipeline_flow : [];
+      nodes.forEach(function (node, idx) {
+        pipeWrap.appendChild(
+          L.createEl("div", {
+            className: "pipeline-node",
+            children: [
+              L.createEl("div", {
+                className: "pipeline-node-head",
+                children: [
+                  L.createEl("span", { className: "pipeline-node-step", text: node.step }),
+                  L.createEl("span", {
+                    className: "pipeline-node-icon",
+                    children: [L.createSvgIcon(node.icon || "layers")]
+                  })
+                ]
+              }),
+              L.createEl("h4", { text: node.title }),
+              L.createEl("p", { text: node.detail })
+            ]
+          })
+        );
+        if (idx < nodes.length - 1) {
+          pipeWrap.appendChild(
+            L.createEl("div", {
+              className: "pipeline-arrow",
+              attrs: { "aria-hidden": "true" },
+              children: [L.createSvgIcon("arrow-right")]
+            })
+          );
+        }
+      });
+    }
+  }
+
+  function renderDatasetProfile(cs, loc) {
+    const L = global.PortfolioLoader;
+    const container = document.getElementById("case-dataset-profile");
+    if (!container) return;
+    L.clearEl(container);
+    const ds = loc && loc.dataset_profile;
+    if (!ds) return;
+
+    const tiles = deriveDatasetTiles(cs, ds);
+    const statsRow = L.createEl("div", { className: "dataset-stats" });
+    tiles.forEach(function (tile) {
+      statsRow.appendChild(
+        L.createEl("div", {
+          className: "dataset-stat",
+          children: [
+            L.createEl("div", { className: "dataset-stat-label", text: tile.label }),
+            L.createEl("div", { className: "dataset-stat-value", text: tile.value })
+          ]
+        })
+      );
+    });
+
+    const theadRow = L.createEl("tr", {
+      children: [
+        L.createEl("th", { text: t("case.dataset_col_var") }),
+        L.createEl("th", { text: t("case.dataset_col_type") }),
+        L.createEl("th", { text: t("case.dataset_col_unit") }),
+        L.createEl("th", { text: t("case.dataset_col_meaning") })
+      ]
+    });
+    const tbody = L.createEl("tbody");
+    (ds.columns || []).forEach(function (col) {
+      tbody.appendChild(
+        L.createEl("tr", {
+          children: [
+            L.createEl("td", { text: col.name }),
+            L.createEl("td", { text: col.type }),
+            L.createEl("td", { text: col.unit }),
+            L.createEl("td", { text: col.meaning })
+          ]
+        })
+      );
+    });
+
+    container.appendChild(
+      L.createEl("article", {
+        className: "surface-card dataset-profile-card",
+        children: [
+          L.createEl("h3", { text: t("case.dataset_heading") }),
+          statsRow,
+          L.createEl("p", { className: "dataset-note", text: ds.summary || "" }),
+          L.createEl("div", {
+            className: "table-scroll",
+            children: [
+              L.createEl("table", {
+                className: "data-table dictionary-table",
+                children: [
+                  L.createEl("thead", { children: [theadRow] }),
+                  tbody
+                ]
+              })
+            ]
+          }),
+          ds.source_note ? L.createEl("p", { className: "dataset-source-footnote", text: ds.source_note }) : null
+        ]
+      })
+    );
+  }
+
+  function renderCaseHeaderAndNarrative(cs, loc) {
+    const L = global.PortfolioLoader;
+    const titleText = (loc && loc.title) || cs.title;
+    const subtitleText = (loc && loc.subtitle) || cs.subtitle;
+    const domainText = (loc && loc.domain) || cs.domain;
+
+    document.title = cs.number + " · " + titleText + " | Fatkhul Barri";
 
     const prov = L.getProvenanceInfo(cs);
     const provBanner = document.getElementById("case-provenance-banner");
@@ -267,31 +1015,31 @@
       provBanner.appendChild(
         L.createEl("p", {
           className: "provenance-banner-note",
-          text: prov.explanation + " (Mode: " + cs.data_source_mode + ")"
+          text: prov.explanation + " (" + t("case.mode_label") + cs.data_source_mode + ")"
         })
       );
     }
 
-    L.setText(document.getElementById("case-number-domain"), "Case " + cs.number + " · " + cs.domain);
-    L.setText(document.getElementById("case-title"), cs.title);
-    L.setText(document.getElementById("case-subtitle"), cs.subtitle);
+    L.setText(document.getElementById("case-number-domain"), t("case.case_prefix") + cs.number + " · " + domainText);
+    L.setText(document.getElementById("case-title"), titleText);
+    L.setText(document.getElementById("case-subtitle"), subtitleText);
 
     const tagsEl = document.getElementById("case-tags");
     if (tagsEl) {
       L.clearEl(tagsEl);
       const mathGroup = L.createEl("div", {
         className: "tag-row",
-        children: [L.createEl("span", { className: "tag-group-label", text: "Methods:" })]
+        children: [L.createEl("span", { className: "tag-group-label", text: t("case.methods_label") })]
       });
       (cs.math_methods || []).forEach(function (m) {
         mathGroup.appendChild(L.createEl("span", { className: "method-pill", text: m }));
       });
       const toolGroup = L.createEl("div", {
         className: "tag-row",
-        children: [L.createEl("span", { className: "tag-group-label", text: "Stack:" })]
+        children: [L.createEl("span", { className: "tag-group-label", text: t("case.stack_label") })]
       });
-      (cs.tools || []).forEach(function (t) {
-        toolGroup.appendChild(L.createEl("span", { className: "method-pill", text: t }));
+      (cs.tools || []).forEach(function (tool) {
+        toolGroup.appendChild(L.createEl("span", { className: "method-pill", text: tool }));
       });
       tagsEl.appendChild(mathGroup);
       tagsEl.appendChild(toolGroup);
@@ -300,28 +1048,33 @@
     const kpiGrid = document.getElementById("case-kpis-grid");
     if (kpiGrid) {
       L.clearEl(kpiGrid);
-      (cs.kpis || []).forEach(function (k) {
+      (cs.kpis || []).forEach(function (k, idx) {
+        const lbl = (loc && loc.kpi_labels && loc.kpi_labels[idx]) || k.label;
+        const det = (loc && loc.kpi_details && loc.kpi_details[idx]) || k.detail;
         kpiGrid.appendChild(
           L.createEl("article", {
             className: "surface-card kpi-card",
             children: [
-              L.createEl("div", { className: "kpi-label", text: k.label }),
-              L.createEl("div", { className: "kpi-value", text: k.value }),
-              L.createEl("div", { className: "kpi-delta", text: k.delta }),
-              L.createEl("p", { className: "kpi-detail", text: k.detail })
+              L.createEl("div", { className: "kpi-label", text: lbl }),
+              L.createEl("div", { className: "kpi-value", text: localizeMetric(k.value) }),
+              L.createEl("div", { className: "kpi-delta", text: localizeMetric(k.delta) }),
+              L.createEl("p", { className: "kpi-detail", text: det })
             ]
           })
         );
       });
     }
 
-    L.setText(document.getElementById("case-problem-text"), cs.business_problem);
-    L.setText(document.getElementById("case-summary-text"), cs.executive_summary);
+    L.setText(document.getElementById("case-problem-text"), (loc && loc.business_problem) || cs.business_problem);
+    L.setText(document.getElementById("case-summary-text"), (loc && loc.executive_summary) || cs.executive_summary);
 
     const stepsEl = document.getElementById("case-steps-list");
     if (stepsEl) {
       L.clearEl(stepsEl);
-      (cs.methodology_steps || []).forEach(function (step) {
+      const steps = (loc && Array.isArray(loc.methodology_steps) && loc.methodology_steps.length)
+        ? loc.methodology_steps
+        : (cs.methodology_steps || []);
+      steps.forEach(function (step) {
         stepsEl.appendChild(L.createEl("li", { text: step }));
       });
     }
@@ -332,17 +1085,64 @@
       const formulas = Array.isArray(cs.math_formulation)
         ? cs.math_formulation
         : [cs.math_formulation && cs.math_formulation.equation].filter(Boolean);
+      const guides = (loc && Array.isArray(loc.equation_guides)) ? loc.equation_guides : [];
       formulas.forEach(function (tex, idx) {
-        mathGrid.appendChild(
+        const g = guides[idx] || {};
+        const children = [
           L.createEl("div", {
-            className: "math-card",
+            className: "math-card-head",
             children: [
-              L.createEl("div", { className: "math-card-label", text: "Equation (" + (idx + 1) + ")" }),
-              L.renderMathFormula(tex)
+              L.createEl("span", { className: "math-card-label", text: t("case.equation_label") + " (" + (idx + 1) + ")" }),
+              g.name ? L.createEl("span", { className: "math-card-name", text: g.name }) : null
+            ]
+          })
+        ];
+        if (g.intuition) {
+          children.push(L.createEl("p", { className: "math-intuition", text: g.intuition }));
+        }
+        children.push(L.renderMathFormula(tex));
+        mathGrid.appendChild(L.createEl("div", { className: "math-card", children: children }));
+      });
+    }
+
+    const glossaryWrap = document.getElementById("case-glossary");
+    if (glossaryWrap) {
+      L.clearEl(glossaryWrap);
+      const items = (loc && Array.isArray(loc.glossary)) ? loc.glossary : [];
+      if (items.length) {
+        const dl = L.createEl("dl", { className: "glossary-grid" });
+        items.forEach(function (item) {
+          dl.appendChild(
+            L.createEl("div", {
+              className: "glossary-item",
+              children: [
+                L.createEl("dt", { text: item.term }),
+                L.createEl("dd", { text: item.definition })
+              ]
+            })
+          );
+        });
+        glossaryWrap.appendChild(
+          L.createEl("details", {
+            className: "glossary-details",
+            children: [
+              L.createEl("summary", {
+                children: [
+                  L.createEl("span", {
+                    className: "glossary-summary-title",
+                    children: [
+                      L.createSvgIcon("book"),
+                      L.createEl("span", { text: t("case.glossary_toggle", { n: items.length }) })
+                    ]
+                  }),
+                  L.createSvgIcon("chevron-down", "glossary-chevron")
+                ]
+              }),
+              dl
             ]
           })
         );
-      });
+      }
     }
   }
 
@@ -350,46 +1150,28 @@
   /* Case-Specific Explorers, Charts & Tables                                 */
   /* ------------------------------------------------------------------------ */
 
-  function setupCase1(cs, state) {
+  function setupCase1(cs, state, loc) {
     const L = global.PortfolioLoader;
     const C = global.PortfolioCharts;
     const explorer = document.getElementById("explorer-container");
     const chartsGrid = document.getElementById("case-charts-grid");
     const tablesStack = document.getElementById("case-tables-stack");
+    const guides = (loc && loc.chart_guides) || {};
     const channels = Object.keys(cs.charts.survival_curves.channels || {});
     const econRows = cs.tables.channel_economics || [];
     if (!state.case1Channel) state.case1Channel = "All";
 
-    const rfmRows = cs.tables.rfm_summary || [];
-    const topTwoShareRev = rfmRows.slice(0, 2).reduce(function (s, r) { return s + (Number(r.revenue_share_pct) || 0); }, 0);
-    const topTwoShareCust = rfmRows.slice(0, 2).reduce(function (s, r) { return s + (Number(r.customer_share_pct) || 0); }, 0);
-
     L.clearEl(chartsGrid);
     chartsGrid.appendChild(
-      createChartCard(
-        "case1-survival-canvas",
-        "Kaplan-Meier Channel Survival Curves & Greenwood 95% CI",
-        "Right-censored retention probability across tenure months M0–M11. Select a channel above to isolate its 95% confidence band.",
-        true
-      )
+      createChartCard("case1-survival-canvas", "Kaplan-Meier Channel Survival Curves", "", true, guides.survival_curves)
     );
     chartsGrid.appendChild(
-      createChartCard(
-        "case1-rfm-canvas",
-        "RFM Behavioral Segment Concentration (Pareto)",
-        "Top-2 segments drive " + topTwoShareRev.toFixed(1) + "% of net revenue from " + topTwoShareCust.toFixed(1) + "% of customers.",
-        false
-      )
+      createChartCard("case1-rfm-canvas", "RFM Behavioral Segment Concentration", "", false, guides.rfm_pareto)
     );
     chartsGrid.appendChild(
-      createChartCard(
-        "case1-revenue-canvas",
-        "Monthly Net Revenue & Completed Order Volume",
-        "Completed transactions only (status = 'completed') across the " + (cs.charts.monthly_revenue.months || []).length + "-month observation window.",
-        false
-      )
+      createChartCard("case1-revenue-canvas", "Monthly Net Revenue & Order Volume", "", false, guides.monthly_revenue)
     );
-    chartsGrid.appendChild(buildCohortHeatmapCard(cs.charts.cohort_heatmap));
+    chartsGrid.appendChild(buildCohortHeatmapCard(cs.charts.cohort_heatmap, guides.cohort_heatmap));
 
     function renderExplorer() {
       L.clearEl(explorer);
@@ -398,7 +1180,7 @@
         const active = state.case1Channel === ch;
         const btn = L.createEl("button", {
           className: "filter-pill" + (active ? " is-active" : ""),
-          text: ch === "All" ? "All Channels" : ch,
+          text: ch === "All" ? t("exp1.all_channels") : ch,
           attrs: { type: "button", "aria-pressed": active ? "true" : "false" }
         });
         btn.addEventListener("click", function () {
@@ -416,21 +1198,20 @@
         const best = econRows[0] || {};
         const worst = econRows[econRows.length - 1] || {};
         const totalCust = econRows.reduce(function (s, r) { return s + (r.customers || 0); }, 0);
-        const channelNote = econRows.length === 1 ? "1 acquisition channel" : econRows.length + " acquisition channels";
         renderStatCards(statsGrid, [
-          { label: "Total Customers", value: L.formatNumber(totalCust), note: channelNote },
-          { label: "Top M6 Survival", value: L.formatPct(best.m6_survival_pct), note: best.channel + " lead" },
-          { label: "Lowest M6 Survival", value: L.formatPct(worst.m6_survival_pct), note: worst.channel + " churn cliff" },
-          { label: "Peak 12M LTV:CAC", value: (best.ltv_cac_ratio || 0).toFixed(2) + "x", note: L.formatIdrCompact(best.ltv_12m_idr) + " LTV" }
+          { label: t("exp1.total_cust"), value: L.formatNumber(totalCust), note: t("exp1.channels_note", { n: econRows.length }) },
+          { label: t("exp1.top_m6"), value: L.formatPct(best.m6_survival_pct), note: t("exp1.lead_note", { ch: best.channel }) },
+          { label: t("exp1.low_m6"), value: L.formatPct(worst.m6_survival_pct), note: t("exp1.cliff_note", { ch: worst.channel }) },
+          { label: t("exp1.peak_ltv"), value: L.formatNumber(best.ltv_cac_ratio || 0, 2) + "x", note: L.formatIdrCompact(best.ltv_12m_idr) + " LTV" }
         ]);
       } else {
         const row = econRows.find(function (r) { return r.channel === state.case1Channel; }) || {};
         renderStatCards(statsGrid, [
-          { label: "Selected Channel", value: row.channel || state.case1Channel, note: L.formatNumber(row.customers) + " customers" },
-          { label: "Repeat Rate", value: L.formatPct(row.repeat_rate_pct), note: "2+ completed orders" },
-          { label: "M6 Survival", value: L.formatPct(row.m6_survival_pct), note: "Kaplan-Meier estimate" },
-          { label: "12M Survival LTV", value: L.formatIdrCompact(row.ltv_12m_idr), note: "Discounted at 1.0%/mo" },
-          { label: "LTV:CAC Ratio", value: (row.ltv_cac_ratio || 0).toFixed(2) + "x", note: "CAC " + L.formatIdrCompact(row.cac_idr) }
+          { label: t("exp1.selected_ch"), value: row.channel || state.case1Channel, note: t("exp1.cust_note", { n: L.formatNumber(row.customers) }) },
+          { label: t("exp1.repeat_rate"), value: L.formatPct(row.repeat_rate_pct), note: t("exp1.repeat_note") },
+          { label: t("exp1.m6_surv"), value: L.formatPct(row.m6_survival_pct), note: t("exp1.km_note") },
+          { label: t("exp1.ltv_12m"), value: L.formatIdrCompact(row.ltv_12m_idr), note: t("exp1.disc_note") },
+          { label: t("exp1.ltv_cac"), value: L.formatNumber(row.ltv_cac_ratio || 0, 2) + "x", note: "CAC " + L.formatIdrCompact(row.cac_idr) }
         ]);
       }
 
@@ -440,8 +1221,8 @@
           children: [
             L.createEl("div", {
               children: [
-                L.createEl("span", { className: "section-kicker", text: "Interactive Channel Explorer" }),
-                L.createEl("h3", { className: "skill-card-title", text: "Focus Acquisition Channel & 95% Greenwood Confidence Band" })
+                L.createEl("span", { className: "section-kicker", text: t("exp1.kicker") }),
+                L.createEl("h3", { className: "skill-card-title", text: t("exp1.title") })
               ]
             }),
             controls
@@ -461,29 +1242,29 @@
     L.clearEl(tablesStack);
     tablesStack.appendChild(
       buildDataTableCard(
-        "Channel Retention & Payback Unit Economics",
+        t("tbl1.econ_title"),
         [
-          { key: "channel", label: "Channel" },
-          { key: "customers", label: "Customers", numeric: true, format: function (v) { return L.formatNumber(v); } },
-          { key: "repeat_rate_pct", label: "Repeat Rate", numeric: true, format: function (v) { return L.formatPct(v); } },
-          { key: "m6_survival_pct", label: "M6 Survival", numeric: true, format: function (v) { return L.formatPct(v); } },
-          { key: "ltv_12m_idr", label: "12M Survival LTV", numeric: true, format: function (v) { return L.formatIdrCompact(v); } },
-          { key: "cac_idr", label: "Channel CAC", numeric: true, format: function (v) { return L.formatIdrCompact(v); } },
-          { key: "ltv_cac_ratio", label: "LTV:CAC", numeric: true, format: function (v) { return Number(v).toFixed(2) + "x"; } }
+          { key: "channel", label: t("tbl1.col_channel") },
+          { key: "customers", label: t("tbl1.col_cust"), numeric: true, format: function (v) { return L.formatNumber(v); } },
+          { key: "repeat_rate_pct", label: t("tbl1.col_repeat"), numeric: true, format: function (v) { return L.formatPct(v); } },
+          { key: "m6_survival_pct", label: t("tbl1.col_m6"), numeric: true, format: function (v) { return L.formatPct(v); } },
+          { key: "ltv_12m_idr", label: t("tbl1.col_ltv"), numeric: true, format: function (v) { return L.formatIdrCompact(v); } },
+          { key: "cac_idr", label: t("tbl1.col_cac"), numeric: true, format: function (v) { return L.formatIdrCompact(v); } },
+          { key: "ltv_cac_ratio", label: t("tbl1.col_ratio"), numeric: true, format: function (v) { return L.formatNumber(v, 2) + "x"; } }
         ],
         econRows
       )
     );
     tablesStack.appendChild(
       buildDataTableCard(
-        "RFM Quartile Segment Summary (NTILE(4))",
+        t("tbl1.rfm_title"),
         [
-          { key: "segment", label: "Segment" },
-          { key: "customers", label: "Customers", numeric: true, format: function (v) { return L.formatNumber(v); } },
-          { key: "customer_share_pct", label: "Customer Share", numeric: true, format: function (v) { return L.formatPct(v); } },
-          { key: "revenue_share_pct", label: "Revenue Share", numeric: true, format: function (v) { return L.formatPct(v); } },
-          { key: "avg_recency_days", label: "Avg Recency (Days)", numeric: true, format: function (v) { return Number(v).toFixed(1); } },
-          { key: "avg_orders", label: "Avg Orders", numeric: true, format: function (v) { return Number(v).toFixed(2); } }
+          { key: "segment", label: t("tbl1.col_segment") },
+          { key: "customers", label: t("tbl1.col_cust"), numeric: true, format: function (v) { return L.formatNumber(v); } },
+          { key: "customer_share_pct", label: t("tbl1.col_cshare"), numeric: true, format: function (v) { return L.formatPct(v); } },
+          { key: "revenue_share_pct", label: t("tbl1.col_rshare"), numeric: true, format: function (v) { return L.formatPct(v); } },
+          { key: "avg_recency_days", label: t("tbl1.col_recency"), numeric: true, format: function (v) { return L.formatNumber(v, 1); } },
+          { key: "avg_orders", label: t("tbl1.col_orders"), numeric: true, format: function (v) { return L.formatNumber(v, 2); } }
         ],
         cs.tables.rfm_summary || []
       )
@@ -494,57 +1275,38 @@
     return drawCharts;
   }
 
-  function setupCase2(cs, state) {
+  function setupCase2(cs, state, loc) {
     const L = global.PortfolioLoader;
     const C = global.PortfolioCharts;
     const explorer = document.getElementById("explorer-container");
     const chartsGrid = document.getElementById("case-charts-grid");
     const tablesStack = document.getElementById("case-tables-stack");
+    const guides = (loc && loc.chart_guides) || {};
     const sm = cs.tables.summary_metrics || {};
     const post = cs.charts.bayesian_posterior || {};
     if (!state.case2Mode) state.case2Mode = "frequentist";
 
     L.clearEl(chartsGrid);
     chartsGrid.appendChild(
-      createChartCard(
-        "case2-posterior-canvas",
-        "Bayesian Beta(1, 1) Posterior Conversion Densities",
-        "P(Treatment > Control) = " + (post.prob_b_beats_a * 100).toFixed(2) + "% with expected loss " + Number(post.expected_loss_b_pp).toFixed(4) + " pp.",
-        false
-      )
+      createChartCard("case2-posterior-canvas", "Bayesian Posterior Conversion Densities", "", false, guides.bayesian_posterior)
     );
     chartsGrid.appendChild(
-      createChartCard(
-        "case2-power-canvas",
-        "Statistical Power Curve: Raw vs CUPED Estimator",
-        "Pre-30d spend adjustment reaches 80% statistical power at substantially smaller arm sizes.",
-        false
-      )
+      createChartCard("case2-power-canvas", "Statistical Power Curve", "", false, guides.power_curve)
     );
     chartsGrid.appendChild(
-      createChartCard(
-        "case2-cuped-canvas",
-        "CUPED Variance Reduction on Revenue Per Session (IDR)",
-        "Covariate adjustment cuts RPU estimator variance by " + Number(cs.charts.cuped_comparison.variance_reduction_pct).toFixed(2) + "%.",
-        false
-      )
+      createChartCard("case2-cuped-canvas", "CUPED Variance Reduction", "", false, guides.cuped_comparison)
     );
     chartsGrid.appendChild(
-      createChartCard(
-        "case2-segment-canvas",
-        "Device-Stratified Conversion Parity (Simpson's Paradox Check)",
-        "Positive conversion and RPU lifts hold independently across both Mobile and Desktop segments.",
-        false
-      )
+      createChartCard("case2-segment-canvas", "Device-Stratified Conversion Parity", "", false, guides.segment_breakdown)
     );
 
     function renderExplorer() {
       L.clearEl(explorer);
       const controls = L.createEl("div", { className: "explorer-controls" });
       [
-        { id: "frequentist", label: "Frequentist Z-Test" },
-        { id: "cuped", label: "CUPED Variance Reduction" },
-        { id: "bayesian", label: "Bayesian Expected Loss" }
+        { id: "frequentist", label: t("exp2.mode_freq") },
+        { id: "cuped", label: t("exp2.mode_cuped") },
+        { id: "bayesian", label: t("exp2.mode_bayes") }
       ].forEach(function (mode) {
         const active = state.case2Mode === mode.id;
         const btn = L.createEl("button", {
@@ -566,28 +1328,28 @@
       const statsGrid = L.createEl("div", { className: "explorer-stats-grid" });
       if (state.case2Mode === "frequentist") {
         renderStatCards(statsGrid, [
-          { label: "Control vs Treatment CR", value: L.formatPct(sm.cr_control_pct) + " vs " + L.formatPct(sm.cr_treatment_pct), note: L.formatNumber(totalSessions) + " sessions" },
-          { label: "Absolute / Relative Lift", value: "+" + Number(sm.abs_lift_pp).toFixed(2) + " pp", note: "+" + Number(sm.rel_lift_pct).toFixed(2) + "% relative" },
-          { label: "Two-Proportion Z / p", value: "Z = " + Number(sm.z_stat).toFixed(2), note: "p = " + Number(sm.freq_p_value).toExponential(2) },
-          { label: "95% Confidence Interval", value: "[+" + Number(sm.ci_95_low_pp).toFixed(2) + ", +" + Number(sm.ci_95_high_pp).toFixed(2) + "] pp", note: "Unpooled Wald CI" },
-          { label: "SRM & Latency Guardrail", value: "PASS (p=" + Number(sm.srm_p_value).toFixed(3) + ")", note: "Latency +" + Number(sm.latency_diff_ms).toFixed(2) + " ms (<5 ms)" }
+          { label: t("exp2.cr_compare"), value: L.formatPct(sm.cr_control_pct) + " vs " + L.formatPct(sm.cr_treatment_pct), note: t("exp2.sessions_note", { n: L.formatNumber(totalSessions) }) },
+          { label: t("exp2.lift_label"), value: "+" + L.formatNumber(sm.abs_lift_pp, 2) + " pp", note: t("exp2.rel_note", { v: L.formatNumber(sm.rel_lift_pct, 2) }) },
+          { label: t("exp2.z_label"), value: "Z = " + L.formatNumber(sm.z_stat, 2), note: "p = " + Number(sm.freq_p_value).toExponential(2) },
+          { label: t("exp2.ci_label"), value: "[+" + L.formatNumber(sm.ci_95_low_pp, 2) + ", +" + L.formatNumber(sm.ci_95_high_pp, 2) + "] pp", note: t("exp2.wald_note") },
+          { label: t("exp2.srm_label"), value: localizeMetric("PASS") + " (p=" + L.formatNumber(sm.srm_p_value, 3) + ")", note: t("exp2.latency_note", { v: L.formatNumber(sm.latency_diff_ms, 2) }) }
         ]);
       } else if (state.case2Mode === "cuped") {
         renderStatCards(statsGrid, [
-          { label: "Raw RPU Diff", value: "+" + L.formatIdrCompact(sm.raw_rpu_diff_idr), note: "SE " + L.formatIdrCompact(sm.raw_se_idr) },
-          { label: "CUPED RPU Diff", value: "+" + L.formatIdrCompact(sm.cuped_rpu_diff_idr), note: "SE " + L.formatIdrCompact(sm.cuped_se_idr) },
-          { label: "SE² Variance Reduction", value: "-" + Number(sm.cuped_variance_reduction_pct).toFixed(2) + "%", note: "Covariate: pre_spend_30d" },
-          { label: "CUPED 95% CI", value: "[" + L.formatIdrCompact(sm.cuped_ci_95_low_idr) + ", " + L.formatIdrCompact(sm.cuped_ci_95_high_idr) + "]", note: "Tighter decision bounds" },
-          { label: "CUPED p-value", value: Number(sm.cuped_p_value).toExponential(2), note: "Statistically decisive" }
+          { label: t("exp2.raw_rpu"), value: "+" + L.formatIdrCompact(sm.raw_rpu_diff_idr), note: "SE " + L.formatIdrCompact(sm.raw_se_idr) },
+          { label: t("exp2.cuped_rpu"), value: "+" + L.formatIdrCompact(sm.cuped_rpu_diff_idr), note: "SE " + L.formatIdrCompact(sm.cuped_se_idr) },
+          { label: t("exp2.var_red"), value: "-" + L.formatPct(sm.cuped_variance_reduction_pct), note: t("exp2.cov_note") },
+          { label: t("exp2.cuped_ci"), value: "[" + L.formatIdrCompact(sm.cuped_ci_95_low_idr) + ", " + L.formatIdrCompact(sm.cuped_ci_95_high_idr) + "]", note: t("exp2.tight_note") },
+          { label: t("exp2.cuped_p"), value: Number(sm.cuped_p_value).toExponential(2), note: t("exp2.decisive_note") }
         ]);
       } else {
         const ci = post.credible_interval_95_pp || [0, 0];
         renderStatCards(statsGrid, [
-          { label: "P(Treatment > Control)", value: (Number(post.prob_b_beats_a) * 100).toFixed(2) + "%", note: "Uniform Beta(1, 1) prior" },
-          { label: "Expected Loss (Ship B)", value: Number(post.expected_loss_b_pp).toFixed(4) + " pp", note: "Negligible downside risk" },
-          { label: "Expected Loss (Keep A)", value: Number(post.expected_loss_a_pp).toFixed(4) + " pp", note: "Opportunity cost of holding" },
-          { label: "95% Credible Lift", value: "[+" + Number(ci[0]).toFixed(2) + ", +" + Number(ci[1]).toFixed(2) + "] pp", note: "Monte Carlo posterior" },
-          { label: "Release Decision", value: sm.decision || "SHIP", note: "Roll out to 100% traffic" }
+          { label: t("exp2.prob_b"), value: L.formatPct(Number(post.prob_b_beats_a) * 100), note: t("exp2.prior_note") },
+          { label: t("exp2.loss_b"), value: L.formatNumber(post.expected_loss_b_pp, 4) + " pp", note: t("exp2.downside_note") },
+          { label: t("exp2.loss_a"), value: L.formatNumber(post.expected_loss_a_pp, 4) + " pp", note: t("exp2.opp_note") },
+          { label: t("exp2.cred_ci"), value: "[+" + L.formatNumber(ci[0], 2) + ", +" + L.formatNumber(ci[1], 2) + "] pp", note: t("exp2.mc_note") },
+          { label: t("exp2.decision"), value: sm.decision || "SHIP", note: t("exp2.rollout_note") }
         ]);
       }
 
@@ -597,8 +1359,8 @@
           children: [
             L.createEl("div", {
               children: [
-                L.createEl("span", { className: "section-kicker", text: "Interactive Inference Switcher" }),
-                L.createEl("h3", { className: "skill-card-title", text: "Compare Frequentist, CUPED & Bayesian Decision Readouts" })
+                L.createEl("span", { className: "section-kicker", text: t("exp2.kicker") }),
+                L.createEl("h3", { className: "skill-card-title", text: t("exp2.title") })
               ]
             }),
             controls
@@ -619,33 +1381,33 @@
     L.clearEl(tablesStack);
     tablesStack.appendChild(
       buildDataTableCard(
-        "Device-Stratified Experiment Parity (Simpson's Paradox Audit)",
+        t("tbl2.seg_title"),
         [
-          { key: "segment", label: "Device Tier" },
-          { key: "n_control", label: "n Control", numeric: true, format: function (v) { return L.formatNumber(v); } },
-          { key: "n_treatment", label: "n Treatment", numeric: true, format: function (v) { return L.formatNumber(v); } },
-          { key: "cr_control_pct", label: "Control CR", numeric: true, format: function (v) { return L.formatPct(v, 3); } },
-          { key: "cr_treatment_pct", label: "Treatment CR", numeric: true, format: function (v) { return L.formatPct(v, 3); } },
-          { key: "lift_pp", label: "Lift (pp)", numeric: true, format: function (v) { return "+" + Number(v).toFixed(3) + " pp"; } },
-          { key: "cuped_rpu_lift_idr", label: "CUPED RPU Lift", numeric: true, format: function (v) { return "+" + L.formatIdrCompact(v); } }
+          { key: "segment", label: t("tbl2.col_tier") },
+          { key: "n_control", label: t("tbl2.col_nc"), numeric: true, format: function (v) { return L.formatNumber(v); } },
+          { key: "n_treatment", label: t("tbl2.col_nt"), numeric: true, format: function (v) { return L.formatNumber(v); } },
+          { key: "cr_control_pct", label: t("tbl2.col_crc"), numeric: true, format: function (v) { return L.formatPct(v, 3); } },
+          { key: "cr_treatment_pct", label: t("tbl2.col_crt"), numeric: true, format: function (v) { return L.formatPct(v, 3); } },
+          { key: "lift_pp", label: t("tbl2.col_lift"), numeric: true, format: function (v) { return "+" + L.formatNumber(v, 3) + " pp"; } },
+          { key: "cuped_rpu_lift_idr", label: t("tbl2.col_cuped"), numeric: true, format: function (v) { return "+" + L.formatIdrCompact(v); } }
         ],
         cs.tables.segment_table || []
       )
     );
 
     const summaryRows = [
-      { metric: "SRM Chi-Square / p-value", value: Number(sm.srm_chi2).toFixed(2) + " / p = " + Number(sm.srm_p_value).toFixed(4), note: "50/50 split validity" },
-      { metric: "Conversion Lift (Abs / Rel)", value: "+" + Number(sm.abs_lift_pp).toFixed(3) + " pp (+" + Number(sm.rel_lift_pct).toFixed(2) + "%)", note: "Z = " + Number(sm.z_stat).toFixed(3) },
-      { metric: "CUPED RPU Lift & Variance Cut", value: "+" + L.formatIdrCompact(sm.cuped_rpu_diff_idr) + " (-" + Number(sm.cuped_variance_reduction_pct).toFixed(2) + "% var)", note: "SE reduced from " + L.formatIdrCompact(sm.raw_se_idr) + " to " + L.formatIdrCompact(sm.cuped_se_idr) },
-      { metric: "Bayesian Ship Decision", value: (sm.decision || "SHIP") + " (P(B>A)=" + (Number(sm.bayesian_prob_b_beats_a) * 100).toFixed(2) + "%)", note: "Loss B = " + Number(sm.bayesian_expected_loss_b_pp).toFixed(4) + " pp" }
+      { metric: t("tbl2.row_srm"), value: L.formatNumber(sm.srm_chi2, 2) + " / p = " + L.formatNumber(sm.srm_p_value, 4), note: t("tbl2.note_srm") },
+      { metric: t("tbl2.row_cr"), value: "+" + L.formatNumber(sm.abs_lift_pp, 3) + " pp (+" + L.formatPct(sm.rel_lift_pct) + ")", note: "Z = " + L.formatNumber(sm.z_stat, 3) },
+      { metric: t("tbl2.row_cuped"), value: "+" + L.formatIdrCompact(sm.cuped_rpu_diff_idr) + " (-" + L.formatPct(sm.cuped_variance_reduction_pct) + ")", note: "SE: " + L.formatIdrCompact(sm.raw_se_idr) + " → " + L.formatIdrCompact(sm.cuped_se_idr) },
+      { metric: t("tbl2.row_bayes"), value: (sm.decision || "SHIP") + " (P(B>A)=" + L.formatPct(Number(sm.bayesian_prob_b_beats_a) * 100) + ")", note: "Loss B = " + L.formatNumber(sm.bayesian_expected_loss_b_pp, 4) + " pp" }
     ];
     tablesStack.appendChild(
       buildDataTableCard(
-        "Consolidated Guardrail & Inference Summary",
+        t("tbl2.sum_title"),
         [
-          { key: "metric", label: "Statistical Audit" },
-          { key: "value", label: "Measured Value", numeric: true },
-          { key: "note", label: "Interpretation" }
+          { key: "metric", label: t("tbl2.col_audit") },
+          { key: "value", label: t("tbl2.col_val"), numeric: true },
+          { key: "note", label: t("tbl2.col_interp") }
         ],
         summaryRows
       )
@@ -656,19 +1418,19 @@
     return drawCharts;
   }
 
-  function setupCase3(cs, state) {
+  function setupCase3(cs, state, loc) {
     const L = global.PortfolioLoader;
     const C = global.PortfolioCharts;
     const explorer = document.getElementById("explorer-container");
     const chartsGrid = document.getElementById("case-charts-grid");
     const tablesStack = document.getElementById("case-tables-stack");
+    const guides = (loc && loc.chart_guides) || {};
     const pc = cs.charts.profit_curve;
     const meta = cs.metadata || {};
     const decileLoansSum = (cs.tables.decile_capture || []).reduce(function (s, r) {
       return s + (Number(r.loans) || 0);
     }, 0);
     const holdoutLoans = Number(meta.test_size) || decileLoansSum;
-    const trainLoans = Number(meta.train_size) || 0;
     const unitEcon = meta.unit_economics || {};
     const margin = Number(unitEcon.interest_margin) || 0.18;
     const lgd = Number(unitEcon.lgd) || 0.7;
@@ -683,28 +1445,13 @@
 
     L.clearEl(chartsGrid);
     chartsGrid.appendChild(
-      createChartCard(
-        "case3-profit-canvas",
-        "Expected & Realized Holdout Portfolio Profit vs PD Approval Cutoff",
-        "Sweep of " + pc.cutoffs_pct.length + " underwriting thresholds on untouched n=" + L.formatNumber(holdoutLoans) + " holdout loans (" + (margin * 100).toFixed(0) + "% interest margin, " + (lgd * 100).toFixed(0) + "% LGD). Slide threshold above to inspect trade-offs.",
-        true
-      )
+      createChartCard("case3-profit-canvas", "Expected & Realized Holdout Profit vs PD Cutoff", "", true, guides.profit_curve)
     );
     chartsGrid.appendChild(
-      createChartCard(
-        "case3-roc-canvas",
-        "Holdout ROC Curve & KS Separation",
-        "Strictly evaluated on frozen train WoE/IV pipeline (AUC " + cs.charts.roc_curve.auc.toFixed(3) + ", KS " + (cs.charts.roc_curve.ks_stat * 100).toFixed(1) + "%).",
-        false
-      )
+      createChartCard("case3-roc-canvas", "Holdout ROC Curve & KS Separation", "", false, guides.roc_curve)
     );
     chartsGrid.appendChild(
-      createChartCard(
-        "case3-iv-canvas",
-        "Train-Only Information Value (IV) Ranking",
-        "Laplace-smoothed (+0.5) WoE/IV computed solely on n=" + L.formatNumber(trainLoans) + " train records to eliminate data leakage.",
-        false
-      )
+      createChartCard("case3-iv-canvas", "Train-Only Information Value (IV) Ranking", "", false, guides.feature_iv)
     );
 
     L.clearEl(explorer);
@@ -717,13 +1464,13 @@
         max: String(pc.cutoffs_pct.length - 1),
         step: "1",
         value: String(state.case3Index),
-        "aria-label": "Probability of Default approval cutoff slider"
+        "aria-label": t("exp3.slider_label")
       }
     });
     const sliderBadge = L.createEl("span", { className: "slider-readout kpi-value" });
     const resetBtn = L.createEl("button", {
       className: "btn btn-secondary btn-sm",
-      text: "Reset to Optimal (" + pc.optimal_cutoff_pct.toFixed(2) + "%)",
+      text: t("exp3.reset_btn", { v: L.formatNumber(pc.optimal_cutoff_pct, 2) }),
       attrs: { type: "button" }
     });
     const statsGrid = L.createEl("div", { className: "explorer-stats-grid" });
@@ -734,8 +1481,8 @@
         children: [
           L.createEl("div", {
             children: [
-              L.createEl("span", { className: "section-kicker", text: "Live Underwriting Simulator" }),
-              L.createEl("h3", { className: "skill-card-title", text: "Interactive PD Approval Cutoff Explorer (Holdout Portfolio)" })
+              L.createEl("span", { className: "section-kicker", text: t("exp3.kicker") }),
+              L.createEl("h3", { className: "skill-card-title", text: t("exp3.title") })
             ]
           }),
           resetBtn
@@ -751,7 +1498,7 @@
             children: [
               L.createEl("label", {
                 attrs: { for: "cutoff-slider" },
-                text: "Maximum Approved Probability of Default (PD Cutoff):"
+                text: t("exp3.slider_label")
               }),
               sliderBadge
             ]
@@ -761,6 +1508,10 @@
       })
     );
     explorer.appendChild(statsGrid);
+
+    function formatIdrFromMillion(mVal) {
+      return L.formatIdrCompact(Number(mVal) * 1e6);
+    }
 
     function syncSliderReadout(redrawChart) {
       const idx = Math.max(0, Math.min(pc.cutoffs_pct.length - 1, Number(state.case3Index) || 0));
@@ -772,15 +1523,16 @@
       const realProfitM = pc.realized_profit_million_idr[idx];
       const deltaVsAllM = expProfitM - approveAllM;
       const isOptimal = idx === optimalIdx;
+      const deltaSigned = (deltaVsAllM >= 0 ? "+" : "") + formatIdrFromMillion(deltaVsAllM);
 
-      L.setText(sliderBadge, "PD <= " + cutoff.toFixed(2) + "%" + (isOptimal ? " (Optimal)" : ""));
+      L.setText(sliderBadge, "PD <= " + L.formatPct(cutoff) + (isOptimal ? t("exp3.optimal_tag") : ""));
       renderStatCards(statsGrid, [
-        { label: "PD Cutoff Threshold", value: "<= " + cutoff.toFixed(2) + "%", note: isOptimal ? "Profit-maximizing point" : "Break-even PD: " + breakevenPct.toFixed(2) + "%" },
-        { label: "Approval Rate", value: pc.approval_rate_pct[idx].toFixed(2) + "%", note: L.formatNumber(Math.round((pc.approval_rate_pct[idx] / 100) * holdoutLoans)) + " / " + L.formatNumber(holdoutLoans) + " loans" },
-        { label: "Expected NPL", value: pc.expected_npl_pct[idx].toFixed(2) + "%", note: "Predicted portfolio default" },
-        { label: "Realized Holdout NPL", value: pc.realized_npl_pct[idx].toFixed(2) + "%", note: "Actual untouched test defaults" },
-        { label: "Expected Profit", value: "Rp " + expProfitM.toFixed(2) + "M", note: (deltaVsAllM >= 0 ? "+" : "") + "Rp " + deltaVsAllM.toFixed(2) + "M vs approve-all" },
-        { label: "Realized Profit", value: "Rp " + realProfitM.toFixed(2) + "M", note: "Approve-all: Rp " + approveAllM.toFixed(2) + "M" }
+        { label: t("exp3.cutoff_lbl"), value: "<= " + L.formatPct(cutoff), note: isOptimal ? t("exp3.opt_note") : t("exp3.be_note", { v: L.formatNumber(breakevenPct, 2) }) },
+        { label: t("exp3.approval_lbl"), value: L.formatPct(pc.approval_rate_pct[idx]), note: t("exp3.loans_note", { a: L.formatNumber(Math.round((pc.approval_rate_pct[idx] / 100) * holdoutLoans)), b: L.formatNumber(holdoutLoans) }) },
+        { label: t("exp3.exp_npl"), value: L.formatPct(pc.expected_npl_pct[idx]), note: t("exp3.exp_npl_note") },
+        { label: t("exp3.real_npl"), value: L.formatPct(pc.realized_npl_pct[idx]), note: t("exp3.real_npl_note") },
+        { label: t("exp3.exp_profit"), value: formatIdrFromMillion(expProfitM), note: t("exp3.vs_all_note", { v: deltaSigned }) },
+        { label: t("exp3.real_profit"), value: formatIdrFromMillion(realProfitM), note: t("exp3.all_base_note", { v: formatIdrFromMillion(approveAllM) }) }
       ]);
 
       if (redrawChart && C) {
@@ -807,14 +1559,14 @@
     L.clearEl(tablesStack);
     tablesStack.appendChild(
       buildDataTableCard(
-        "Holdout Risk Decile Capture & Lift (n = " + L.formatNumber(holdoutLoans) + " Test Split)",
+        t("tbl3.decile_title", { n: L.formatNumber(holdoutLoans) }),
         [
-          { key: "decile", label: "Decile", numeric: true },
-          { key: "loans", label: "Loans", numeric: true, format: function (v) { return L.formatNumber(v); } },
-          { key: "defaults", label: "Defaults", numeric: true, format: function (v) { return L.formatNumber(v); } },
-          { key: "default_rate_pct", label: "Default Rate", numeric: true, format: function (v) { return L.formatPct(v); } },
-          { key: "cum_bad_capture_pct", label: "Cum. Bad Capture", numeric: true, format: function (v) { return L.formatPct(v); } },
-          { key: "lift", label: "Risk Lift", numeric: true, format: function (v) { return Number(v).toFixed(2) + "x"; } }
+          { key: "decile", label: t("tbl3.col_decile"), numeric: true },
+          { key: "loans", label: t("tbl3.col_loans"), numeric: true, format: function (v) { return L.formatNumber(v); } },
+          { key: "defaults", label: t("tbl3.col_def"), numeric: true, format: function (v) { return L.formatNumber(v); } },
+          { key: "default_rate_pct", label: t("tbl3.col_dr"), numeric: true, format: function (v) { return L.formatPct(v); } },
+          { key: "cum_bad_capture_pct", label: t("tbl3.col_cum"), numeric: true, format: function (v) { return L.formatPct(v); } },
+          { key: "lift", label: t("tbl3.col_lift"), numeric: true, format: function (v) { return L.formatNumber(v, 2) + "x"; } }
         ],
         cs.tables.decile_capture || [],
         function (row) { return row.decile <= 2; }
@@ -822,11 +1574,11 @@
     );
     tablesStack.appendChild(
       buildDataTableCard(
-        "Train-Only Laplace Weight of Evidence & Information Value",
+        t("tbl3.woe_title"),
         [
-          { key: "feature", label: "Predictor" },
-          { key: "iv", label: "Information Value (IV)", numeric: true, format: function (v) { return Number(v).toFixed(4); } },
-          { key: "predictive_power", label: "Predictive Tier" }
+          { key: "feature", label: t("tbl3.col_pred") },
+          { key: "iv", label: t("tbl3.col_iv"), numeric: true, format: function (v) { return L.formatNumber(v, 4); } },
+          { key: "predictive_power", label: t("tbl3.col_tier"), format: function (v) { return localizeMetric(String(v)); } }
         ],
         cs.tables.woe_iv_summary || []
       )
@@ -837,60 +1589,39 @@
     return drawCharts;
   }
 
-  function setupCase4(cs, state) {
+  function setupCase4(cs, state, loc) {
     const L = global.PortfolioLoader;
     const C = global.PortfolioCharts;
     const explorer = document.getElementById("explorer-container");
     const chartsGrid = document.getElementById("case-charts-grid");
     const tablesStack = document.getElementById("case-tables-stack");
+    const guides = (loc && loc.chart_guides) || {};
     const compRows = cs.tables.portfolio_comparison || [];
     const weights = cs.charts.portfolio_weights || {};
     const meta = cs.metadata || {};
     const capitalIdr = Number(meta.reference_capital_idr) || 100000000;
     const rfPct = Number(meta.risk_free_rate_pct) || 6.0;
-    const tradingDays = Number(meta.trading_days) || 0;
     const mcSims = Number(meta.mc_simulations) || 10000;
     const mcDays = Number(meta.mc_horizon_days) || 21;
-    const ewmaLambda = Number(meta.ewma_lambda) || 0.94;
     const strategies = [
-      { id: "min_variance", label: "Min-Variance", tableName: "Min-Variance", weightKey: "min_variance_pct" },
-      { id: "max_sharpe", label: "Max-Sharpe", tableName: "Max-Sharpe", weightKey: "max_sharpe_pct" },
-      { id: "equal_weight", label: "Equal-Weight", tableName: "Equal-Weight", weightKey: "equal_weight_pct" }
+      { id: "min_variance", label: t("exp4.min_var"), tableName: "Min-Variance", weightKey: "min_variance_pct" },
+      { id: "max_sharpe", label: t("exp4.max_sharpe"), tableName: "Max-Sharpe", weightKey: "max_sharpe_pct" },
+      { id: "equal_weight", label: t("exp4.eq_wt"), tableName: "Equal-Weight", weightKey: "equal_weight_pct" }
     ];
     if (!state.case4Strategy) state.case4Strategy = "min_variance";
 
     L.clearEl(chartsGrid);
     chartsGrid.appendChild(
-      createChartCard(
-        "case4-frontier-canvas",
-        "Long-Only Markowitz Efficient Frontier & IDX Constituents",
-        cs.charts.efficient_frontier.frontier_vol_pct.length + "-point mean-variance frontier across " + L.formatNumber(tradingDays) + " aligned trading days (rf = " + rfPct.toFixed(1) + "% BI-Rate proxy).",
-        false
-      )
+      createChartCard("case4-frontier-canvas", "Long-Only Markowitz Efficient Frontier", "", false, guides.efficient_frontier)
     );
     chartsGrid.appendChild(
-      createChartCard(
-        "case4-weights-canvas",
-        "Portfolio Allocation Weights by Strategy",
-        "Selected strategy bars are highlighted across the " + (weights.tickers || []).length + " liquid IDX blue-chip tickers.",
-        false
-      )
+      createChartCard("case4-weights-canvas", "Portfolio Allocation Weights", "", false, guides.portfolio_weights)
     );
     chartsGrid.appendChild(
-      createChartCard(
-        "case4-ewma-canvas",
-        "RiskMetrics EWMA Annualized Volatility (lambda = " + ewmaLambda.toFixed(2) + ")",
-        "Time-varying volatility regime tracking across Min-Variance, Max-Sharpe, and Equal-Weight.",
-        false
-      )
+      createChartCard("case4-ewma-canvas", "RiskMetrics EWMA Volatility", "", false, guides.ewma_volatility)
     );
     chartsGrid.appendChild(
-      createChartCard(
-        "case4-drawdown-canvas",
-        "Historical Underwater Drawdown Trajectory",
-        "Cumulative peak-to-trough drawdown across the 3-year aligned IDX window.",
-        false
-      )
+      createChartCard("case4-drawdown-canvas", "Historical Underwater Drawdown", "", false, guides.drawdown_curve)
     );
 
     function drawCharts() {
@@ -922,13 +1653,14 @@
       });
 
       const statsGrid = L.createEl("div", { className: "explorer-stats-grid" });
+      const rfStr = L.formatNumber(rfPct, 1);
       renderStatCards(statsGrid, [
-        { label: "Annualized Return", value: (row.ann_return_pct >= 0 ? "+" : "") + Number(row.ann_return_pct).toFixed(2) + "%", note: activeMeta.label + " strategy" },
-        { label: "Annualized Volatility", value: Number(row.ann_vol_pct).toFixed(2) + "%", note: "252 trading-day scaling" },
-        { label: "Sharpe Ratio (rf=" + rfPct.toFixed(1) + "%)", value: (row.sharpe_ratio >= 0 ? "+" : "") + Number(row.sharpe_ratio).toFixed(3), note: "vs " + rfPct.toFixed(1) + "% BI-Rate hurdle" },
-        { label: "1M 95% VaR", value: Number(row.var_95_1m_pct).toFixed(2) + "%", note: L.formatIdrCompact(row.var_95_1m_idr) + " on " + L.formatIdrCompact(capitalIdr) },
-        { label: "1M 95% CVaR", value: Number(row.cvar_95_1m_pct).toFixed(2) + "%", note: L.formatIdrCompact(row.cvar_95_1m_idr) + " Expected Shortfall" },
-        { label: "1M 99% CVaR / Max DD", value: Number(row.cvar_99_1m_pct).toFixed(2) + "% / " + Number(row.max_drawdown_pct).toFixed(2) + "%", note: L.formatIdrCompact(row.cvar_99_1m_idr) + " tail stress" }
+        { label: t("exp4.ann_ret"), value: (row.ann_return_pct >= 0 ? "+" : "") + L.formatPct(row.ann_return_pct), note: t("exp4.strat_note", { s: activeMeta.label }) },
+        { label: t("exp4.ann_vol"), value: L.formatPct(row.ann_vol_pct), note: t("exp4.days_note") },
+        { label: t("exp4.sharpe", { rf: rfStr }), value: (row.sharpe_ratio >= 0 ? "+" : "") + L.formatNumber(row.sharpe_ratio, 3), note: t("exp4.hurdle_note", { rf: rfStr }) },
+        { label: t("exp4.var95"), value: L.formatPct(row.var_95_1m_pct), note: t("exp4.on_cap", { v: L.formatIdrCompact(row.var_95_1m_idr), cap: L.formatIdrCompact(capitalIdr) }) },
+        { label: t("exp4.cvar95"), value: L.formatPct(row.cvar_95_1m_pct), note: t("exp4.es_note", { v: L.formatIdrCompact(row.cvar_95_1m_idr) }) },
+        { label: t("exp4.cvar99"), value: L.formatPct(row.cvar_99_1m_pct) + " / " + L.formatPct(row.max_drawdown_pct), note: t("exp4.tail_note", { v: L.formatIdrCompact(row.cvar_99_1m_idr) }) }
       ]);
 
       const weightRows = (weights.tickers || []).map(function (ticker, idx) {
@@ -940,11 +1672,11 @@
         };
       });
       const weightMiniTable = buildDataTableCard(
-        activeMeta.label + " Capital Allocation Breakdown (" + L.formatIdrCompact(capitalIdr) + " Reference Mandate)",
+        t("exp4.alloc_title", { s: activeMeta.label, cap: L.formatIdrCompact(capitalIdr) }),
         [
-          { key: "ticker", label: "IDX Ticker" },
-          { key: "weight_pct", label: "Target Weight", numeric: true, format: function (v) { return Number(v).toFixed(2) + "%"; } },
-          { key: "capital_idr", label: "Allocated Capital", numeric: true, format: function (v) { return L.formatIdrCompact(v); } }
+          { key: "ticker", label: t("tbl4.col_ticker") },
+          { key: "weight_pct", label: t("tbl4.col_wt"), numeric: true, format: function (v) { return L.formatPct(v); } },
+          { key: "capital_idr", label: t("tbl4.col_cap"), numeric: true, format: function (v) { return L.formatIdrCompact(v); } }
         ],
         weightRows,
         function (r) { return r.weight_pct >= 15; }
@@ -957,8 +1689,8 @@
           children: [
             L.createEl("div", {
               children: [
-                L.createEl("span", { className: "section-kicker", text: "Interactive Portfolio Strategy Switcher" }),
-                L.createEl("h3", { className: "skill-card-title", text: "Inspect Risk-Return, 1M Monte Carlo VaR/CVaR & Ticker Weights" })
+                L.createEl("span", { className: "section-kicker", text: t("exp4.kicker") }),
+                L.createEl("h3", { className: "skill-card-title", text: t("exp4.title") })
               ]
             }),
             controls
@@ -972,31 +1704,31 @@
     L.clearEl(tablesStack);
     tablesStack.appendChild(
       buildDataTableCard(
-        "Portfolio Strategy Comparison (" + L.formatNumber(mcSims) + "-Path " + mcDays + "-Day Monte Carlo)",
+        t("tbl4.comp_title", { sims: L.formatNumber(mcSims), days: L.formatNumber(mcDays) }),
         [
-          { key: "strategy", label: "Strategy" },
-          { key: "ann_return_pct", label: "Ann. Return", numeric: true, format: function (v) { return Number(v).toFixed(2) + "%"; } },
-          { key: "ann_vol_pct", label: "Ann. Vol", numeric: true, format: function (v) { return Number(v).toFixed(2) + "%"; } },
-          { key: "sharpe_ratio", label: "Sharpe", numeric: true, format: function (v) { return Number(v).toFixed(3); } },
-          { key: "var_95_1m_idr", label: "1M 95% VaR", numeric: true, format: function (v) { return L.formatIdrCompact(v); } },
-          { key: "cvar_95_1m_idr", label: "1M 95% CVaR", numeric: true, format: function (v) { return L.formatIdrCompact(v); } },
-          { key: "cvar_99_1m_idr", label: "1M 99% CVaR", numeric: true, format: function (v) { return L.formatIdrCompact(v); } },
-          { key: "max_drawdown_pct", label: "Max Drawdown", numeric: true, format: function (v) { return Number(v).toFixed(2) + "%"; } }
+          { key: "strategy", label: t("tbl4.col_strat") },
+          { key: "ann_return_pct", label: t("tbl4.col_ret"), numeric: true, format: function (v) { return L.formatPct(v); } },
+          { key: "ann_vol_pct", label: t("tbl4.col_vol"), numeric: true, format: function (v) { return L.formatPct(v); } },
+          { key: "sharpe_ratio", label: t("tbl4.col_sharpe"), numeric: true, format: function (v) { return L.formatNumber(v, 3); } },
+          { key: "var_95_1m_idr", label: t("tbl4.col_var95"), numeric: true, format: function (v) { return L.formatIdrCompact(v); } },
+          { key: "cvar_95_1m_idr", label: t("tbl4.col_cvar95"), numeric: true, format: function (v) { return L.formatIdrCompact(v); } },
+          { key: "cvar_99_1m_idr", label: t("tbl4.col_cvar99"), numeric: true, format: function (v) { return L.formatIdrCompact(v); } },
+          { key: "max_drawdown_pct", label: t("tbl4.col_dd"), numeric: true, format: function (v) { return L.formatPct(v); } }
         ],
         compRows
       )
     );
     tablesStack.appendChild(
       buildDataTableCard(
-        "IDX Blue-Chip Constituent Risk & Optimized Weights",
+        t("tbl4.assets_title"),
         [
-          { key: "ticker", label: "Ticker" },
-          { key: "ann_return_pct", label: "Ann. Return", numeric: true, format: function (v) { return Number(v).toFixed(2) + "%"; } },
-          { key: "ann_vol_pct", label: "Ann. Vol", numeric: true, format: function (v) { return Number(v).toFixed(2) + "%"; } },
-          { key: "sharpe", label: "Sharpe", numeric: true, format: function (v) { return Number(v).toFixed(3); } },
-          { key: "max_dd_pct", label: "Max DD", numeric: true, format: function (v) { return Number(v).toFixed(2) + "%"; } },
-          { key: "w_min_var_pct", label: "Min-Var Wt", numeric: true, format: function (v) { return Number(v).toFixed(2) + "%"; } },
-          { key: "w_max_sharpe_pct", label: "Max-Sharpe Wt", numeric: true, format: function (v) { return Number(v).toFixed(2) + "%"; } }
+          { key: "ticker", label: t("tbl4.col_ticker") },
+          { key: "ann_return_pct", label: t("tbl4.col_ret"), numeric: true, format: function (v) { return L.formatPct(v); } },
+          { key: "ann_vol_pct", label: t("tbl4.col_vol"), numeric: true, format: function (v) { return L.formatPct(v); } },
+          { key: "sharpe", label: t("tbl4.col_sharpe"), numeric: true, format: function (v) { return L.formatNumber(v, 3); } },
+          { key: "max_dd_pct", label: t("tbl4.col_dd"), numeric: true, format: function (v) { return L.formatPct(v); } },
+          { key: "w_min_var_pct", label: t("tbl4.col_minw"), numeric: true, format: function (v) { return L.formatPct(v); } },
+          { key: "w_max_sharpe_pct", label: t("tbl4.col_maxw"), numeric: true, format: function (v) { return L.formatPct(v); } }
         ],
         cs.tables.asset_stats || []
       )
@@ -1008,7 +1740,7 @@
   }
 
   /* ------------------------------------------------------------------------ */
-  /* SQL Snippet Viewer, Recommendations & Prev/Next Footer                   */
+  /* SQL Snippet Viewer, Recommendations, Limitations & Footer                */
   /* ------------------------------------------------------------------------ */
 
   function copyViaTextareaFallback(text) {
@@ -1056,7 +1788,7 @@
     return copyViaTextareaFallback(text);
   }
 
-  function renderSqlViewer(cs) {
+  function renderSqlViewer(cs, state, loc) {
     const L = global.PortfolioLoader;
     const container = document.getElementById("case-sql-viewer");
     if (!container) return;
@@ -1065,13 +1797,25 @@
     const snippets = Array.isArray(cs.sql_snippets) ? cs.sql_snippets : [];
     if (!snippets.length) return;
 
-    let activeTab = 0;
+    const sqlGuides = (loc && Array.isArray(loc.sql_guides)) ? loc.sql_guides : [];
+    if (typeof state.sqlTab !== "number" || state.sqlTab >= snippets.length) {
+      state.sqlTab = 0;
+    }
+
     let copyResetTimer = null;
     const tabList = L.createEl("div", { className: "sql-tab-list", attrs: { role: "tablist" } });
     const copyBtn = L.createEl("button", {
       className: "btn btn-secondary btn-sm",
       attrs: { type: "button" },
-      children: [L.createSvgIcon("copy"), L.createEl("span", { text: "Copy SQL" })]
+      children: [L.createSvgIcon("copy"), L.createEl("span", { text: t("common.copy_sql") })]
+    });
+    const purposeText = L.createEl("span");
+    const purposeBar = L.createEl("div", {
+      className: "sql-purpose-bar",
+      children: [
+        L.createEl("span", { className: "sql-purpose-label", text: t("sql.purpose_label") }),
+        purposeText
+      ]
     });
     const codeEl = L.createEl("code");
     const preEl = L.createEl("pre", { className: "sql-code-pre", children: [codeEl] });
@@ -1087,44 +1831,54 @@
       if (iconName !== "copy") {
         copyResetTimer = setTimeout(function () {
           copyResetTimer = null;
-          setCopyButtonState("copy", "Copy SQL");
+          setCopyButtonState("copy", t("common.copy_sql"));
         }, 1800);
       }
     }
 
     function updateActiveSnippet() {
-      const current = snippets[activeTab] || snippets[0];
+      const idx = state.sqlTab;
+      const current = snippets[idx] || snippets[0];
+      const guide = sqlGuides[idx] || {};
       const sqlText = current.sql || current.query || "";
       L.setText(codeEl, sqlText);
-      Array.from(tabList.children).forEach(function (btn, idx) {
-        const isSel = idx === activeTab;
+      if (guide.purpose) {
+        purposeBar.style.display = "flex";
+        L.setText(purposeText, guide.purpose);
+      } else {
+        purposeBar.style.display = "none";
+      }
+      Array.from(tabList.children).forEach(function (btn, i) {
+        const isSel = i === idx;
         btn.className = "sql-tab-btn" + (isSel ? " is-active" : "");
         btn.setAttribute("aria-selected", isSel ? "true" : "false");
       });
     }
 
     snippets.forEach(function (snip, idx) {
+      const guide = sqlGuides[idx] || {};
+      const tabTitle = guide.title || snip.title || "Query " + (idx + 1);
       const btn = L.createEl("button", {
         className: "sql-tab-btn",
-        text: snip.title || "Query " + (idx + 1),
+        text: tabTitle,
         attrs: { type: "button", role: "tab" }
       });
       btn.addEventListener("click", function () {
-        activeTab = idx;
+        state.sqlTab = idx;
         updateActiveSnippet();
       });
       tabList.appendChild(btn);
     });
 
     copyBtn.addEventListener("click", function () {
-      const current = snippets[activeTab] || snippets[0];
+      const current = snippets[state.sqlTab] || snippets[0];
       const sqlText = current.sql || current.query || "";
       copyTextSafely(sqlText)
         .then(function () {
-          setCopyButtonState("check", "Copied!");
+          setCopyButtonState("check", t("common.copied"));
         })
         .catch(function () {
-          setCopyButtonState("close", "Copy unavailable");
+          setCopyButtonState("close", t("common.copy_unavailable"));
         });
     });
 
@@ -1134,18 +1888,57 @@
         children: [tabList, copyBtn]
       })
     );
+    container.appendChild(purposeBar);
     container.appendChild(preEl);
     updateActiveSnippet();
   }
 
-  function renderRecommendationsAndFooter(data, activeCase) {
+  function renderRecommendationsAndFooter(data, activeCase, loc) {
     const L = global.PortfolioLoader;
     const recList = document.getElementById("case-recommendations-list");
     if (recList) {
       L.clearEl(recList);
-      (activeCase.business_recommendations || []).forEach(function (rec) {
+      const recs = (loc && Array.isArray(loc.business_recommendations) && loc.business_recommendations.length)
+        ? loc.business_recommendations
+        : (activeCase.business_recommendations || []);
+      recs.forEach(function (rec) {
         recList.appendChild(L.createEl("li", { className: "recommendation-item", text: rec }));
       });
+    }
+
+    const limWrap = document.getElementById("case-limitations");
+    if (limWrap) {
+      L.clearEl(limWrap);
+      const items = (loc && Array.isArray(loc.limitations)) ? loc.limitations : [];
+      if (items.length) {
+        const grid = L.createEl("div", { className: "limitations-grid" });
+        items.forEach(function (item) {
+          grid.appendChild(
+            L.createEl("div", {
+              className: "limitation-item",
+              children: [
+                L.createEl("h4", { text: item.title }),
+                L.createEl("p", { text: item.detail })
+              ]
+            })
+          );
+        });
+        limWrap.appendChild(
+          L.createEl("article", {
+            className: "surface-card limitations-card",
+            children: [
+              L.createEl("div", {
+                className: "limitations-card-head",
+                children: [
+                  L.createSvgIcon("alert-circle"),
+                  L.createEl("h3", { text: t("case.limitations_heading") })
+                ]
+              }),
+              grid
+            ]
+          })
+        );
+      }
     }
 
     const navFooter = document.getElementById("case-nav-footer");
@@ -1157,13 +1950,14 @@
       const next = idx >= 0 && idx < cases.length - 1 ? cases[idx + 1] : null;
 
       if (prev) {
+        const prevLoc = getCaseContent(prev);
         navFooter.appendChild(
           L.createEl("a", {
             className: "surface-card case-nav-link",
-            attrs: { href: "case-study.html?id=" + encodeURIComponent(prev.slug) },
+            attrs: { href: withLang("case-study.html?id=" + encodeURIComponent(prev.slug)) },
             children: [
-              L.createEl("span", { className: "case-nav-dir", text: "← Previous Case Study" }),
-              L.createEl("span", { className: "case-nav-title", text: prev.number + " · " + prev.title })
+              L.createEl("span", { className: "case-nav-dir", text: t("case.nav_prev") }),
+              L.createEl("span", { className: "case-nav-title", text: prev.number + " · " + ((prevLoc && prevLoc.title) || prev.title) })
             ]
           })
         );
@@ -1171,21 +1965,22 @@
       navFooter.appendChild(
         L.createEl("a", {
           className: "surface-card case-nav-link",
-          attrs: { href: "index.html#case-studies" },
+          attrs: { href: withLang("index.html#case-studies") },
           children: [
-            L.createEl("span", { className: "case-nav-dir", text: "Portfolio Overview" }),
-            L.createEl("span", { className: "case-nav-title", text: "All Quantitative Case Studies" })
+            L.createEl("span", { className: "case-nav-dir", text: t("case.nav_overview_dir") }),
+            L.createEl("span", { className: "case-nav-title", text: t("case.nav_overview_title") })
           ]
         })
       );
       if (next) {
+        const nextLoc = getCaseContent(next);
         navFooter.appendChild(
           L.createEl("a", {
             className: "surface-card case-nav-link",
-            attrs: { href: "case-study.html?id=" + encodeURIComponent(next.slug) },
+            attrs: { href: withLang("case-study.html?id=" + encodeURIComponent(next.slug)) },
             children: [
-              L.createEl("span", { className: "case-nav-dir", text: "Next Case Study →" }),
-              L.createEl("span", { className: "case-nav-title", text: next.number + " · " + next.title })
+              L.createEl("span", { className: "case-nav-dir", text: t("case.nav_next") }),
+              L.createEl("span", { className: "case-nav-title", text: next.number + " · " + ((nextLoc && nextLoc.title) || next.title) })
             ]
           })
         );
@@ -1198,17 +1993,52 @@
     }
     const genEl = document.getElementById("footer-generated-at");
     if (genEl && activeCase.generated_at) {
-      L.setText(genEl, "Case Pipeline Generated: " + activeCase.generated_at);
+      L.setText(genEl, t("case.footer_generated") + activeCase.generated_at);
     }
   }
 
   function bootstrap() {
     const L = global.PortfolioLoader;
     const C = global.PortfolioCharts;
+    const I = global.PortfolioI18n;
     if (!L) return;
 
     const explorerState = {};
     let redrawActiveCharts = null;
+    let loadedData = null;
+    let activeCase = null;
+    let requestedSlug = null;
+
+    function renderWholePage() {
+      applyStaticTranslations();
+      if (L.updateThemeButton) {
+        L.updateThemeButton(document.getElementById("theme-toggle"), L.getActiveTheme());
+      }
+      if (!loadedData) return;
+      renderTopBar(loadedData, activeCase);
+      if (!activeCase) {
+        renderNotFoundState(loadedData, requestedSlug || "");
+        return;
+      }
+
+      const loc = getCaseContent(activeCase);
+      renderCaseHeaderAndNarrative(activeCase, loc);
+      renderTldrAndPipeline(activeCase, loc);
+      renderDatasetProfile(activeCase, loc);
+      renderSqlViewer(activeCase, explorerState, loc);
+      renderRecommendationsAndFooter(loadedData, activeCase, loc);
+
+      if (C) C.destroyAllCharts();
+      if (activeCase.slug === "ecommerce-cohort-survival") {
+        redrawActiveCharts = setupCase1(activeCase, explorerState, loc);
+      } else if (activeCase.slug === "ab-testing-bayesian-cuped") {
+        redrawActiveCharts = setupCase2(activeCase, explorerState, loc);
+      } else if (activeCase.slug === "fintech-credit-risk-cutoff") {
+        redrawActiveCharts = setupCase3(activeCase, explorerState, loc);
+      } else if (activeCase.slug === "idx-markowitz-portfolio-risk") {
+        redrawActiveCharts = setupCase4(activeCase, explorerState, loc);
+      }
+    }
 
     L.initThemeToggle(document.getElementById("theme-toggle"), function () {
       if (typeof redrawActiveCharts === "function") {
@@ -1217,34 +2047,22 @@
       }
     });
 
+    if (I && typeof I.initLangToggle === "function") {
+      I.initLangToggle(document.getElementById("lang-toggle"), function () {
+        renderWholePage();
+      });
+    }
+
     L.loadPortfolioData()
       .then(function (data) {
+        loadedData = data;
         const cases = Array.isArray(data.case_studies) ? data.case_studies : [];
         const params = new URLSearchParams(global.location ? global.location.search : "");
-        const requestedSlug = params.get("id") || params.get("case");
-        const activeCase = requestedSlug
+        requestedSlug = params.get("id") || params.get("case");
+        activeCase = requestedSlug
           ? cases.find(function (c) { return c.slug === requestedSlug; })
           : cases[0];
-
-        renderTopBar(data, activeCase);
-        if (!activeCase) {
-          renderNotFoundState(data, requestedSlug || "");
-          return;
-        }
-
-        renderCaseHeaderAndNarrative(activeCase);
-        renderSqlViewer(activeCase);
-        renderRecommendationsAndFooter(data, activeCase);
-
-        if (activeCase.slug === "ecommerce-cohort-survival") {
-          redrawActiveCharts = setupCase1(activeCase, explorerState);
-        } else if (activeCase.slug === "ab-testing-bayesian-cuped") {
-          redrawActiveCharts = setupCase2(activeCase, explorerState);
-        } else if (activeCase.slug === "fintech-credit-risk-cutoff") {
-          redrawActiveCharts = setupCase3(activeCase, explorerState);
-        } else if (activeCase.slug === "idx-markowitz-portfolio-risk") {
-          redrawActiveCharts = setupCase4(activeCase, explorerState);
-        }
+        renderWholePage();
       })
       .catch(function (err) {
         renderNotFoundState({ case_studies: [] }, err && err.message ? err.message : "Load error");

@@ -1,9 +1,200 @@
-/* Theme-aware Chart.js registry and visualizations for index.html and case-study.html. */
+/* Theme-aware, bilingual, accessible Chart.js registry and visualizations for index.html and case-study.html. */
 
 (function (global) {
   "use strict";
 
   const chartInstances = new Map();
+
+  const CHART_STRINGS = {
+    en: {
+      "chart.survival_pct": "Survival %",
+      "chart.survival_prob_pct": "Survival Probability (%)",
+      "chart.months_since_acq": "Months Since Acquisition",
+      "chart.ci_upper": "95% CI Upper",
+      "chart.ci_lower": "95% CI Lower",
+      "chart.customer_share_pct": "Customer Share (%)",
+      "chart.revenue_share_pct": "Revenue Share (%)",
+      "chart.rfm_segment": "RFM Behavioral Segment",
+      "chart.share_pct": "Share (%)",
+      "chart.avg_hist_spend": "Avg Historical Spend: ",
+      "chart.net_revenue_m": "Net Revenue (Rp M)",
+      "chart.completed_orders": "Completed Orders",
+      "chart.order_month": "Order Month",
+      "chart.orders": "Orders",
+      "chart.control": "Control",
+      "chart.treatment": "Treatment",
+      "chart.posterior_pdf": "Posterior PDF",
+      "chart.control_posterior": "Control Posterior Beta",
+      "chart.treatment_posterior": "Treatment Posterior Beta",
+      "chart.conversion_rate_pct": "Conversion Rate (%)",
+      "chart.posterior_density": "Posterior Density",
+      "chart.power_raw": "Raw Statistical Power (%)",
+      "chart.power_cuped": "CUPED Statistical Power (%)",
+      "chart.target_power_80": "80% Target Power",
+      "chart.sample_size_arm": "Sample Size per Arm (n)",
+      "chart.power_pct": "Power (%)",
+      "chart.mde80_raw": "MDE80 Raw: ",
+      "chart.rpu_lift_idr": "RPU Lift (IDR)",
+      "chart.std_error_idr": "Standard Error (IDR)",
+      "chart.ci_half_idr": "95% CI Half-Width (IDR)",
+      "chart.estimator": "Estimator",
+      "chart.idr_per_session": "IDR per Session",
+      "chart.control_cr_pct": "Control CR (%)",
+      "chart.treatment_cr_pct": "Treatment CR (%)",
+      "chart.abs_lift": "Absolute Lift: +",
+      "chart.device_tier": "Device Tier",
+      "chart.expected_profit_m": "Expected Profit (Rp M)",
+      "chart.realized_profit_m": "Realized Profit (Rp M)",
+      "chart.profit_m": "Profit (Rp M)",
+      "chart.approve_all_base": "Approve-All Baseline",
+      "chart.pd_cutoff_axis": "Approval PD Cutoff (%)",
+      "chart.holdout_profit_axis": "Holdout Profit (Rp Million)",
+      "chart.approval_rate": "Approval Rate",
+      "chart.expected_npl": "Expected NPL",
+      "chart.realized_npl": "Realized NPL",
+      "chart.scorecard_roc": "Scorecard ROC",
+      "chart.random_classifier": "Random Classifier (AUC=0.500)",
+      "chart.fpr_axis": "False Positive Rate (FPR)",
+      "chart.tpr_axis": "True Positive Rate (TPR)",
+      "chart.iv_label": "Information Value (IV)",
+      "chart.iv_axis": "Information Value (Train-Only)",
+      "chart.predictor_axis": "Scorecard Predictor",
+      "chart.frontier": "Frontier",
+      "chart.efficient_frontier": "Efficient Frontier",
+      "chart.pts": "pts",
+      "chart.idx_tickers": "IDX Tickers",
+      "chart.idx_constituents": "IDX Constituents",
+      "chart.min_var": "Min-Var",
+      "chart.min_variance": "Min-Variance",
+      "chart.max_sharpe": "Max-Sharpe",
+      "chart.equal_weight": "Equal-Weight",
+      "chart.vol_pct_short": "Volatility %",
+      "chart.ret_pct_short": "Return %",
+      "chart.ann_vol_axis": "Annualized Volatility (%)",
+      "chart.ann_ret_axis": "Annualized Expected Return (%)",
+      "chart.idx_ticker_axis": "IDX Ticker",
+      "chart.weight_axis": "Portfolio Weight (%)",
+      "chart.ewma_vol_suffix": "EWMA Vol (%)",
+      "chart.trading_date": "Trading Date",
+      "chart.ewma_axis": "Annualized EWMA Volatility (%)",
+      "chart.drawdown_suffix": "Drawdown (%)",
+      "chart.drawdown_axis": "Underwater Drawdown (%)",
+      "chart.vol_short": "Vol",
+      "chart.ret_short": "Ret"
+    },
+    id: {
+      "chart.survival_pct": "Survival %",
+      "chart.survival_prob_pct": "Probabilitas Survival (%)",
+      "chart.months_since_acq": "Bulan Sejak Akuisisi",
+      "chart.ci_upper": "Batas Atas CI 95%",
+      "chart.ci_lower": "Batas Bawah CI 95%",
+      "chart.customer_share_pct": "Porsi Pelanggan (%)",
+      "chart.revenue_share_pct": "Porsi Pendapatan (%)",
+      "chart.rfm_segment": "Segmen Perilaku RFM",
+      "chart.share_pct": "Proporsi (%)",
+      "chart.avg_hist_spend": "Rata-Rata Belanja Historis: ",
+      "chart.net_revenue_m": "Pendapatan Bersih (Rp Jt)",
+      "chart.completed_orders": "Pesanan Selesai",
+      "chart.order_month": "Bulan Transaksi",
+      "chart.orders": "Jumlah Pesanan",
+      "chart.control": "Kontrol",
+      "chart.treatment": "Perlakuan",
+      "chart.posterior_pdf": "PDF Posterior",
+      "chart.control_posterior": "Posterior Beta Kontrol",
+      "chart.treatment_posterior": "Posterior Beta Perlakuan",
+      "chart.conversion_rate_pct": "Conversion Rate (%)",
+      "chart.posterior_density": "Kepadatan Posterior",
+      "chart.power_raw": "Power Statistik Mentah (%)",
+      "chart.power_cuped": "Power Statistik CUPED (%)",
+      "chart.target_power_80": "Target Power 80%",
+      "chart.sample_size_arm": "Ukuran Sampel per Varian (n)",
+      "chart.power_pct": "Power Statistik (%)",
+      "chart.mde80_raw": "MDE80 Mentah: ",
+      "chart.rpu_lift_idr": "Lift RPU (IDR)",
+      "chart.std_error_idr": "Standard Error (IDR)",
+      "chart.ci_half_idr": "Setengah Lebar CI 95% (IDR)",
+      "chart.estimator": "Estimator",
+      "chart.idr_per_session": "IDR per Sesi",
+      "chart.control_cr_pct": "CR Kontrol (%)",
+      "chart.treatment_cr_pct": "CR Perlakuan (%)",
+      "chart.abs_lift": "Lift Absolut: +",
+      "chart.device_tier": "Kategori Perangkat",
+      "chart.expected_profit_m": "Estimasi Profit (Rp Jt)",
+      "chart.realized_profit_m": "Profit Aktual (Rp Jt)",
+      "chart.profit_m": "Profit (Rp Jt)",
+      "chart.approve_all_base": "Baseline Setujui Semua",
+      "chart.pd_cutoff_axis": "Batas Cutoff PD Persetujuan (%)",
+      "chart.holdout_profit_axis": "Profit Holdout (Rp Juta)",
+      "chart.approval_rate": "Tingkat Persetujuan",
+      "chart.expected_npl": "Estimasi NPL",
+      "chart.realized_npl": "NPL Aktual",
+      "chart.scorecard_roc": "Kurva ROC Scorecard",
+      "chart.random_classifier": "Klasifikasi Acak (AUC=0,500)",
+      "chart.fpr_axis": "False Positive Rate (FPR)",
+      "chart.tpr_axis": "True Positive Rate (TPR)",
+      "chart.iv_label": "Information Value (IV)",
+      "chart.iv_axis": "Information Value (Khusus Data Latih)",
+      "chart.predictor_axis": "Prediktor Scorecard",
+      "chart.frontier": "Frontier",
+      "chart.efficient_frontier": "Efficient Frontier",
+      "chart.pts": "titik",
+      "chart.idx_tickers": "Saham IDX",
+      "chart.idx_constituents": "Konstituen IDX",
+      "chart.min_var": "Min-Var",
+      "chart.min_variance": "Min-Variance",
+      "chart.max_sharpe": "Max-Sharpe",
+      "chart.equal_weight": "Bobot Merata",
+      "chart.vol_pct_short": "Volatilitas %",
+      "chart.ret_pct_short": "Imbal Hasil %",
+      "chart.ann_vol_axis": "Volatilitas Tahunan (%)",
+      "chart.ann_ret_axis": "Ekspektasi Imbal Hasil Tahunan (%)",
+      "chart.idx_ticker_axis": "Emiten IDX",
+      "chart.weight_axis": "Bobot Portofolio (%)",
+      "chart.ewma_vol_suffix": "Vol EWMA (%)",
+      "chart.trading_date": "Tanggal Bursa",
+      "chart.ewma_axis": "Volatilitas EWMA Tahunan (%)",
+      "chart.drawdown_suffix": "Drawdown (%)",
+      "chart.drawdown_axis": "Drawdown Historis (%)",
+      "chart.vol_short": "Vol",
+      "chart.ret_short": "Ret"
+    }
+  };
+
+  if (global.PortfolioI18n && typeof global.PortfolioI18n.registerStrings === "function") {
+    global.PortfolioI18n.registerStrings(CHART_STRINGS);
+  }
+
+  function getLang() {
+    if (global.PortfolioI18n && typeof global.PortfolioI18n.getActiveLang === "function") {
+      return global.PortfolioI18n.getActiveLang();
+    }
+    return "en";
+  }
+
+  function tChart(key, fallback) {
+    const lang = getLang();
+    if (global.PortfolioI18n && typeof global.PortfolioI18n.t === "function") {
+      const res = global.PortfolioI18n.t(key, lang);
+      if (res && res !== key) return res;
+    }
+    if (CHART_STRINGS[lang] && CHART_STRINGS[lang][key]) {
+      return CHART_STRINGS[lang][key];
+    }
+    return (CHART_STRINGS.en && CHART_STRINGS.en[key]) || fallback || key;
+  }
+
+  function fmtNum(val, decimals) {
+    if (global.PortfolioI18n && typeof global.PortfolioI18n.formatNumber === "function") {
+      return global.PortfolioI18n.formatNumber(val, decimals, getLang());
+    }
+    return Number(val).toFixed(decimals);
+  }
+
+  function fmtIdrM(millionVal, decimals) {
+    const d = typeof decimals === "number" ? decimals : 2;
+    const isId = getLang() === "id";
+    return "Rp " + fmtNum(millionVal, d) + (isId ? " Jt" : "M");
+  }
 
   function getCssVar(name, fallback) {
     if (typeof document === "undefined" || typeof getComputedStyle !== "function") {
@@ -14,7 +205,7 @@
   }
 
   function withAlpha(color, alpha) {
-    if (!color) return "rgba(15, 82, 87, " + alpha + ")";
+    if (!color) return "rgba(1, 95, 204, " + alpha + ")";
     if (color.startsWith("#")) {
       const hex = color.slice(1);
       const full = hex.length === 3
@@ -34,24 +225,24 @@
   }
 
   /**
-   * Read active design-token palette from CSS custom properties for Chart.js theming.
+   * Read active Cobalt Editorial design-token palette from CSS custom properties for Chart.js theming.
    * @returns {Object}
    */
   function getChartPalette() {
     return {
-      inkPrimary: getCssVar("--ink-primary", "#0F172A"),
-      inkSecondary: getCssVar("--ink-secondary", "#334155"),
-      inkMuted: getCssVar("--ink-muted", "#64748B"),
+      inkPrimary: getCssVar("--ink-primary", "#031F64"),
+      inkSecondary: getCssVar("--ink-secondary", "#243B6B"),
+      inkMuted: getCssVar("--ink-muted", "#52678F"),
       bgSurface: getCssVar("--bg-surface", "#FFFFFF"),
-      bgCanvas: getCssVar("--bg-canvas", "#F8FAFC"),
-      borderStrong: getCssVar("--border-strong", "#CBD5E1"),
-      grid: getCssVar("--chart-grid", "rgba(15, 23, 42, 0.08)"),
-      chart1: getCssVar("--chart-1", "#0F5257"),
-      chart2: getCssVar("--chart-2", "#0284C7"),
+      bgCanvas: getCssVar("--bg-canvas", "#F5F8FF"),
+      borderStrong: getCssVar("--border-strong", "#B4C9EC"),
+      grid: getCssVar("--chart-grid", "rgba(3, 31, 100, 0.08)"),
+      chart1: getCssVar("--chart-1", "#015FCC"),
+      chart2: getCssVar("--chart-2", "#0EA5E9"),
       chart3: getCssVar("--chart-3", "#D97706"),
-      chart4: getCssVar("--chart-4", "#DC2626"),
-      fontSans: getCssVar("--font-sans", "Segoe UI, system-ui, sans-serif"),
-      fontMono: getCssVar("--font-mono", "Consolas, monospace")
+      chart4: getCssVar("--chart-4", "#E11D48"),
+      fontSans: getCssVar("--font-sans", "'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif"),
+      fontMono: getCssVar("--font-mono", "'JetBrains Mono', Consolas, monospace")
     };
   }
 
@@ -172,7 +363,7 @@
   }
 
   /**
-   * Destroy every tracked Chart.js instance (used before theme re-renders).
+   * Destroy every tracked Chart.js instance (used before theme or language re-renders).
    */
   function destroyAllCharts() {
     Array.from(chartInstances.keys()).forEach(function (id) {
@@ -195,6 +386,8 @@
   /* Index Page Mini Preview Charts                                           */
   /* ------------------------------------------------------------------------ */
 
+  const SERIES_DASHES = [[], [6, 4], [2, 3], [8, 3, 2, 3]];
+
   function renderMiniCaseChart(canvasId, caseStudy) {
     if (!caseStudy || !caseStudy.charts) return null;
     const palette = getChartPalette();
@@ -212,6 +405,7 @@
               label: name,
               data: sc.channels[name].map(function (v) { return +(v * 100).toFixed(1); }),
               borderColor: seriesPalette[idx % seriesPalette.length],
+              borderDash: SERIES_DASHES[idx % SERIES_DASHES.length],
               backgroundColor: "transparent",
               borderWidth: 2,
               pointRadius: 1.5,
@@ -223,7 +417,7 @@
           plugins: {
             legend: { position: "bottom", labels: { boxWidth: 10, padding: 8, font: { size: 10 } } }
           },
-          scales: baseScales(palette, "", "Survival %", {
+          scales: baseScales(palette, "", tChart("chart.survival_pct"), {
             x: { ticks: { maxTicksLimit: 6, font: { size: 9 } } },
             y: { min: 0, max: 100, ticks: { stepSize: 25, font: { size: 9 } } }
           })
@@ -236,25 +430,26 @@
       return createChart(canvasId, {
         type: "line",
         data: {
-          labels: bp.p_pct.map(function (v) { return v.toFixed(1) + "%"; }),
+          labels: bp.p_pct.map(function (v) { return fmtNum(v, 1) + "%"; }),
           datasets: [
             {
-              label: "Control",
+              label: tChart("chart.control"),
               data: bp.control_pdf,
               borderColor: palette.chart2,
-              backgroundColor: withAlpha(palette.chart2, 0.22),
+              borderDash: [5, 3],
+              backgroundColor: withAlpha(palette.chart2, 0.20),
               fill: true,
               borderWidth: 2,
               pointRadius: 0,
               tension: 0.35
             },
             {
-              label: "Treatment",
+              label: tChart("chart.treatment"),
               data: bp.treatment_pdf,
               borderColor: palette.chart1,
               backgroundColor: withAlpha(palette.chart1, 0.24),
               fill: true,
-              borderWidth: 2,
+              borderWidth: 2.2,
               pointRadius: 0,
               tension: 0.35
             }
@@ -264,7 +459,7 @@
           plugins: {
             legend: { position: "bottom", labels: { boxWidth: 10, padding: 8, font: { size: 10 } } }
           },
-          scales: baseScales(palette, "", "Posterior PDF", {
+          scales: baseScales(palette, "", tChart("chart.posterior_pdf"), {
             x: { ticks: { maxTicksLimit: 6, font: { size: 9 } } },
             y: { ticks: { maxTicksLimit: 4, font: { size: 9 } } }
           })
@@ -280,13 +475,13 @@
       return createChart(canvasId, {
         type: "line",
         data: {
-          labels: pc.cutoffs_pct.map(function (v) { return v.toFixed(1) + "%"; }),
+          labels: pc.cutoffs_pct.map(function (v) { return fmtNum(v, 1) + "%"; }),
           datasets: [
             {
-              label: "Expected Profit (Rp M)",
+              label: tChart("chart.expected_profit_m"),
               data: pc.expected_profit_million_idr.map(function (v) { return +v.toFixed(1); }),
               borderColor: palette.chart1,
-              backgroundColor: withAlpha(palette.chart1, 0.12),
+              backgroundColor: withAlpha(palette.chart1, 0.14),
               fill: true,
               borderWidth: 2.2,
               pointRadius: pc.cutoffs_pct.map(function (_v, idx) { return idx === optIdx ? 5 : 0; }),
@@ -299,7 +494,7 @@
           plugins: {
             legend: { position: "bottom", labels: { boxWidth: 10, padding: 8, font: { size: 10 } } }
           },
-          scales: baseScales(palette, "", "Profit (Rp M)", {
+          scales: baseScales(palette, "", tChart("chart.profit_m"), {
             x: { ticks: { maxTicksLimit: 6, font: { size: 9 } } },
             y: { ticks: { maxTicksLimit: 4, font: { size: 9 } } }
           })
@@ -320,7 +515,7 @@
         data: {
           datasets: [
             {
-              label: "Frontier",
+              label: tChart("chart.frontier"),
               data: frontierPts,
               showLine: true,
               borderColor: palette.chart1,
@@ -330,21 +525,24 @@
               tension: 0.2
             },
             {
-              label: "IDX Tickers",
+              label: tChart("chart.idx_tickers"),
               data: assetPts,
               backgroundColor: palette.inkMuted,
+              pointStyle: "circle",
               pointRadius: 3.5
             },
             {
-              label: "Min-Var",
+              label: tChart("chart.min_var"),
               data: [{ x: ef.portfolios.min_variance.vol_pct, y: ef.portfolios.min_variance.ret_pct }],
               backgroundColor: palette.chart2,
+              pointStyle: "rectRot",
               pointRadius: 6
             },
             {
-              label: "Max-Sharpe",
+              label: tChart("chart.max_sharpe"),
               data: [{ x: ef.portfolios.max_sharpe.vol_pct, y: ef.portfolios.max_sharpe.ret_pct }],
               backgroundColor: palette.chart3,
+              pointStyle: "triangle",
               pointRadius: 6
             }
           ]
@@ -354,7 +552,7 @@
           plugins: {
             legend: { position: "bottom", labels: { boxWidth: 8, padding: 6, font: { size: 9.5 } } }
           },
-          scales: baseScales(palette, "Volatility %", "Return %", {
+          scales: baseScales(palette, tChart("chart.vol_pct_short"), tChart("chart.ret_pct_short"), {
             x: { ticks: { maxTicksLimit: 5, font: { size: 9 } } },
             y: { ticks: { maxTicksLimit: 5, font: { size: 9 } } }
           })
@@ -379,9 +577,9 @@
       const idx = channelNames.indexOf(activeFocus);
       const color = seriesPalette[(idx >= 0 ? idx : 0) % seriesPalette.length];
       datasets.push({
-        label: activeFocus + " 95% CI Upper",
+        label: activeFocus + " " + tChart("chart.ci_upper"),
         data: survival.ci_high[activeFocus].map(function (v) { return +(v * 100).toFixed(2); }),
-        borderColor: withAlpha(color, 0.35),
+        borderColor: withAlpha(color, 0.4),
         borderDash: [4, 4],
         borderWidth: 1,
         pointRadius: 0,
@@ -389,9 +587,9 @@
         tension: 0.25
       });
       datasets.push({
-        label: activeFocus + " 95% CI Lower",
+        label: activeFocus + " " + tChart("chart.ci_lower"),
         data: survival.ci_low[activeFocus].map(function (v) { return +(v * 100).toFixed(2); }),
-        borderColor: withAlpha(color, 0.35),
+        borderColor: withAlpha(color, 0.4),
         borderDash: [4, 4],
         backgroundColor: withAlpha(color, 0.14),
         borderWidth: 1,
@@ -408,8 +606,9 @@
         label: ch,
         data: survival.channels[ch].map(function (v) { return +(v * 100).toFixed(2); }),
         borderColor: isFocused ? baseColor : withAlpha(baseColor, 0.28),
+        borderDash: activeFocus === "All" ? SERIES_DASHES[idx % SERIES_DASHES.length] : (isFocused ? [] : [4, 4]),
         backgroundColor: "transparent",
-        borderWidth: isFocused ? 3 : 1.6,
+        borderWidth: isFocused ? 2.8 : 1.5,
         pointRadius: isFocused ? 3.5 : 1.5,
         tension: 0.25
       });
@@ -419,7 +618,7 @@
       type: "line",
       data: { labels: survival.months, datasets: datasets },
       options: baseOptions(palette, {
-        scales: baseScales(palette, "Tenure Month", "Survival Probability (%)", {
+        scales: baseScales(palette, tChart("chart.months_since_acq"), tChart("chart.survival_prob_pct"), {
           y: { min: 0, max: 100 }
         })
       })
@@ -434,15 +633,15 @@
         labels: rfm.segments,
         datasets: [
           {
-            label: "Customer Share (%)",
+            label: tChart("chart.customer_share_pct"),
             data: rfm.customer_share_pct,
             backgroundColor: withAlpha(palette.chart2, 0.8),
             borderRadius: 4
           },
           {
-            label: "Revenue Share (%)",
+            label: tChart("chart.revenue_share_pct"),
             data: rfm.revenue_share_pct,
-            backgroundColor: withAlpha(palette.chart1, 0.88),
+            backgroundColor: withAlpha(palette.chart1, 0.9),
             borderRadius: 4
           }
         ]
@@ -454,13 +653,12 @@
               afterBody: function (items) {
                 if (!items.length || !rfm.avg_ltv_idr) return "";
                 const idx = items[0].dataIndex;
-                const ltvM = (rfm.avg_ltv_idr[idx] / 1e6).toFixed(2);
-                return "Avg Historical Spend: Rp " + ltvM + "M";
+                return tChart("chart.avg_hist_spend") + fmtIdrM(rfm.avg_ltv_idr[idx] / 1e6, 2);
               }
             }
           }
         },
-        scales: baseScales(palette, "RFM Behavioral Segment", "Share (%)", {
+        scales: baseScales(palette, tChart("chart.rfm_segment"), tChart("chart.share_pct"), {
           y: { beginAtZero: true }
         })
       })
@@ -476,15 +674,15 @@
         datasets: [
           {
             type: "bar",
-            label: "Net Revenue (Rp M)",
+            label: tChart("chart.net_revenue_m"),
             data: monthly.revenue_idr.map(function (v) { return +(v / 1e6).toFixed(2); }),
-            backgroundColor: withAlpha(palette.chart1, 0.82),
+            backgroundColor: withAlpha(palette.chart1, 0.84),
             borderRadius: 4,
             yAxisID: "y"
           },
           {
             type: "line",
-            label: "Completed Orders",
+            label: tChart("chart.completed_orders"),
             data: monthly.orders,
             borderColor: palette.chart3,
             backgroundColor: palette.chart3,
@@ -496,7 +694,7 @@
         ]
       },
       options: baseOptions(palette, {
-        scales: baseScales(palette, "Order Month", "Net Revenue (Rp M)", {
+        scales: baseScales(palette, tChart("chart.order_month"), tChart("chart.net_revenue_m"), {
           extraAxes: {
             y1: {
               type: "linear",
@@ -505,7 +703,7 @@
               ticks: { color: palette.inkMuted, font: { family: palette.fontMono, size: 10 } },
               title: {
                 display: true,
-                text: "Orders",
+                text: tChart("chart.orders"),
                 color: palette.inkSecondary,
                 font: { family: palette.fontSans, size: 11, weight: "600" }
               }
@@ -525,32 +723,33 @@
     return createChart(canvasId, {
       type: "line",
       data: {
-        labels: posterior.p_pct.map(function (v) { return v.toFixed(2) + "%"; }),
+        labels: posterior.p_pct.map(function (v) { return fmtNum(v, 2) + "%"; }),
         datasets: [
           {
-            label: "Control Posterior Beta",
+            label: tChart("chart.control_posterior"),
             data: posterior.control_pdf,
             borderColor: palette.chart2,
-            backgroundColor: withAlpha(palette.chart2, 0.24),
+            borderDash: [5, 3],
+            backgroundColor: withAlpha(palette.chart2, 0.22),
             fill: true,
             borderWidth: 2.4,
             pointRadius: 0,
             tension: 0.35
           },
           {
-            label: "Treatment Posterior Beta",
+            label: tChart("chart.treatment_posterior"),
             data: posterior.treatment_pdf,
             borderColor: palette.chart1,
             backgroundColor: withAlpha(palette.chart1, 0.24),
             fill: true,
-            borderWidth: 2.4,
+            borderWidth: 2.6,
             pointRadius: 0,
             tension: 0.35
           }
         ]
       },
       options: baseOptions(palette, {
-        scales: baseScales(palette, "Conversion Rate (%)", "Posterior Density", {
+        scales: baseScales(palette, tChart("chart.conversion_rate_pct"), tChart("chart.posterior_density"), {
           x: { ticks: { maxTicksLimit: 8 } }
         })
       })
@@ -562,30 +761,33 @@
     return createChart(canvasId, {
       type: "line",
       data: {
-        labels: power.sample_size_per_arm.map(function (n) { return n.toLocaleString("en-US"); }),
+        labels: power.sample_size_per_arm.map(function (n) { return fmtNum(n, 0); }),
         datasets: [
           {
-            label: "Raw Statistical Power (%)",
+            label: tChart("chart.power_raw"),
             data: power.power_raw.map(function (v) { return +(v * 100).toFixed(1); }),
             borderColor: palette.chart2,
+            borderDash: [6, 4],
             borderWidth: 2.2,
+            pointStyle: "rect",
             pointRadius: 3.5,
             tension: 0.25
           },
           {
-            label: "CUPED Statistical Power (%)",
+            label: tChart("chart.power_cuped"),
             data: power.power_cuped.map(function (v) { return +(v * 100).toFixed(1); }),
             borderColor: palette.chart1,
-            borderWidth: 2.6,
+            borderWidth: 2.8,
+            pointStyle: "circle",
             pointRadius: 3.5,
             tension: 0.25
           },
           {
-            label: "80% Target Power",
+            label: tChart("chart.target_power_80"),
             data: power.sample_size_per_arm.map(function () { return 80; }),
             borderColor: palette.chart3,
-            borderDash: [6, 5],
-            borderWidth: 1.6,
+            borderDash: [2, 3],
+            borderWidth: 1.8,
             pointRadius: 0
           }
         ]
@@ -598,14 +800,14 @@
                 if (!items.length) return "";
                 const i = items[0].dataIndex;
                 return (
-                  "MDE80 Raw: " + power.mde_raw_pp[i].toFixed(2) + " pp | " +
-                  "CUPED: " + power.mde_cuped_pp[i].toFixed(2) + " pp"
+                  tChart("chart.mde80_raw") + fmtNum(power.mde_raw_pp[i], 2) + " pp | " +
+                  "CUPED: " + fmtNum(power.mde_cuped_pp[i], 2) + " pp"
                 );
               }
             }
           }
         },
-        scales: baseScales(palette, "Sample Size per Arm (n)", "Power (%)", {
+        scales: baseScales(palette, tChart("chart.sample_size_arm"), tChart("chart.power_pct"), {
           y: { min: 0, max: 105 }
         })
       })
@@ -620,19 +822,19 @@
         labels: cuped.metrics,
         datasets: [
           {
-            label: "RPU Lift (IDR)",
+            label: tChart("chart.rpu_lift_idr"),
             data: cuped.lift_idr,
-            backgroundColor: withAlpha(palette.chart1, 0.85),
+            backgroundColor: withAlpha(palette.chart1, 0.88),
             borderRadius: 4
           },
           {
-            label: "Standard Error (IDR)",
+            label: tChart("chart.std_error_idr"),
             data: cuped.se_idr,
-            backgroundColor: withAlpha(palette.chart3, 0.85),
+            backgroundColor: withAlpha(palette.chart3, 0.86),
             borderRadius: 4
           },
           {
-            label: "95% CI Half-Width (IDR)",
+            label: tChart("chart.ci_half_idr"),
             data: cuped.ci_half_idr,
             backgroundColor: withAlpha(palette.chart2, 0.78),
             borderRadius: 4
@@ -640,7 +842,7 @@
         ]
       },
       options: baseOptions(palette, {
-        scales: baseScales(palette, "Estimator", "IDR per Session", {
+        scales: baseScales(palette, tChart("chart.estimator"), tChart("chart.idr_per_session"), {
           y: { beginAtZero: true }
         })
       })
@@ -655,15 +857,15 @@
         labels: segment.segments,
         datasets: [
           {
-            label: "Control CR (%)",
+            label: tChart("chart.control_cr_pct"),
             data: segment.control_cr_pct,
             backgroundColor: withAlpha(palette.chart2, 0.82),
             borderRadius: 4
           },
           {
-            label: "Treatment CR (%)",
+            label: tChart("chart.treatment_cr_pct"),
             data: segment.treatment_cr_pct,
-            backgroundColor: withAlpha(palette.chart1, 0.88),
+            backgroundColor: withAlpha(palette.chart1, 0.9),
             borderRadius: 4
           }
         ]
@@ -675,12 +877,12 @@
               afterBody: function (items) {
                 if (!items.length || !segment.lift_pp) return "";
                 const i = items[0].dataIndex;
-                return "Absolute Lift: +" + segment.lift_pp[i].toFixed(2) + " pp";
+                return tChart("chart.abs_lift") + fmtNum(segment.lift_pp[i], 2) + " pp";
               }
             }
           }
         },
-        scales: baseScales(palette, "Device Tier", "Conversion Rate (%)", {
+        scales: baseScales(palette, tChart("chart.device_tier"), tChart("chart.conversion_rate_pct"), {
           y: { beginAtZero: true }
         })
       })
@@ -706,7 +908,7 @@
         const area = chart.chartArea;
         if (!area) return;
 
-        const text = "PD <= " + profit.cutoffs_pct[safeIdx].toFixed(2) + "%";
+        const text = "PD <= " + fmtNum(profit.cutoffs_pct[safeIdx], 2) + "%";
         const pillH = 18;
         const pillY = area.top + 4;
         const lineTopY = area.top + 22;
@@ -749,7 +951,7 @@
       }
     };
 
-    const scales = baseScales(palette, "Approval PD Cutoff (%)", "Holdout Profit (Rp Million)", {
+    const scales = baseScales(palette, tChart("chart.pd_cutoff_axis"), tChart("chart.holdout_profit_axis"), {
       y: { grace: "16%" }
     });
     const chartOverrides = {
@@ -760,9 +962,9 @@
               if (!items.length) return "";
               const i = items[0].dataIndex;
               return (
-                "Approval Rate: " + profit.approval_rate_pct[i].toFixed(2) + "%\n" +
-                "Expected NPL: " + profit.expected_npl_pct[i].toFixed(2) + "% | " +
-                "Realized NPL: " + profit.realized_npl_pct[i].toFixed(2) + "%"
+                tChart("chart.approval_rate") + ": " + fmtNum(profit.approval_rate_pct[i], 2) + "%\n" +
+                tChart("chart.expected_npl") + ": " + fmtNum(profit.expected_npl_pct[i], 2) + "% | " +
+                tChart("chart.realized_npl") + ": " + fmtNum(profit.realized_npl_pct[i], 2) + "%"
               );
             }
           }
@@ -777,10 +979,10 @@
     return createChart(canvasId, {
       type: "line",
       data: {
-        labels: profit.cutoffs_pct.map(function (c) { return c.toFixed(2) + "%"; }),
+        labels: profit.cutoffs_pct.map(function (c) { return fmtNum(c, 2) + "%"; }),
         datasets: [
           {
-            label: "Expected Profit (Rp M)",
+            label: tChart("chart.expected_profit_m"),
             data: profit.expected_profit_million_idr.map(function (v) { return +v.toFixed(2); }),
             borderColor: palette.chart1,
             backgroundColor: withAlpha(palette.chart1, 0.14),
@@ -793,19 +995,20 @@
             tension: 0.22
           },
           {
-            label: "Realized Profit (Rp M)",
+            label: tChart("chart.realized_profit_m"),
             data: profit.realized_profit_million_idr.map(function (v) { return +v.toFixed(2); }),
             borderColor: palette.chart2,
+            borderDash: [6, 4],
             borderWidth: 2,
             pointRadius: profit.cutoffs_pct.map(function (_v, idx) { return idx === safeIdx ? 6 : 1.5; }),
             tension: 0.22
           },
           {
-            label: "Approve-All Baseline (Rp " + approveAllM.toFixed(0) + "M)",
+            label: tChart("chart.approve_all_base") + " (" + fmtIdrM(approveAllM, 0) + ")",
             data: profit.cutoffs_pct.map(function () { return approveAllM; }),
             borderColor: palette.chart4,
-            borderDash: [6, 5],
-            borderWidth: 1.6,
+            borderDash: [2, 3],
+            borderWidth: 1.7,
             pointRadius: 0
           }
         ]
@@ -823,18 +1026,18 @@
       data: {
         datasets: [
           {
-            label: "Scorecard ROC (AUC=" + roc.auc.toFixed(3) + ", KS=" + (roc.ks_stat * 100).toFixed(1) + "%)",
+            label: tChart("chart.scorecard_roc") + " (AUC=" + fmtNum(roc.auc, 3) + ", KS=" + fmtNum(roc.ks_stat * 100, 1) + "%)",
             data: rocPts,
             showLine: true,
             borderColor: palette.chart1,
             backgroundColor: withAlpha(palette.chart1, 0.14),
             fill: true,
-            borderWidth: 2.5,
+            borderWidth: 2.6,
             pointRadius: 2.2,
             tension: 0.15
           },
           {
-            label: "Random Classifier (AUC=0.500)",
+            label: tChart("chart.random_classifier"),
             data: [{ x: 0, y: 0 }, { x: 1, y: 1 }],
             showLine: true,
             borderColor: palette.inkMuted,
@@ -846,7 +1049,7 @@
       },
       options: baseOptions(palette, {
         interaction: { mode: "nearest", intersect: false },
-        scales: baseScales(palette, "False Positive Rate (FPR)", "True Positive Rate (TPR)", {
+        scales: baseScales(palette, tChart("chart.fpr_axis"), tChart("chart.tpr_axis"), {
           x: { min: 0, max: 1 },
           y: { min: 0, max: 1 }
         })
@@ -862,7 +1065,7 @@
         labels: ivData.features,
         datasets: [
           {
-            label: "Information Value (IV)",
+            label: tChart("chart.iv_label"),
             data: ivData.iv,
             backgroundColor: ivData.iv.map(function (v) {
               if (v >= 0.5) return palette.chart1;
@@ -875,7 +1078,7 @@
       },
       options: baseOptions(palette, {
         indexAxis: "y",
-        scales: baseScales(palette, "Information Value (Train-Only)", "Scorecard Predictor", {
+        scales: baseScales(palette, tChart("chart.iv_axis"), tChart("chart.predictor_axis"), {
           x: { beginAtZero: true }
         })
       })
@@ -900,7 +1103,7 @@
       data: {
         datasets: [
           {
-            label: "Efficient Frontier (" + frontierPts.length + " pts)",
+            label: tChart("chart.efficient_frontier") + " (" + frontierPts.length + " " + tChart("chart.pts") + ")",
             data: frontierPts,
             showLine: true,
             borderColor: palette.chart1,
@@ -910,33 +1113,37 @@
             tension: 0.25
           },
           {
-            label: "IDX Constituents",
+            label: tChart("chart.idx_constituents"),
             data: assetPts,
             backgroundColor: palette.inkMuted,
+            pointStyle: "circle",
             pointRadius: 5
           },
           {
-            label: "Min-Variance",
+            label: tChart("chart.min_variance"),
             data: [{ x: ef.portfolios.min_variance.vol_pct, y: ef.portfolios.min_variance.ret_pct }],
             backgroundColor: palette.chart2,
             borderColor: palette.inkPrimary,
             borderWidth: active === "min_variance" ? 2.5 : 1,
+            pointStyle: "rectRot",
             pointRadius: active === "min_variance" ? 10 : 6
           },
           {
-            label: "Max-Sharpe",
+            label: tChart("chart.max_sharpe"),
             data: [{ x: ef.portfolios.max_sharpe.vol_pct, y: ef.portfolios.max_sharpe.ret_pct }],
             backgroundColor: palette.chart3,
             borderColor: palette.inkPrimary,
             borderWidth: active === "max_sharpe" ? 2.5 : 1,
+            pointStyle: "triangle",
             pointRadius: active === "max_sharpe" ? 10 : 6
           },
           {
-            label: "Equal-Weight",
+            label: tChart("chart.equal_weight"),
             data: [{ x: ef.portfolios.equal_weight.vol_pct, y: ef.portfolios.equal_weight.ret_pct }],
             backgroundColor: palette.chart4,
             borderColor: palette.inkPrimary,
             borderWidth: active === "equal_weight" ? 2.5 : 1,
+            pointStyle: "rect",
             pointRadius: active === "equal_weight" ? 10 : 6
           }
         ]
@@ -949,12 +1156,12 @@
               label: function (ctx) {
                 const raw = ctx.raw || {};
                 const prefix = raw.ticker ? raw.ticker : ctx.dataset.label;
-                return prefix + ": Vol " + Number(raw.x).toFixed(2) + "%, Ret " + Number(raw.y).toFixed(2) + "%";
+                return prefix + ": " + tChart("chart.vol_short") + " " + fmtNum(raw.x, 2) + "%, " + tChart("chart.ret_short") + " " + fmtNum(raw.y, 2) + "%";
               }
             }
           }
         },
-        scales: baseScales(palette, "Annualized Volatility (%)", "Annualized Expected Return (%)")
+        scales: baseScales(palette, tChart("chart.ann_vol_axis"), tChart("chart.ann_ret_axis"))
       })
     });
   }
@@ -968,19 +1175,19 @@
         labels: weights.tickers,
         datasets: [
           {
-            label: "Min-Variance (%)",
+            label: tChart("chart.min_variance") + " (%)",
             data: weights.min_variance_pct,
             backgroundColor: withAlpha(palette.chart2, active === "min_variance" ? 0.92 : 0.3),
             borderRadius: 4
           },
           {
-            label: "Max-Sharpe (%)",
+            label: tChart("chart.max_sharpe") + " (%)",
             data: weights.max_sharpe_pct,
             backgroundColor: withAlpha(palette.chart3, active === "max_sharpe" ? 0.92 : 0.3),
             borderRadius: 4
           },
           {
-            label: "Equal-Weight (%)",
+            label: tChart("chart.equal_weight") + " (%)",
             data: weights.equal_weight_pct,
             backgroundColor: withAlpha(palette.chart4, active === "equal_weight" ? 0.92 : 0.3),
             borderRadius: 4
@@ -988,7 +1195,7 @@
         ]
       },
       options: baseOptions(palette, {
-        scales: baseScales(palette, "IDX Ticker", "Portfolio Weight (%)", {
+        scales: baseScales(palette, tChart("chart.idx_ticker_axis"), tChart("chart.weight_axis"), {
           y: { min: 0, max: 100 }
         })
       })
@@ -1004,7 +1211,7 @@
         labels: ewma.dates,
         datasets: [
           {
-            label: "Min-Variance EWMA Vol (%)",
+            label: tChart("chart.min_variance") + " " + tChart("chart.ewma_vol_suffix"),
             data: ewma.min_variance_vol_pct,
             borderColor: active === "min_variance" ? palette.chart2 : withAlpha(palette.chart2, 0.4),
             borderWidth: active === "min_variance" ? 3 : 1.6,
@@ -1012,17 +1219,19 @@
             tension: 0.25
           },
           {
-            label: "Max-Sharpe EWMA Vol (%)",
+            label: tChart("chart.max_sharpe") + " " + tChart("chart.ewma_vol_suffix"),
             data: ewma.max_sharpe_vol_pct,
             borderColor: active === "max_sharpe" ? palette.chart3 : withAlpha(palette.chart3, 0.4),
+            borderDash: [4, 3],
             borderWidth: active === "max_sharpe" ? 3 : 1.6,
             pointRadius: 0,
             tension: 0.25
           },
           {
-            label: "Equal-Weight EWMA Vol (%)",
+            label: tChart("chart.equal_weight") + " " + tChart("chart.ewma_vol_suffix"),
             data: ewma.equal_weight_vol_pct,
             borderColor: active === "equal_weight" ? palette.chart4 : withAlpha(palette.chart4, 0.4),
+            borderDash: [7, 4],
             borderWidth: active === "equal_weight" ? 3 : 1.6,
             pointRadius: 0,
             tension: 0.25
@@ -1030,7 +1239,7 @@
         ]
       },
       options: baseOptions(palette, {
-        scales: baseScales(palette, "Trading Date", "Annualized EWMA Volatility (%)", {
+        scales: baseScales(palette, tChart("chart.trading_date"), tChart("chart.ewma_axis"), {
           x: { ticks: { maxTicksLimit: 8 } }
         })
       })
@@ -1046,7 +1255,7 @@
         labels: dd.dates,
         datasets: [
           {
-            label: "Min-Variance Drawdown (%)",
+            label: tChart("chart.min_variance") + " " + tChart("chart.drawdown_suffix"),
             data: dd.min_variance_dd_pct,
             borderColor: active === "min_variance" ? palette.chart2 : withAlpha(palette.chart2, 0.4),
             backgroundColor: active === "min_variance" ? withAlpha(palette.chart2, 0.16) : "transparent",
@@ -1056,21 +1265,23 @@
             tension: 0.2
           },
           {
-            label: "Max-Sharpe Drawdown (%)",
+            label: tChart("chart.max_sharpe") + " " + tChart("chart.drawdown_suffix"),
             data: dd.max_sharpe_dd_pct,
             borderColor: active === "max_sharpe" ? palette.chart3 : withAlpha(palette.chart3, 0.4),
             backgroundColor: active === "max_sharpe" ? withAlpha(palette.chart3, 0.16) : "transparent",
             fill: active === "max_sharpe",
+            borderDash: [4, 3],
             borderWidth: active === "max_sharpe" ? 2.8 : 1.6,
             pointRadius: 0,
             tension: 0.2
           },
           {
-            label: "Equal-Weight Drawdown (%)",
+            label: tChart("chart.equal_weight") + " " + tChart("chart.drawdown_suffix"),
             data: dd.equal_weight_dd_pct,
             borderColor: active === "equal_weight" ? palette.chart4 : withAlpha(palette.chart4, 0.4),
             backgroundColor: active === "equal_weight" ? withAlpha(palette.chart4, 0.16) : "transparent",
             fill: active === "equal_weight",
+            borderDash: [7, 4],
             borderWidth: active === "equal_weight" ? 2.8 : 1.6,
             pointRadius: 0,
             tension: 0.2
@@ -1078,7 +1289,7 @@
         ]
       },
       options: baseOptions(palette, {
-        scales: baseScales(palette, "Trading Date", "Underwater Drawdown (%)", {
+        scales: baseScales(palette, tChart("chart.trading_date"), tChart("chart.drawdown_axis"), {
           x: { ticks: { maxTicksLimit: 8 } },
           y: { max: 0 }
         })

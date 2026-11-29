@@ -1,6 +1,6 @@
 # Quantitative Data Analyst Portfolio — Fatkhul Barri
 
-An end-to-end, reproducible quantitative Data Analyst portfolio built by **Fatkhul Barri** (B.Sc. Mathematics, Institut Teknologi Sepuluh Nopember — ITS). Every KPI, table, mathematical equation, SQL snippet, and interactive `Chart.js` visualization is emitted programmatically from deterministic Python + SQLite analytical pipelines rather than hardcoded into the frontend.
+An end-to-end, reproducible quantitative Data Analyst portfolio built by **Fatkhul Barri** (Mathematics Student, Institut Teknologi Sepuluh Nopember — ITS). Styled in a **Swiss Quantitative Editorial (Cobalt & White)** design system aligned with `barri.my.id`, featuring locally vendored `Plus Jakarta Sans` + `JetBrains Mono` variable fonts, full offline **English / Bahasa Indonesia (`EN | ID`)** translation (`?lang=id`), and guided 3-layer progressive case studies. Every KPI, table, mathematical equation, SQL snippet, and interactive `Chart.js` visualization is emitted programmatically from deterministic Python + SQLite analytical pipelines rather than hardcoded into the frontend.
 
 ---
 
@@ -15,10 +15,13 @@ portfolio-da/
 │   └── styles.css              # Responsive grid, heatmap, explorer, table & SQL viewer styling
 ├── js/
 │   ├── vendor/chart.umd.min.js # Locally vendored Chart.js v4.4.7 UMD (zero runtime CDN dependency)
-│   ├── data-loader.js          # Dual-mode loader (PORTFOLIO_DATA / JSON fetch), DOM helpers & TeX math renderer
-│   ├── charts.js               # Theme-aware Chart.js registry & chart builders
-│   ├── app.js                  # Main portfolio renderer, certificate filter & accessible modal
-│   └── case-viewer.js          # Case-study explorer (cutoff slider, strategy switcher, inference toggle)
+│   ├── data-loader.js          # Dual-mode loader (PORTFOLIO_DATA / JSON fetch), SVG icons & TeX math renderer
+│   ├── i18n.js                 # Offline EN/ID language engine, locale IDR formatters & profile/workflow copy
+│   ├── i18n-cases-a.js         # Bilingual guided content (TL;DR, glossary, chart guides, data dict) for Cases 1–2
+│   ├── i18n-cases-b.js         # Bilingual guided content (TL;DR, glossary, chart guides, data dict) for Cases 3–4
+│   ├── charts.js               # Theme-aware, bilingual, line-style accessible Chart.js registry
+│   ├── app.js                  # Main portfolio renderer, domain filter, comparison matrix & cert lightbox
+│   └── case-viewer.js          # Case-study deep-dive viewer (explorers, TL;DR, pipeline flow, SQL tabs)
 ├── pipelines/
 │   ├── common/schema.py        # Strict JSON schema validator, finite-float guard & phone privacy regex
 │   ├── case1_ecommerce_cohort/ # SQLite CTE/window diagnostics + Kaplan-Meier survival & RFM LTV
@@ -27,7 +30,9 @@ portfolio-da/
 │   ├── case4_idx_markowitz/    # Real IDX Yahoo Finance fetch/snapshot, Markowitz SLSQP, 10k MC VaR/CVaR & EWMA
 │   └── run_all.py              # Master runner emitting data/portfolio_data.json + data/portfolio_data.js
 ├── data/                       # Generated SQLite DB, CSV datasets, IDX snapshot & unified JSON/JS bundles
-├── assets/                     # Portrait, favicon, PDF CV & 10 verified credential thumbnails
+├── assets/
+│   ├── fonts/                  # Self-hosted Plus Jakarta Sans & JetBrains Mono variable WOFF2 fonts
+│   └── ...                     # Portrait, favicon, PDF CV & 10 verified credential thumbnails
 └── tests/                      # Pytest analytical/schema invariants + Node browser/DOM smoke suite
 ```
 

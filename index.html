@@ -1,17 +1,27 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Fatkhul Barri — B.Sc. Mathematics student at ITS applying probability, optimization, stochastic modeling, SQL, and Python to reproducible Data Analytics case studies.">
+  <meta name="description" content="Fatkhul Barri — Mathematics student at ITS applying probability, optimization, stochastic modeling, SQL, and Python to reproducible Data Analytics case studies.">
   <title>Fatkhul Barri · Quantitative Data Analyst Portfolio</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem("da_theme");
-        if (saved === "dark" || saved === "light") {
-          document.documentElement.dataset.theme = saved;
+        var savedTheme = localStorage.getItem("da_theme");
+        if (savedTheme === "dark" || savedTheme === "light") {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+        var params = new URLSearchParams(window.location.search || "");
+        var qLang = params.get("lang");
+        var savedLang = (qLang === "id" || qLang === "en") ? qLang : localStorage.getItem("da_lang");
+        if (savedLang === "id" || savedLang === "en") {
+          document.documentElement.lang = savedLang;
+          document.documentElement.dataset.lang = savedLang;
+          if (qLang === "id" || qLang === "en") {
+            localStorage.setItem("da_lang", qLang);
+          }
         }
       } catch (e) {}
     })();
@@ -20,33 +30,38 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <a class="skip-link" href="#main-content" data-i18n="common.skip_to_content">Skip to main content</a>
 
   <header class="site-header">
     <nav class="container navbar" aria-label="Primary navigation">
       <a class="brand" href="#overview">
         <span class="brand-mark" aria-hidden="true">FB</span>
-        <span>Fatkhul Barri · Quant DA</span>
+        <span data-i18n="nav.brand">Fatkhul Barri · Quant DA</span>
       </a>
 
       <ul class="nav-links" id="nav-links">
-        <li><a href="#overview">Overview</a></li>
-        <li><a href="#case-studies">Case Studies</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#credentials">Credentials</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li class="nav-drawer-cv-item"><a id="nav-drawer-cv-link" href="assets/cv-fatkhul-barri.pdf" download>Download CV (PDF)</a></li>
+        <li><a href="#overview" data-i18n="nav.overview">Overview</a></li>
+        <li><a href="#case-studies" data-i18n="nav.cases">Case Studies</a></li>
+        <li><a href="#workflow" data-i18n="nav.workflow">Approach</a></li>
+        <li><a href="#skills" data-i18n="nav.skills">Skills</a></li>
+        <li><a href="#credentials" data-i18n="nav.credentials">Credentials</a></li>
+        <li><a href="#experience" data-i18n="nav.experience">Background</a></li>
+        <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
+        <li class="nav-drawer-cv-item"><a id="nav-drawer-cv-link" href="assets/cv-fatkhul-barri.pdf" download data-i18n="nav.download_cv_pdf">Download CV (PDF)</a></li>
       </ul>
 
       <div class="nav-actions">
+        <button type="button" class="btn btn-ghost lang-toggle" id="lang-toggle" aria-pressed="false" aria-label="Switch language to Bahasa Indonesia">
+          <span class="lang-seg is-active">EN</span>
+          <span class="lang-seg">ID</span>
+        </button>
         <button type="button" class="btn btn-ghost" id="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode">
           <span>Dark</span>
         </button>
-        <a class="btn btn-primary" id="nav-cv-link" href="assets/cv-fatkhul-barri.pdf" download>
+        <a class="btn btn-primary" id="nav-cv-link" href="assets/cv-fatkhul-barri.pdf" download data-i18n="common.download_cv">
           Download CV
         </a>
-        <button type="button" class="btn btn-ghost nav-menu-toggle" id="nav-menu-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation menu">
+        <button type="button" class="btn btn-ghost nav-menu-toggle" id="nav-menu-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation menu" data-i18n="common.menu">
           Menu
         </button>
       </div>
@@ -57,14 +72,20 @@
     <section class="hero" id="overview" aria-labelledby="hero-name">
       <div class="container hero-grid">
         <div>
-          <span class="hero-eyebrow">ITS Mathematics · Reproducible Quantitative Analytics</span>
+          <div class="hero-badges-row">
+            <span class="hero-eyebrow" data-i18n="hero.eyebrow">ITS Mathematics · Reproducible Quantitative Analytics</span>
+            <span class="availability-badge" id="hero-availability">
+              <span class="availability-dot" aria-hidden="true"></span>
+              <span id="hero-availability-text">Open for Data Analyst / BI Internship · Surabaya / Remote</span>
+            </span>
+          </div>
           <h1 class="hero-title" id="hero-name">Fatkhul Barri</h1>
           <p class="hero-role" id="hero-title"></p>
           <p class="hero-bio" id="hero-bio"></p>
 
           <div class="hero-cta-row">
-            <a class="btn btn-primary" href="#case-studies">Explore Case Studies</a>
-            <a class="btn btn-secondary" id="hero-cv-link" href="assets/cv-fatkhul-barri.pdf" download>Download CV (PDF)</a>
+            <a class="btn btn-primary" href="#case-studies" data-i18n="hero.cta_cases">Explore Case Studies</a>
+            <a class="btn btn-secondary" id="hero-cv-link" href="assets/cv-fatkhul-barri.pdf" download data-i18n="hero.cta_cv">Download CV (PDF)</a>
           </div>
 
           <div class="hero-kpi-strip" id="hero-kpi-strip" aria-label="Portfolio summary metrics"></div>
@@ -86,15 +107,41 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-kicker">Quantitative Case Studies</span>
-            <h2 class="section-title" id="cases-heading">End-to-End SQL, Python &amp; Mathematical Decision Pipelines</h2>
-            <p class="section-subtitle">
-              Every case study pairs auditable SQLite queries and deterministic Python modeling with interactive parameter exploration and explicit data-provenance labeling.
+            <div class="section-index-row" aria-hidden="true">
+              <span class="section-index">01</span>
+              <span class="section-index-rule"></span>
+            </div>
+            <span class="section-kicker" data-i18n="idx.cases_kicker">Quantitative Case Studies</span>
+            <h2 class="section-title" id="cases-heading" data-i18n="idx.cases_title">End-to-End SQL, Python &amp; Mathematical Decision Pipelines</h2>
+            <p class="section-subtitle" data-i18n="idx.cases_subtitle">
+              Every case study pairs auditable SQLite queries and deterministic Python modeling with plain-language takeaways, interactive explorers, and explicit data provenance.
             </p>
           </div>
         </div>
 
+        <div class="case-filter-bar" id="case-filter-bar" role="group" aria-label="Filter case studies by domain"></div>
         <div class="cases-grid" id="cases-grid"></div>
+        <div class="comparison-table-wrap" id="cases-comparison-wrap"></div>
+      </div>
+    </section>
+
+    <section class="section" id="workflow" aria-labelledby="workflow-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-index-row" aria-hidden="true">
+              <span class="section-index">02</span>
+              <span class="section-index-rule"></span>
+            </div>
+            <span class="section-kicker" data-i18n="idx.workflow_kicker">Analytical Framework</span>
+            <h2 class="section-title" id="workflow-heading" data-i18n="idx.workflow_title">How I Turn Raw Data &amp; Mathematics Into Clear Business Decisions</h2>
+            <p class="section-subtitle" data-i18n="idx.workflow_subtitle">
+              A disciplined four-stage process built for both executive clarity and technical reproducibility.
+            </p>
+          </div>
+        </div>
+
+        <div class="workflow-grid" id="workflow-grid"></div>
       </div>
     </section>
 
@@ -102,10 +149,14 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-kicker">Mathematics to Execution</span>
-            <h2 class="section-title" id="skills-heading">Quantitative Skill Matrix</h2>
-            <p class="section-subtitle">
-              Connecting undergraduate B.Sc. Mathematics theory directly to SQL engineering, statistical inference, optimization, and executive BI.
+            <div class="section-index-row" aria-hidden="true">
+              <span class="section-index">03</span>
+              <span class="section-index-rule"></span>
+            </div>
+            <span class="section-kicker" data-i18n="idx.skills_kicker">Mathematics to Execution</span>
+            <h2 class="section-title" id="skills-heading" data-i18n="idx.skills_title">Quantitative Skill Matrix</h2>
+            <p class="section-subtitle" data-i18n="idx.skills_subtitle">
+              Connecting Mathematics theory at ITS directly to SQL engineering, statistical inference, optimization, and executive BI.
             </p>
           </div>
         </div>
@@ -119,9 +170,13 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-kicker">Verified Training</span>
-            <h2 class="section-title" id="certs-heading">Data, SQL, Python &amp; Finance Credentials</h2>
-            <p class="section-subtitle">
+            <div class="section-index-row" aria-hidden="true">
+              <span class="section-index">04</span>
+              <span class="section-index-rule"></span>
+            </div>
+            <span class="section-kicker" data-i18n="idx.certs_kicker">Verified Training</span>
+            <h2 class="section-title" id="certs-heading" data-i18n="idx.certs_title">Data, SQL, Python &amp; Finance Credentials</h2>
+            <p class="section-subtitle" data-i18n="idx.certs_subtitle">
               Filter verified credentials by analytical discipline, inspect certificate previews, or open each issuer verification URL directly.
             </p>
           </div>
@@ -136,9 +191,13 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-kicker">Background &amp; Leadership</span>
-            <h2 class="section-title" id="exp-heading">Academic Foundation &amp; Organizational Experience</h2>
-            <p class="section-subtitle">
+            <div class="section-index-row" aria-hidden="true">
+              <span class="section-index">05</span>
+              <span class="section-index-rule"></span>
+            </div>
+            <span class="section-kicker" data-i18n="idx.exp_kicker">Background &amp; Leadership</span>
+            <h2 class="section-title" id="exp-heading" data-i18n="idx.exp_title">Academic Foundation &amp; Organizational Experience</h2>
+            <p class="section-subtitle" data-i18n="idx.exp_subtitle">
               Formal mathematical coursework at Institut Teknologi Sepuluh Nopember (ITS) alongside cross-functional campus technical and media execution.
             </p>
           </div>
@@ -155,9 +214,13 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-kicker">Public Channels</span>
-            <h2 class="section-title" id="contact-heading">Connect &amp; Inspect Source Repositories</h2>
-            <p class="section-subtitle">
+            <div class="section-index-row" aria-hidden="true">
+              <span class="section-index">06</span>
+              <span class="section-index-rule"></span>
+            </div>
+            <span class="section-kicker" data-i18n="idx.contact_kicker">Public Channels</span>
+            <h2 class="section-title" id="contact-heading" data-i18n="idx.contact_title">Connect &amp; Inspect Source Repositories</h2>
+            <p class="section-subtitle" data-i18n="idx.contact_subtitle">
               Reach out for Data Analyst internships, quantitative product analytics, risk modeling, or collaborative research.
             </p>
           </div>
@@ -171,12 +234,12 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <span>Fatkhul Barri · Quantitative Data Analyst Portfolio</span>
+        <span data-i18n="footer.brand">Fatkhul Barri · Quantitative Data Analyst Portfolio</span>
         <span> · </span>
         <span id="footer-generated-at"></span>
       </div>
-      <a class="footer-mode-link" id="footer-creative-link" href="../folder 1/index.html">
-        Creative Mode: Persona 3 Reload Portfolio &rarr;
+      <a class="footer-mode-link" id="footer-creative-link" href="../folder 1/index.html" data-i18n="footer.creative_mode">
+        Creative Mode: Persona 3 Reload Portfolio →
       </a>
     </div>
   </footer>
@@ -188,15 +251,24 @@
           <h3 class="cert-title" id="cert-modal-title"></h3>
           <p class="cert-issuer-year" id="cert-modal-meta"></p>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm" id="cert-modal-close" aria-label="Close credential preview">
+        <button type="button" class="btn btn-ghost btn-sm" id="cert-modal-close" aria-label="Close credential preview" data-i18n="common.close">
           Close
         </button>
       </div>
       <img class="modal-image" id="cert-modal-img" src="" alt="">
       <div class="cert-actions" style="margin-top: 1rem;">
-        <span class="case-domain">Press Esc to close</span>
-        <a class="btn btn-primary btn-sm" id="cert-modal-verify" href="#" target="_blank" rel="noopener noreferrer">
-          Verify Credential &nearr;
+        <div class="cert-modal-nav">
+          <button type="button" class="btn btn-ghost btn-sm" id="cert-modal-prev" aria-label="Previous certificate">
+            <span data-i18n="cert.prev">Prev</span>
+          </button>
+          <span class="cert-modal-counter" id="cert-modal-counter">1 / 10</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="cert-modal-next" aria-label="Next certificate">
+            <span data-i18n="cert.next">Next</span>
+          </button>
+        </div>
+        <span class="case-domain" data-i18n="cert.esc_hint">Use ←/→ or Esc</span>
+        <a class="btn btn-primary btn-sm" id="cert-modal-verify" href="#" target="_blank" rel="noopener noreferrer" data-i18n="common.verify_credential">
+          Verify Credential ↗
         </a>
       </div>
     </div>
@@ -205,6 +277,9 @@
   <script src="js/vendor/chart.umd.min.js"></script>
   <script src="data/portfolio_data.js"></script>
   <script src="js/data-loader.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/i18n-cases-a.js"></script>
+  <script src="js/i18n-cases-b.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/app.js"></script>
 </body>

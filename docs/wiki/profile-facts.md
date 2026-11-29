@@ -13,8 +13,9 @@ On 2026-11-28, all candidate identity, education, organizational experience, tec
   - **Kaggle:** `https://www.kaggle.com/flbarri`
   - **CV Download:** `assets/cv-fatkhul-barri.pdf`
 
-## Education (Verified 2026-11-28)
+## Education (Verified 2026-11-28; Display Label Updated 2026-11-29)
 - **On 2026-11-28**, verified from CV PDF: **Sepuluh Nopember Institute of Technology (Institut Teknologi Sepuluh Nopember / ITS)** — Bachelor of Mathematics (`2024 - Present`, Surabaya, East Java, Indonesia). Focus on quantitative reasoning, statistics, and data science.
+- **On 2026-11-29 (Superseded Public Display Label — `/grill-me` Q2):** Per user instruction to remove `B.Sc.` / conferred-degree phrasing across all public web copy while accurately reflecting active undergraduate study, public portfolio labels were updated to `Mathematics Student · ITS` (EN) / `Mahasiswa Matematika · ITS` (ID) and `Mathematics Undergraduate Program (S1 Matematika)` (EN) / `Program S1 Matematika` (ID), plus recruiter availability `"Open for Data Analyst / BI Internship · Surabaya / Remote"`.
 - **On 2026-11-28**, verified from `folder 1/index.html`: **SMAN 3 Tuban** — Science Major / MIPA (`2021 - 2024`).
 
 ## Organizational Experience (4 CV Roles Verified 2026-11-28)

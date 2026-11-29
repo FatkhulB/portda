@@ -1,118 +1,166 @@
-/* Design Tokens: Editorial Quantitative Clean (Light Default + Dark Theme) */
+/* Design Tokens: Swiss Quantitative Editorial — Cobalt & White (barri.my.id DNA)
+ * Self-hosted local variable WOFF2 fonts (100% zero external CDN dependencies).
+ */
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../assets/fonts/plus-jakarta-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../assets/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 :root {
   color-scheme: light;
 
-  /* Core surfaces */
-  --bg-canvas: #F8FAFC;
+  /* Core architectural surfaces (crisp white + blueprint cool paper tint) */
+  --bg-canvas: #F5F8FF;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F1F5F9;
+  --bg-subtle: #EBF2FF;
   --bg-elevated: #FFFFFF;
 
-  /* Ink hierarchy */
-  --ink-primary: #0F172A;
-  --ink-secondary: #334155;
-  --ink-muted: #64748B;
+  /* Ink hierarchy (barri.my.id Midnight Navy foundation; WCAG AA/AAA >= 5.2:1) */
+  --ink-primary: #031F64;
+  --ink-secondary: #243B6B;
+  --ink-muted: #52678F;
 
-  /* Brand & analytical accents */
-  --accent-primary: #0F5257;
-  --accent-primary-hover: #0B3F43;
+  /* Brand & analytical accents (barri.my.id Cobalt Royal Blue + Navy + Ice Cyan) */
+  --accent-primary: #015FCC;
+  --accent-primary-hover: #0149A0;
+  --accent-navy: #031F64;
   --accent-secondary: #0284C7;
-  --accent-soft: #ECFEFF;
+  --accent-cyan: #16CFFB;
+  --accent-soft: #EBF4FF;
   --accent-ink: #FFFFFF;
 
-  /* Borders & structural shadows */
-  --border-hairline: #E2E8F0;
-  --border-strong: #CBD5E1;
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04);
-  --shadow-elevated: 0 8px 28px rgba(15, 23, 42, 0.08);
-  --backdrop-header: rgba(248, 250, 252, 0.90);
+  /* Borders, blueprint dots & crisp architectural shadows */
+  --border-hairline: #D8E4F8;
+  --border-strong: #B4C9EC;
+  --hero-dot: rgba(1, 95, 204, 0.09);
+  --shadow-card: 0 1px 2px rgba(3, 31, 100, 0.04), 0 4px 14px rgba(3, 31, 100, 0.04);
+  --shadow-elevated: 0 8px 24px rgba(3, 31, 100, 0.09);
+  --backdrop-header: rgba(255, 255, 255, 0.92);
 
-  /* Chart series palette */
-  --chart-1: #0F5257;
-  --chart-2: #0284C7;
+  /* Cobalt Editorial chart series palette (high contrast + line-style paired) */
+  --chart-1: #015FCC;
+  --chart-2: #0EA5E9;
   --chart-3: #D97706;
-  --chart-4: #DC2626;
-  --chart-grid: rgba(15, 23, 42, 0.08);
+  --chart-4: #E11D48;
+  --chart-grid: rgba(3, 31, 100, 0.08);
 
   /* Semantic provenance & status tokens */
   --status-positive-bg: #ECFDF5;
   --status-positive-ink: #065F46;
   --status-positive-border: #A7F3D0;
 
-  --status-info-bg: #EFF6FF;
-  --status-info-ink: #1E40AF;
-  --status-info-border: #BFDBFE;
+  --status-info-bg: #EBF4FF;
+  --status-info-ink: #0149A0;
+  --status-info-border: #B8D6FA;
 
   --status-warning-bg: #FFFBEB;
   --status-warning-ink: #92400E;
   --status-warning-border: #FDE68A;
 
-  --status-danger-bg: #FEF2F2;
-  --status-danger-ink: #991B1B;
-  --status-danger-border: #FECACA;
+  --status-danger-bg: #FFF1F2;
+  --status-danger-ink: #9F1239;
+  --status-danger-border: #FECDD3;
 
-  /* Heatmap intensity RGB base (teal) */
-  --heatmap-rgb: 15, 82, 87;
+  /* Heatmap intensity RGB base (Cobalt Royal Blue) */
+  --heatmap-rgb: 1, 95, 204;
 
-  /* Typography stacks (strictly zero external CDN imports) */
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
-  --font-sans: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+  /* Self-hosted editorial typography stacks */
+  --font-display: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
 
-  /* Layout rhythm */
+  /* Swiss architectural geometry */
   --container-max: 1200px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
   --radius-pill: 999px;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-canvas: #0B1120;
-  --bg-surface: #111827;
-  --bg-subtle: #1E293B;
-  --bg-elevated: #172033;
+  /* Midnight Navy surfaces echoing barri.my.id */
+  --bg-canvas: #031338;
+  --bg-surface: #071C4B;
+  --bg-subtle: #0D2762;
+  --bg-elevated: #0B2358;
 
-  --ink-primary: #F1F5F9;
-  --ink-secondary: #CBD5E1;
-  --ink-muted: #94A3B8;
+  /* High-contrast light inks on deep navy */
+  --ink-primary: #F8FAFC;
+  --ink-secondary: #DCE7FA;
+  --ink-muted: #A7BEE6;
 
-  --accent-primary: #2DD4BF;
-  --accent-primary-hover: #5EEAD4;
-  --accent-secondary: #38BDF8;
-  --accent-soft: #134E4A;
-  --accent-ink: #042F2E;
+  /* Electric Sky / Ice Cyan accents on dark navy */
+  --accent-primary: #38BDF8;
+  --accent-primary-hover: #7DE6FD;
+  --accent-navy: #031F64;
+  --accent-secondary: #16CFFB;
+  --accent-cyan: #16CFFB;
+  --accent-soft: rgba(22, 207, 251, 0.14);
+  --accent-ink: #031338;
 
-  --border-hairline: #1E293B;
-  --border-strong: #334155;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.30);
-  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --backdrop-header: rgba(11, 17, 32, 0.90);
+  --border-hairline: rgba(148, 184, 255, 0.16);
+  --border-strong: rgba(148, 184, 255, 0.30);
+  --hero-dot: rgba(22, 207, 251, 0.08);
+  --shadow-card: 0 1px 2px rgba(0, 6, 24, 0.42), 0 6px 18px rgba(0, 6, 24, 0.32);
+  --shadow-elevated: 0 12px 32px rgba(0, 6, 24, 0.50);
+  --backdrop-header: rgba(3, 19, 56, 0.92);
 
-  --chart-1: #2DD4BF;
-  --chart-2: #38BDF8;
-  --chart-3: #F59E0B;
-  --chart-4: #F87171;
-  --chart-grid: rgba(148, 163, 184, 0.14);
+  /* Cobalt Editorial chart series palette (Dark) */
+  --chart-1: #38BDF8;
+  --chart-2: #16CFFB;
+  --chart-3: #FBBF24;
+  --chart-4: #FB7185;
+  --chart-grid: rgba(148, 184, 255, 0.14);
 
-  --status-positive-bg: rgba(6, 95, 70, 0.32);
+  --status-positive-bg: rgba(6, 95, 70, 0.34);
   --status-positive-ink: #6EE7B7;
-  --status-positive-border: rgba(52, 211, 153, 0.32);
+  --status-positive-border: rgba(52, 211, 153, 0.34);
 
-  --status-info-bg: rgba(30, 64, 175, 0.28);
-  --status-info-ink: #7DD3FC;
-  --status-info-border: rgba(56, 189, 248, 0.32);
+  --status-info-bg: rgba(1, 95, 204, 0.34);
+  --status-info-ink: #7DE6FD;
+  --status-info-border: rgba(56, 189, 248, 0.36);
 
-  --status-warning-bg: rgba(146, 64, 14, 0.28);
+  --status-warning-bg: rgba(146, 64, 14, 0.32);
   --status-warning-ink: #FCD34D;
-  --status-warning-border: rgba(251, 191, 36, 0.32);
+  --status-warning-border: rgba(251, 191, 36, 0.34);
 
-  --status-danger-bg: rgba(153, 27, 27, 0.28);
-  --status-danger-ink: #FCA5A5;
-  --status-danger-border: rgba(248, 113, 113, 0.32);
+  --status-danger-bg: rgba(159, 18, 57, 0.34);
+  --status-danger-ink: #FDA4AF;
+  --status-danger-border: rgba(251, 113, 133, 0.36);
 
-  --heatmap-rgb: 13, 148, 136;
+  --heatmap-rgb: 22, 207, 251;
 }

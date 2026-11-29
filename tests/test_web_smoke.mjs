@@ -18,14 +18,28 @@ const REQUIRED_FILES = [
   "case-study.html",
   "css/tokens.css",
   "css/styles.css",
+  "assets/fonts/plus-jakarta-sans-latin.woff2",
+  "assets/fonts/plus-jakarta-sans-latin-ext.woff2",
+  "assets/fonts/jetbrains-mono-latin.woff2",
+  "assets/fonts/jetbrains-mono-latin-ext.woff2",
   "js/vendor/chart.umd.min.js",
   "js/data-loader.js",
+  "js/i18n.js",
+  "js/i18n-cases-a.js",
+  "js/i18n-cases-b.js",
   "js/charts.js",
   "js/app.js",
   "js/case-viewer.js",
   "data/portfolio_data.json",
   "data/portfolio_data.js",
   "README.md",
+];
+
+const LOCAL_FONT_FILES = [
+  "assets/fonts/plus-jakarta-sans-latin.woff2",
+  "assets/fonts/plus-jakarta-sans-latin-ext.woff2",
+  "assets/fonts/jetbrains-mono-latin.woff2",
+  "assets/fonts/jetbrains-mono-latin-ext.woff2",
 ];
 
 const REQUIRED_CASE_SLUGS = [
@@ -109,6 +123,13 @@ function checkRequiredFilesExist() {
     chartJsSize > MIN_VENDOR_CHARTJS_BYTES,
     `Vendored Chart.js too small (${chartJsSize} bytes <= ${MIN_VENDOR_CHARTJS_BYTES})`
   );
+
+  for (const relFont of LOCAL_FONT_FILES) {
+    const absFont = path.join(REPO_ROOT, relFont);
+    const buf = fs.readFileSync(absFont);
+    assert.ok(buf.length > 5000, `Local font ${relFont} unexpectedly small (${buf.length} bytes)`);
+    assert.equal(buf.subarray(0, 4).toString("ascii"), "wOF2", `Local font ${relFont} missing wOF2 header`);
+  }
 }
 
 /**
@@ -361,7 +382,11 @@ function checkJsonAndJsBundleParity() {
 function checkInteractiveMarkersAndJsSyntax() {
   const indexHtml = fs.readFileSync(path.join(REPO_ROOT, "index.html"), "utf8");
   const caseHtml = fs.readFileSync(path.join(REPO_ROOT, "case-study.html"), "utf8");
+  const tokensCss = fs.readFileSync(path.join(REPO_ROOT, "css/tokens.css"), "utf8");
   const dataLoaderJs = fs.readFileSync(path.join(REPO_ROOT, "js/data-loader.js"), "utf8");
+  const i18nJs = fs.readFileSync(path.join(REPO_ROOT, "js/i18n.js"), "utf8");
+  const i18nCasesAJs = fs.readFileSync(path.join(REPO_ROOT, "js/i18n-cases-a.js"), "utf8");
+  const i18nCasesBJs = fs.readFileSync(path.join(REPO_ROOT, "js/i18n-cases-b.js"), "utf8");
   const chartsJs = fs.readFileSync(path.join(REPO_ROOT, "js/charts.js"), "utf8");
   const appJs = fs.readFileSync(path.join(REPO_ROOT, "js/app.js"), "utf8");
   const caseViewerJs = fs.readFileSync(path.join(REPO_ROOT, "js/case-viewer.js"), "utf8");
@@ -369,6 +394,9 @@ function checkInteractiveMarkersAndJsSyntax() {
   // Validate JavaScript syntax across all first-party frontend scripts without executing DOM code.
   for (const [relPath, src] of [
     ["js/data-loader.js", dataLoaderJs],
+    ["js/i18n.js", i18nJs],
+    ["js/i18n-cases-a.js", i18nCasesAJs],
+    ["js/i18n-cases-b.js", i18nCasesBJs],
     ["js/charts.js", chartsJs],
     ["js/app.js", appJs],
     ["js/case-viewer.js", caseViewerJs],
@@ -376,12 +404,43 @@ function checkInteractiveMarkersAndJsSyntax() {
     new vm.Script(src, { filename: relPath });
   }
 
-  // Light/Dark theme toggle wired on both index.html and case-study.html.
+  // Light/Dark theme toggle & EN/ID language toggle wired on both index.html and case-study.html.
   assert.match(indexHtml, /id\s*=\s*["']theme-toggle["']/, "index.html missing #theme-toggle");
   assert.match(caseHtml, /id\s*=\s*["']theme-toggle["']/, "case-study.html missing #theme-toggle");
+  assert.match(indexHtml, /id\s*=\s*["']lang-toggle["']/, "index.html missing #lang-toggle");
+  assert.match(caseHtml, /id\s*=\s*["']lang-toggle["']/, "case-study.html missing #lang-toggle");
   assert.match(dataLoaderJs, /function\s+initThemeToggle\s*\(/, "js/data-loader.js missing initThemeToggle");
+  assert.match(i18nJs, /function\s+initLangToggle\s*\(/, "js/i18n.js missing initLangToggle");
   assert.match(appJs, /initThemeToggle\s*\(\s*document\.getElementById\(\s*["']theme-toggle["']\s*\)/, "js/app.js missing #theme-toggle wiring");
   assert.match(caseViewerJs, /initThemeToggle\s*\(\s*document\.getElementById\(\s*["']theme-toggle["']\s*\)/, "js/case-viewer.js missing #theme-toggle wiring");
+  assert.match(appJs, /initLangToggle\s*\(\s*document\.getElementById\(\s*["']lang-toggle["']\s*\)/, "js/app.js missing #lang-toggle wiring");
+  assert.match(caseViewerJs, /initLangToggle\s*\(\s*document\.getElementById\(\s*["']lang-toggle["']\s*\)/, "js/case-viewer.js missing #lang-toggle wiring");
+
+  // Cobalt & Midnight Navy barri.my.id palette tokens enforced.
+  assert.match(tokensCss, /#015FCC/i, "css/tokens.css missing Cobalt primary token #015FCC");
+  assert.match(tokensCss, /#031F64/i, "css/tokens.css missing Midnight Navy token #031F64");
+
+  // Zero B.Sc. / Bachelor of Mathematics degree labels across public web/bundle/README deliverables.
+  const forbiddenDegreeRegex = /B\.Sc\.|Bachelor of Mathematics/i;
+  for (const relPath of [
+    "index.html",
+    "case-study.html",
+    "README.md",
+    "data/portfolio_data.json",
+    "data/portfolio_data.js",
+    "js/i18n.js",
+    "js/i18n-cases-a.js",
+    "js/i18n-cases-b.js",
+    "js/app.js",
+    "js/case-viewer.js",
+  ]) {
+    const content = fs.readFileSync(path.join(REPO_ROOT, relPath), "utf8");
+    assert.equal(
+      forbiddenDegreeRegex.test(content),
+      false,
+      `Forbidden B.Sc./Bachelor degree label detected in ${relPath}`
+    );
+  }
 
   // Case 3 underwriting PD cutoff slider wired in case-study.html + js/case-viewer.js.
   assert.match(caseHtml, /id\s*=\s*["']explorer-container["']/, "case-study.html missing #explorer-container");

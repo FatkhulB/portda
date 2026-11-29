@@ -41,6 +41,69 @@
     ],
     shield: [
       { tag: "path", attrs: { d: "M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4Z" } }
+    ],
+    globe: [
+      { tag: "circle", attrs: { cx: "12", cy: "12", r: "9" } },
+      { tag: "path", attrs: { d: "M3 12h18" } },
+      { tag: "path", attrs: { d: "M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" } }
+    ],
+    compass: [
+      { tag: "circle", attrs: { cx: "12", cy: "12", r: "9" } },
+      { tag: "path", attrs: { d: "M15.5 8.5l-2 5-5 2 2-5 5-2Z" } }
+    ],
+    database: [
+      { tag: "ellipse", attrs: { cx: "12", cy: "5.5", rx: "8", ry: "2.8" } },
+      { tag: "path", attrs: { d: "M4 5.5v13c0 1.55 3.58 2.8 8 2.8s8-1.25 8-2.8v-13" } },
+      { tag: "path", attrs: { d: "M4 12c0 1.55 3.58 2.8 8 2.8s8-1.25 8-2.8" } }
+    ],
+    sigma: [
+      { tag: "path", attrs: { d: "M18 5H6l6.5 7L6 19h12" } }
+    ],
+    chart: [
+      { tag: "path", attrs: { d: "M4 4v16h16" } },
+      { tag: "path", attrs: { d: "M8 16v-5M12 16V8M16 16v-3" } }
+    ],
+    book: [
+      { tag: "path", attrs: { d: "M4 5a2 2 0 0 1 2-2h13v14H6a2 2 0 0 0-2 2V5Z" } },
+      { tag: "path", attrs: { d: "M4 19a2 2 0 0 0 2 2h13v-4" } }
+    ],
+    layers: [
+      { tag: "path", attrs: { d: "M12 3l9 5-9 5-9-5 9-5Z" } },
+      { tag: "path", attrs: { d: "M3 12.5l9 5 9-5" } },
+      { tag: "path", attrs: { d: "M3 16.5l9 5 9-5" } }
+    ],
+    "chevron-down": [
+      { tag: "path", attrs: { d: "M6 9l6 6 6-6" } }
+    ],
+    "chevron-left": [
+      { tag: "path", attrs: { d: "M15 6l-6 6 6 6" } }
+    ],
+    "chevron-right": [
+      { tag: "path", attrs: { d: "M9 6l6 6-6 6" } }
+    ],
+    info: [
+      { tag: "circle", attrs: { cx: "12", cy: "12", r: "9" } },
+      { tag: "path", attrs: { d: "M12 11v5" } },
+      { tag: "path", attrs: { d: "M12 8h.01" } }
+    ],
+    "alert-circle": [
+      { tag: "circle", attrs: { cx: "12", cy: "12", r: "9" } },
+      { tag: "path", attrs: { d: "M12 7.5v5" } },
+      { tag: "path", attrs: { d: "M12 16h.01" } }
+    ],
+    target: [
+      { tag: "circle", attrs: { cx: "12", cy: "12", r: "9" } },
+      { tag: "circle", attrs: { cx: "12", cy: "12", r: "5" } },
+      { tag: "circle", attrs: { cx: "12", cy: "12", r: "1" } }
+    ],
+    sliders: [
+      { tag: "path", attrs: { d: "M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2" } },
+      { tag: "circle", attrs: { cx: "14", cy: "6", r: "2" } },
+      { tag: "circle", attrs: { cx: "8", cy: "12", r: "2" } },
+      { tag: "circle", attrs: { cx: "16", cy: "18", r: "2" } }
+    ],
+    code: [
+      { tag: "path", attrs: { d: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" } }
     ]
   };
 
@@ -231,14 +294,29 @@
     return normalized;
   }
 
+  function getLang() {
+    if (global.PortfolioI18n && typeof global.PortfolioI18n.getActiveLang === "function") {
+      return global.PortfolioI18n.getActiveLang();
+    }
+    return "en";
+  }
+
   function updateThemeButton(buttonEl, theme) {
     if (!buttonEl) return;
     clearEl(buttonEl);
     const isDark = theme === "dark";
+    const I = global.PortfolioI18n;
+    const lang = getLang();
+    const labelText = I && typeof I.t === "function"
+      ? I.t(isDark ? "common.light" : "common.dark", lang)
+      : (isDark ? "Light" : "Dark");
+    const ariaText = I && typeof I.t === "function"
+      ? I.t(isDark ? "common.theme_to_light" : "common.theme_to_dark", lang)
+      : (isDark ? "Switch to light mode" : "Switch to dark mode");
     buttonEl.setAttribute("aria-pressed", isDark ? "true" : "false");
-    buttonEl.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    buttonEl.setAttribute("aria-label", ariaText);
     buttonEl.appendChild(createSvgIcon(isDark ? "sun" : "moon"));
-    buttonEl.appendChild(createEl("span", { text: isDark ? "Light" : "Dark" }));
+    buttonEl.appendChild(createEl("span", { text: labelText }));
   }
 
   /**
@@ -282,12 +360,15 @@
   }
 
   /**
-   * Format integer or float numbers cleanly with en-US grouping.
+   * Format integer or float numbers cleanly with active locale grouping.
    * @param {number} value
    * @param {number} [decimals=0]
    * @returns {string}
    */
   function formatNumber(value, decimals) {
+    if (global.PortfolioI18n && typeof global.PortfolioI18n.formatNumber === "function") {
+      return global.PortfolioI18n.formatNumber(value, decimals, getLang());
+    }
     const num = Number(value);
     if (!Number.isFinite(num)) return "—";
     const d = typeof decimals === "number" ? decimals : 0;
@@ -298,11 +379,14 @@
   }
 
   /**
-   * Format IDR amounts in compact human-readable tiers (Rp B / Rp M / Rp exact).
+   * Format IDR amounts in compact human-readable tiers localized by active language.
    * @param {number} value
    * @returns {string}
    */
   function formatIdrCompact(value) {
+    if (global.PortfolioI18n && typeof global.PortfolioI18n.formatIdrCompact === "function") {
+      return global.PortfolioI18n.formatIdrCompact(value, getLang());
+    }
     const num = Number(value);
     if (!Number.isFinite(num)) return "—";
     const sign = num < 0 ? "-" : "";
@@ -323,6 +407,9 @@
    * @returns {string}
    */
   function formatPct(value, decimals) {
+    if (global.PortfolioI18n && typeof global.PortfolioI18n.formatPct === "function") {
+      return global.PortfolioI18n.formatPct(value, decimals, getLang());
+    }
     const num = Number(value);
     if (!Number.isFinite(num)) return "—";
     const d = typeof decimals === "number" ? decimals : 2;
@@ -337,24 +424,31 @@
   function getProvenanceInfo(caseStudy) {
     const mode = (caseStudy && caseStudy.data_source_mode) || "synthetic_calibrated";
     const label = (caseStudy && caseStudy.data_provenance) || "Statistically Calibrated Synthetic Benchmark";
+    const isId = getLang() === "id";
     if (mode === "live_yahoo_idx") {
       return {
-        badgeText: label,
+        badgeText: isId ? "Data Pasar IDX Nyata (Yahoo Finance)" : label,
         toneClass: "provenance-live",
-        explanation: "Aligned daily adjusted-close prices for 6 IDX blue-chip tickers sourced via Yahoo Finance Chart API with deterministic offline snapshot parity."
+        explanation: isId
+          ? "Harga penutupan harian (adjusted-close) untuk 6 saham blue-chip IDX yang diambil dari Yahoo Finance Chart API dengan paritas snapshot offline deterministik."
+          : "Aligned daily adjusted-close prices for 6 IDX blue-chip tickers sourced via Yahoo Finance Chart API with deterministic offline snapshot parity."
       };
     }
     if (mode === "cached_idx_snapshot" || mode === "cached_snapshot") {
       return {
-        badgeText: label,
+        badgeText: isId ? "Snapshot Historis Pasar IDX Tersimpan" : label,
         toneClass: "provenance-cached",
-        explanation: "Reproducible cached historical IDX daily adjusted-close market snapshot verified in-repository."
+        explanation: isId
+          ? "Snapshot historis harga penutupan harian saham IDX yang tersimpan dan terverifikasi secara reproduksibel di repositori."
+          : "Reproducible cached historical IDX daily adjusted-close market snapshot verified in-repository."
       };
     }
     return {
-      badgeText: label,
+      badgeText: isId ? "Benchmark Sintetis Terkalibrasi Statistik" : label,
       toneClass: "provenance-synthetic",
-      explanation: "Statistically calibrated synthetic benchmark generated deterministically from seeded Python & SQLite pipelines — never misrepresented as proprietary company records."
+      explanation: isId
+        ? "Dataset benchmark sintetis terkalibrasi statistik yang dihasilkan secara deterministik oleh pipeline Python & SQLite — bukan data rahasia perusahaan nyata."
+        : "Statistically calibrated synthetic benchmark generated deterministically from seeded Python & SQLite pipelines — never misrepresented as proprietary company records."
     };
   }
 
@@ -583,7 +677,9 @@
     createSvgIcon: createSvgIcon,
     getActiveTheme: getActiveTheme,
     applyTheme: applyTheme,
+    updateThemeButton: updateThemeButton,
     initThemeToggle: initThemeToggle,
+    getLang: getLang,
     initMobileMenu: initMobileMenu,
     formatNumber: formatNumber,
     formatIdrCompact: formatIdrCompact,

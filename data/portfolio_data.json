@@ -1,8 +1,9 @@
 {
-  "generated_at": "2026-11-29T08:06:53Z",
+  "generated_at": "2026-11-29T09:00:31Z",
   "profile": {
     "name": "Fatkhul Barri",
-    "title": "B.Sc. Mathematics Student (ITS) — Data Analyst & Quantitative Problem Solver",
+    "title": "Mathematics Student · ITS — Data Analyst & Quantitative Problem Solver",
+    "availability": "Open for Data Analyst / BI Internship · Surabaya / Remote",
     "location": "Surabaya, East Java, Indonesia",
     "avatar": "assets/foto.jpg",
     "favicon": "assets/favicon.png",
@@ -13,12 +14,12 @@
       "github": "https://github.com/FatkhulB",
       "kaggle": "https://www.kaggle.com/flbarri"
     },
-    "bio_summary": "Undergraduate Mathematics student at Institut Teknologi Sepuluh Nopember (ITS) combining probability theory, linear algebra, optimization, and stochastic modeling with SQL and Python pipelines to deliver auditable business, experimentation, credit risk, and financial decisions.",
+    "bio_summary": "Mathematics student at Institut Teknologi Sepuluh Nopember (ITS) combining probability theory, linear algebra, optimization, and stochastic modeling with SQL and Python pipelines to deliver auditable business, experimentation, credit risk, and financial decisions.",
     "creative_portfolio_url": "../folder 1/index.html"
   },
   "education": {
     "institution": "Institut Teknologi Sepuluh Nopember (ITS)",
-    "degree": "Bachelor of Mathematics",
+    "degree": "Mathematics Undergraduate Program (S1 Matematika)",
     "period": "2024 - Present",
     "location": "Surabaya, East Java, Indonesia",
     "focus": "Quantitative reasoning, probability & statistics, optimization, and data analytics",
@@ -870,7 +871,7 @@
           }
         ]
       },
-      "generated_at": "2026-11-29T08:06:50Z"
+      "generated_at": "2026-11-29T09:00:27Z"
     },
     {
       "id": "case-2",
@@ -1288,7 +1289,7 @@
           "decision": "SHIP"
         }
       },
-      "generated_at": "2026-11-29T08:06:50Z"
+      "generated_at": "2026-11-29T09:00:28Z"
     },
     {
       "id": "case-3",
@@ -1758,7 +1759,7 @@
           "lgd": 0.7
         }
       },
-      "generated_at": "2026-11-29T08:06:50Z"
+      "generated_at": "2026-11-29T09:00:28Z"
     },
     {
       "id": "case-4",
@@ -1819,7 +1820,7 @@
         }
       ],
       "business_recommendations": [
-        "Deploy the Min-Variance allocation (ICBP.JK 38.4%, ASII.JK 20.1%, BBCA.JK 19.8%) as the defensive IDR 100M core sleeve: it cuts annualized volatility by 1.42 pp vs Equal-Weight (23.37% vs 24.79%) and saves Rp 788,253 in 1-month 95% CVaR tail exposure.",
+        "Deploy the Min-Variance allocation (ICBP.JK 38.4%, ASII.JK 20.1%, BBCA.JK 19.8%) as the defensive IDR 100M core sleeve: it cuts annualized volatility by 1.42 pp vs Equal-Weight (23.37% vs 24.79%) and saves Rp 788,252 in 1-month 95% CVaR tail exposure.",
         "Gate unconstrained Max-Sharpe (ASII.JK at 100.0% weight, Sharpe +0.113) with a single-issuer risk budget: while ASII.JK is the sole constituent exceeding the 6.0% BI-Rate hurdle, its 1M 95% CVaR reaches 17.62% (Rp 17.62M) with 40.15% max drawdown.",
         "Use EWMA volatility (lambda=0.94) as a dynamic rebalancing trigger rather than calendar rebalancing: scale equity beta down whenever EWMA annualized volatility (lambda=0.94, 21-day init window; currently 33.86% Min-Var / 44.67% Max-Sharpe) exceeds the Min-Variance baseline (23.37%) and park excess cash in 6.0% BI-Rate money market instruments.",
         "Enforce a hard 1-month 99% CVaR desk limit of Rp 16.57M (16.57% of capital) verified via 10,000 Cholesky Monte Carlo paths so correlated banking/telecom sell-offs across IDX blue chips stay within risk capital."
@@ -1869,7 +1870,7 @@
             30.3369,
             31.1013,
             31.8969,
-            32.7216,
+            32.7217,
             33.5733,
             34.469
           ],
@@ -1963,9 +1964,9 @@
             19.7668,
             8.8661,
             4.3284,
-            8.4887,
+            8.4888,
             20.1087,
-            38.4413
+            38.4412
           ],
           "max_sharpe_pct": [
             0.0,
@@ -2496,8 +2497,8 @@
             "cvar_95_1m_pct": 13.0,
             "var_99_1m_pct": 14.51,
             "cvar_99_1m_pct": 16.57,
-            "var_95_1m_idr": 10522118.0,
-            "cvar_95_1m_idr": 13000827.0,
+            "var_95_1m_idr": 10522119.0,
+            "cvar_95_1m_idr": 13000828.0,
             "var_99_1m_idr": 14513466.0,
             "cvar_99_1m_idr": 16569803.0,
             "max_drawdown_pct": 38.06
@@ -2511,10 +2512,10 @@
             "cvar_95_1m_pct": 17.62,
             "var_99_1m_pct": 19.9,
             "cvar_99_1m_pct": 22.55,
-            "var_95_1m_idr": 14225631.0,
-            "cvar_95_1m_idr": 17617558.0,
-            "var_99_1m_idr": 19897819.0,
-            "cvar_99_1m_idr": 22547990.0,
+            "var_95_1m_idr": 14225635.0,
+            "cvar_95_1m_idr": 17617562.0,
+            "var_99_1m_idr": 19897824.0,
+            "cvar_99_1m_idr": 22547995.0,
             "max_drawdown_pct": 40.15
           },
           {
@@ -2526,10 +2527,10 @@
             "cvar_95_1m_pct": 13.79,
             "var_99_1m_pct": 15.36,
             "cvar_99_1m_pct": 17.34,
-            "var_95_1m_idr": 11184289.0,
+            "var_95_1m_idr": 11184287.0,
             "cvar_95_1m_idr": 13789080.0,
-            "var_99_1m_idr": 15361516.0,
-            "cvar_99_1m_idr": 17341796.0,
+            "var_99_1m_idr": 15361519.0,
+            "cvar_99_1m_idr": 17341797.0,
             "max_drawdown_pct": 36.48
           }
         ],
@@ -2567,7 +2568,7 @@
             "ann_vol_pct": 39.26,
             "sharpe": -0.492,
             "max_dd_pct": 51.41,
-            "w_min_var_pct": 8.4887,
+            "w_min_var_pct": 8.4888,
             "w_max_sharpe_pct": 0.0
           },
           {
@@ -2585,7 +2586,7 @@
             "ann_vol_pct": 30.99,
             "sharpe": -0.562,
             "max_dd_pct": 54.45,
-            "w_min_var_pct": 38.4413,
+            "w_min_var_pct": 38.4412,
             "w_max_sharpe_pct": 0.0
           }
         ]
@@ -2610,7 +2611,7 @@
         "ewma_lambda": 0.94,
         "seed": 202604
       },
-      "generated_at": "2026-11-29T08:06:53Z"
+      "generated_at": "2026-11-29T09:00:31Z"
     }
   ]
 }

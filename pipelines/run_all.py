@@ -134,7 +134,8 @@ def _build_profile() -> dict[str, Any]:
     """Return verified public candidate profile metadata excluding private phone/address."""
     return {
         "name": "Fatkhul Barri",
-        "title": "B.Sc. Mathematics Student (ITS) — Data Analyst & Quantitative Problem Solver",
+        "title": "Mathematics Student · ITS — Data Analyst & Quantitative Problem Solver",
+        "availability": "Open for Data Analyst / BI Internship · Surabaya / Remote",
         "location": "Surabaya, East Java, Indonesia",
         "avatar": "assets/foto.jpg",
         "favicon": "assets/favicon.png",
@@ -146,7 +147,7 @@ def _build_profile() -> dict[str, Any]:
             "kaggle": "https://www.kaggle.com/flbarri",
         },
         "bio_summary": (
-            "Undergraduate Mathematics student at Institut Teknologi Sepuluh Nopember (ITS) combining "
+            "Mathematics student at Institut Teknologi Sepuluh Nopember (ITS) combining "
             "probability theory, linear algebra, optimization, and stochastic modeling with SQL and Python "
             "pipelines to deliver auditable business, experimentation, credit risk, and financial decisions."
         ),
@@ -158,7 +159,7 @@ def _build_education() -> dict[str, Any]:
     """Return verified academic background and quantitative coursework relevant to data analytics."""
     return {
         "institution": "Institut Teknologi Sepuluh Nopember (ITS)",
-        "degree": "Bachelor of Mathematics",
+        "degree": "Mathematics Undergraduate Program (S1 Matematika)",
         "period": "2024 - Present",
         "location": "Surabaya, East Java, Indonesia",
         "focus": "Quantitative reasoning, probability & statistics, optimization, and data analytics",
