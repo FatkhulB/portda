@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T09:00:31Z",
+  "generated_at": "2026-11-29T10:36:22Z",
   "profile": {
     "name": "Fatkhul Barri",
     "title": "Mathematics Student · ITS — Data Analyst & Quantitative Problem Solver",
@@ -15,7 +15,7 @@
       "kaggle": "https://www.kaggle.com/flbarri"
     },
     "bio_summary": "Mathematics student at Institut Teknologi Sepuluh Nopember (ITS) combining probability theory, linear algebra, optimization, and stochastic modeling with SQL and Python pipelines to deliver auditable business, experimentation, credit risk, and financial decisions.",
-    "creative_portfolio_url": "../folder 1/index.html"
+    "creative_portfolio_url": "https://barri.my.id/"
   },
   "education": {
     "institution": "Institut Teknologi Sepuluh Nopember (ITS)",
@@ -871,7 +871,7 @@
           }
         ]
       },
-      "generated_at": "2026-11-29T09:00:27Z"
+      "generated_at": "2026-11-29T10:36:21Z"
     },
     {
       "id": "case-2",
@@ -1289,7 +1289,7 @@
           "decision": "SHIP"
         }
       },
-      "generated_at": "2026-11-29T09:00:28Z"
+      "generated_at": "2026-11-29T10:36:22Z"
     },
     {
       "id": "case-3",
@@ -1759,7 +1759,7 @@
           "lgd": 0.7
         }
       },
-      "generated_at": "2026-11-29T09:00:28Z"
+      "generated_at": "2026-11-29T10:36:22Z"
     },
     {
       "id": "case-4",
@@ -1782,8 +1782,8 @@
         "NumPy",
         "SciPy SLSQP"
       ],
-      "data_provenance": "Real IDX Market Data (Yahoo Finance)",
-      "data_source_mode": "live_yahoo_idx",
+      "data_provenance": "Cached IDX Historical Snapshot",
+      "data_source_mode": "cached_idx_snapshot",
       "executive_summary": "Across 714 aligned trading days (2023-11-27 to 2026-11-27) for 6 liquid IDX blue-chip equities (BBCA.JK, BBRI.JK, BMRI.JK, TLKM.JK, ASII.JK, ICBP.JK), long-only Markowitz optimization reveals a sharp risk-return trade-off against the 6.0% BI-Rate benchmark. Min-Variance reduces portfolio volatility to 23.37% (24.79% Equal-Weight) and limits 1-month 95% CVaR on IDR 100M to Rp 13.00M (13.00%), whereas Max-Sharpe (+0.113) concentrates into ASII.JK (100.0%) with 17.62% 1M 95% CVaR (latest EWMA vol 44.67% vs 33.86% Min-Var).",
       "business_problem": "An Indonesian equity treasury desk managing IDR 100,000,000 across six bellwether IDX blue chips must allocate capital under a long-only mandate while competing against a 6.0% BI-Rate risk-free hurdle. Because Indonesian financials, telecom, automotive, and consumer staples exhibit elevated cross-correlation during macro drawdowns, equal-weight allocations inherit avoidable tail risk; quantitative portfolio optimization and 1-month Monte Carlo CVaR budgeting are required to separate volatility reduction from single-name return chasing.",
       "methodology_steps": [
@@ -1816,7 +1816,7 @@
           "label": "Aligned IDX Trading Window",
           "value": "714 days",
           "delta": "6 Blue-Chip Tickers",
-          "detail": "2023-11-27 to 2026-11-27 (Real IDX Market Data (Yahoo Finance))"
+          "detail": "2023-11-27 to 2026-11-27 (Cached IDX Historical Snapshot)"
         }
       ],
       "business_recommendations": [
@@ -2611,7 +2611,7 @@
         "ewma_lambda": 0.94,
         "seed": 202604
       },
-      "generated_at": "2026-11-29T09:00:31Z"
+      "generated_at": "2026-11-29T10:36:22Z"
     }
   ]
 }

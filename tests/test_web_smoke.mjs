@@ -142,7 +142,6 @@ function checkRequiredFilesExist() {
 function checkHtmlAssetLinks() {
   const attrRegex = /(?:^|\s)(?:src|href)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
   const skipPrefixes = ["http://", "https://", "mailto:", "tel:", "data:", "javascript:", "//"];
-  const allowedOutsidePath = path.resolve(REPO_ROOT, "../folder 1/index.html");
 
   for (const htmlFile of ["index.html", "case-study.html"]) {
     const htmlContent = fs.readFileSync(path.join(REPO_ROOT, htmlFile), "utf8");
@@ -159,10 +158,9 @@ function checkHtmlAssetLinks() {
       const resolved = path.resolve(REPO_ROOT, cleanRel);
       const isInsideRepo =
         resolved === REPO_ROOT || resolved.startsWith(REPO_ROOT + path.sep);
-      const isAllowedCreativeLink = resolved === allowedOutsidePath;
 
       assert.ok(
-        isInsideRepo || isAllowedCreativeLink,
+        isInsideRepo,
         `${htmlFile} references disallowed path outside portfolio-da/: ${rawRef}`
       );
       assert.equal(
@@ -197,6 +195,12 @@ function checkPortfolioAssetsAndCertificates(bundle) {
       `Missing or empty profile asset profile.${key}: ${profile[key]}`
     );
   }
+
+  assert.equal(
+    profile.creative_portfolio_url,
+    "https://barri.my.id/",
+    `Expected profile.creative_portfolio_url === https://barri.my.id/, found ${profile.creative_portfolio_url}`
+  );
 
   const certs = bundle.certificates;
   assert.ok(Array.isArray(certs), "certificates must be an array");

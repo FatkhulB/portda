@@ -151,7 +151,7 @@ def _build_profile() -> dict[str, Any]:
             "probability theory, linear algebra, optimization, and stochastic modeling with SQL and Python "
             "pipelines to deliver auditable business, experimentation, credit risk, and financial decisions."
         ),
-        "creative_portfolio_url": "../folder 1/index.html",
+        "creative_portfolio_url": "https://barri.my.id/",
     }
 
 

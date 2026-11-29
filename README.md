@@ -87,9 +87,9 @@ Public web pages (`index.html`, `case-study.html`), CSS, JavaScript, JSON/JS bun
 
 ---
 
-## Deploying to GitHub Pages (`barri.my.id`)
+## Deploying to GitHub Pages (`FatkhulB/portda`)
 
-1. Ensure `python pipelines/run_all.py` and `python -m pytest -v` pass cleanly and commit `portfolio-da/` contents to your repository.
-2. In GitHub repository settings (**Settings → Pages**), configure the deployment source to serve the `portfolio-da/` root (or copy static files to the Pages publish root / GitHub Actions artifact).
-3. Add a `CNAME` file containing `barri.my.id` at the published Pages root and point your DNS `A` / `CNAME` records to GitHub Pages.
-4. Enable **Enforce HTTPS** once DNS propagation completes.
+1. Ensure `python pipelines/run_all.py --offline`, `python -m pytest -v`, and `node tests/test_web_smoke.mjs` pass cleanly, then commit and push the `portfolio-da/` contents to `https://github.com/FatkhulB/portda` (`main` branch).
+2. In GitHub repository settings (**Settings → Pages**), set **Source** to **Deploy from a branch**, select branch **`main`** and folder **`/ (root)`**, and click **Save** (`.nojekyll` is included at the repository root).
+3. Once published, the site is served at `https://fatkhulb.github.io/portda/` and links back to the creative portfolio at `https://barri.my.id/`.
+4. Enable **Enforce HTTPS** in GitHub Pages settings once provisioned.
