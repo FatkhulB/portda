@@ -36,6 +36,7 @@
 
     const cvTargets = [
       document.getElementById("nav-cv-link"),
+      document.getElementById("nav-drawer-cv-link"),
       document.getElementById("hero-cv-link")
     ];
     cvTargets.forEach(function (link) {
@@ -47,12 +48,19 @@
     const totalKpis = cases.reduce(function (acc, item) {
       return acc + (Array.isArray(item.kpis) ? item.kpis.length : 0);
     }, 0);
-    const liveCount = cases.filter(function (c) {
-      return c.data_source_mode === "live_yahoo_idx" ||
-        c.data_source_mode === "cached_idx_snapshot" ||
+    const liveIdxCount = cases.filter(function (c) {
+      return c.data_source_mode === "live_yahoo_idx";
+    }).length;
+    const cachedIdxCount = cases.filter(function (c) {
+      return c.data_source_mode === "cached_idx_snapshot" ||
         c.data_source_mode === "cached_snapshot";
     }).length;
-    const syntheticCount = cases.length - liveCount;
+    const syntheticCount = cases.length - liveIdxCount - cachedIdxCount;
+    const provenanceParts = [];
+    if (liveIdxCount > 0) provenanceParts.push(liveIdxCount + " Live IDX");
+    if (cachedIdxCount > 0) provenanceParts.push(cachedIdxCount + " Cached IDX");
+    if (syntheticCount > 0) provenanceParts.push(syntheticCount + " Calibrated");
+    const provenanceSummary = provenanceParts.join(" + ") || "Verified Provenance";
 
     const chips = [
       {
@@ -64,7 +72,7 @@
         label: "Dicoding & DQLab · Public verify URLs"
       },
       {
-        value: liveCount + " Live IDX + " + syntheticCount + " Calibrated",
+        value: provenanceSummary,
         label: "Transparent data provenance per case"
       },
       {
@@ -466,6 +474,18 @@
     }
   }
 
+  function formatContactHandle(rawUrl) {
+    if (!rawUrl) return "";
+    try {
+      const parsed = new URL(rawUrl);
+      const host = parsed.hostname.replace(/^www\./, "");
+      const pathname = parsed.pathname.replace(/\/+$/, "");
+      return host + pathname;
+    } catch (_err) {
+      return String(rawUrl).replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
+    }
+  }
+
   function renderContactAndFooter(data) {
     const L = global.PortfolioLoader;
     const profile = data.profile || {};
@@ -475,14 +495,40 @@
     if (grid) {
       L.clearEl(grid);
       const items = [
-        { label: "Email", value: contacts.email, href: "mailto:" + contacts.email, external: false },
-        { label: "LinkedIn", value: "linkedin.com/in/fatkhulbarrii", href: contacts.linkedin, external: true },
-        { label: "GitHub", value: "github.com/FatkhulB", href: contacts.github, external: true },
-        { label: "Kaggle", value: "kaggle.com/flbarri", href: contacts.kaggle, external: true },
-        { label: "Curriculum Vitae", value: "Download PDF CV", href: profile.cv_url, external: false, download: true }
+        {
+          label: "Email",
+          value: contacts.email,
+          href: contacts.email ? "mailto:" + contacts.email : "",
+          external: false
+        },
+        {
+          label: "LinkedIn",
+          value: formatContactHandle(contacts.linkedin),
+          href: contacts.linkedin,
+          external: true
+        },
+        {
+          label: "GitHub",
+          value: formatContactHandle(contacts.github),
+          href: contacts.github,
+          external: true
+        },
+        {
+          label: "Kaggle",
+          value: formatContactHandle(contacts.kaggle),
+          href: contacts.kaggle,
+          external: true
+        },
+        {
+          label: "Curriculum Vitae",
+          value: "Download PDF CV",
+          href: profile.cv_url,
+          external: false,
+          download: true
+        }
       ];
       items.forEach(function (item) {
-        if (!item.href) return;
+        if (!item.href || !item.value) return;
         const attrs = { href: item.href };
         if (item.external) {
           attrs.target = "_blank";

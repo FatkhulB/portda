@@ -55,89 +55,93 @@
     };
   }
 
+  function isPlainObject(value) {
+    return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function deepMerge(base, override) {
+    const merged = {};
+    if (isPlainObject(base)) {
+      Object.keys(base).forEach(function (key) {
+        const val = base[key];
+        merged[key] = isPlainObject(val) ? deepMerge(val, null) : val;
+      });
+    }
+    if (isPlainObject(override)) {
+      Object.keys(override).forEach(function (key) {
+        const val = override[key];
+        if (isPlainObject(val) && isPlainObject(merged[key])) {
+          merged[key] = deepMerge(merged[key], val);
+        } else {
+          merged[key] = isPlainObject(val) ? deepMerge(val, null) : val;
+        }
+      });
+    }
+    return merged;
+  }
+
   function baseOptions(palette, overrides) {
-    const opts = overrides || {};
-    return Object.assign(
-      {
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: {
-          mode: "index",
-          intersect: false
-        },
-        plugins: Object.assign(
-          {
-            legend: {
-              labels: {
-                color: palette.inkSecondary,
-                boxWidth: 12,
-                padding: 12,
-                font: {
-                  family: palette.fontSans,
-                  size: 11,
-                  weight: "600"
-                }
-              }
-            },
-            tooltip: {
-              backgroundColor: palette.inkPrimary,
-              titleColor: palette.bgSurface,
-              bodyColor: palette.bgSurface,
-              padding: 10,
-              cornerRadius: 6,
-              titleFont: { family: palette.fontSans, size: 12, weight: "700" },
-              bodyFont: { family: palette.fontMono, size: 11 }
-            }
-          },
-          opts.plugins || {}
-        )
+    const defaults = {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        mode: "index",
+        intersect: false
       },
-      opts
-    );
+      plugins: {
+        legend: {
+          labels: {
+            color: palette.inkSecondary,
+            boxWidth: 12,
+            padding: 12,
+            font: {
+              family: palette.fontSans,
+              size: 11,
+              weight: "600"
+            }
+          }
+        },
+        tooltip: {
+          backgroundColor: palette.inkPrimary,
+          titleColor: palette.bgSurface,
+          bodyColor: palette.bgSurface,
+          padding: 10,
+          cornerRadius: 6,
+          titleFont: { family: palette.fontSans, size: 12, weight: "700" },
+          bodyFont: { family: palette.fontMono, size: 11 }
+        }
+      }
+    };
+    return deepMerge(defaults, overrides);
+  }
+
+  function buildAxis(palette, titleText, extraAxis) {
+    const axisDefaults = {
+      grid: { color: palette.grid, drawBorder: false },
+      ticks: {
+        color: palette.inkMuted,
+        font: { family: palette.fontMono, size: 10 }
+      },
+      title: titleText
+        ? {
+            display: true,
+            text: titleText,
+            color: palette.inkSecondary,
+            font: { family: palette.fontSans, size: 11, weight: "600" }
+          }
+        : { display: false }
+    };
+    return deepMerge(axisDefaults, extraAxis);
   }
 
   function baseScales(palette, xTitle, yTitle, extra) {
     const ext = extra || {};
-    return Object.assign(
+    return deepMerge(
       {
-        x: Object.assign(
-          {
-            grid: { color: palette.grid, drawBorder: false },
-            ticks: {
-              color: palette.inkMuted,
-              font: { family: palette.fontMono, size: 10 }
-            },
-            title: xTitle
-              ? {
-                  display: true,
-                  text: xTitle,
-                  color: palette.inkSecondary,
-                  font: { family: palette.fontSans, size: 11, weight: "600" }
-                }
-              : { display: false }
-          },
-          ext.x || {}
-        ),
-        y: Object.assign(
-          {
-            grid: { color: palette.grid, drawBorder: false },
-            ticks: {
-              color: palette.inkMuted,
-              font: { family: palette.fontMono, size: 10 }
-            },
-            title: yTitle
-              ? {
-                  display: true,
-                  text: yTitle,
-                  color: palette.inkSecondary,
-                  font: { family: palette.fontSans, size: 11, weight: "600" }
-                }
-              : { display: false }
-          },
-          ext.y || {}
-        )
+        x: buildAxis(palette, xTitle, ext.x),
+        y: buildAxis(palette, yTitle, ext.y)
       },
-      ext.extraAxes || {}
+      ext.extraAxes
     );
   }
 
@@ -680,8 +684,9 @@
   /* Case 3 Full Charts                                                       */
   /* ------------------------------------------------------------------------ */
 
-  function renderCase3ProfitCurve(canvasId, profit, activeIndex) {
+  function renderCase3ProfitCurve(canvasId, profit, activeIndex, renderOpts) {
     const palette = getChartPalette();
+    const optsObj = renderOpts || {};
     const safeIdx = Math.max(0, Math.min(profit.cutoffs_pct.length - 1, Number(activeIndex) || 0));
     const approveAllM = +(profit.approve_all_profit_idr / 1e6).toFixed(2);
     const activeCutoffPlugin = {
@@ -710,6 +715,28 @@
         ctx.restore();
       }
     };
+
+    const chartOverrides = {
+      plugins: {
+        tooltip: {
+          callbacks: {
+            afterBody: function (items) {
+              if (!items.length) return "";
+              const i = items[0].dataIndex;
+              return (
+                "Approval Rate: " + profit.approval_rate_pct[i].toFixed(2) + "%\n" +
+                "Expected NPL: " + profit.expected_npl_pct[i].toFixed(2) + "% | " +
+                "Realized NPL: " + profit.realized_npl_pct[i].toFixed(2) + "%"
+              );
+            }
+          }
+        }
+      },
+      scales: baseScales(palette, "Approval PD Cutoff (%)", "Holdout Profit (Rp Million)")
+    };
+    if (optsObj.animation === false) {
+      chartOverrides.animation = false;
+    }
 
     return createChart(canvasId, {
       type: "line",
@@ -747,24 +774,7 @@
           }
         ]
       },
-      options: baseOptions(palette, {
-        plugins: {
-          tooltip: {
-            callbacks: {
-              afterBody: function (items) {
-                if (!items.length) return "";
-                const i = items[0].dataIndex;
-                return (
-                  "Approval Rate: " + profit.approval_rate_pct[i].toFixed(2) + "%\n" +
-                  "Expected NPL: " + profit.expected_npl_pct[i].toFixed(2) + "% | " +
-                  "Realized NPL: " + profit.realized_npl_pct[i].toFixed(2) + "%"
-                );
-              }
-            }
-          }
-        },
-        scales: baseScales(palette, "Approval PD Cutoff (%)", "Holdout Profit (Rp Million)")
-      }),
+      options: baseOptions(palette, chartOverrides),
       plugins: [activeCutoffPlugin]
     });
   }
@@ -854,7 +864,7 @@
       data: {
         datasets: [
           {
-            label: "Efficient Frontier (25 pts)",
+            label: "Efficient Frontier (" + frontierPts.length + " pts)",
             data: frontierPts,
             showLine: true,
             borderColor: palette.chart1,
@@ -1042,6 +1052,8 @@
 
   global.PortfolioCharts = {
     getChartPalette: getChartPalette,
+    baseOptions: baseOptions,
+    baseScales: baseScales,
     destroyChart: destroyChart,
     destroyAllCharts: destroyAllCharts,
     renderMiniCaseChart: renderMiniCaseChart,

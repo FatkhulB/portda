@@ -81,8 +81,17 @@
     });
   }
 
+  function formatCohortCutoff(raw) {
+    const match = /^(\d{4})-(\d{2})$/.exec(String(raw || "").trim());
+    if (!match) return String(raw || "final");
+    const dt = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1));
+    return dt.toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  }
+
   function buildCohortHeatmapCard(heatmap) {
     const L = global.PortfolioLoader;
+    const cohorts = Array.isArray(heatmap.cohorts) ? heatmap.cohorts : [];
+    const cutoffLabel = cohorts.length ? formatCohortCutoff(cohorts[cohorts.length - 1]) : "final";
     const headRow = L.createEl("tr", {
       children: [L.createEl("th", { text: "Cohort" })]
     });
@@ -91,7 +100,7 @@
     });
 
     const tbody = L.createEl("tbody");
-    (heatmap.cohorts || []).forEach(function (cohort, rIdx) {
+    cohorts.forEach(function (cohort, rIdx) {
       const tr = L.createEl("tr", {
         children: [L.createEl("td", { text: cohort })]
       });
@@ -123,7 +132,7 @@
             L.createEl("h3", { text: "Monthly Cohort Retention Matrix (M0–M11)" }),
             L.createEl("p", {
               className: "chart-card-caption",
-              text: "Right-censored diagonal layout: cells marked — fall outside the December 2025 observation cutoff."
+              text: "Right-censored diagonal layout: cells marked — fall outside the " + cutoffLabel + " observation cutoff."
             })
           ]
         }),
@@ -395,7 +404,9 @@
         btn.addEventListener("click", function () {
           state.case1Channel = ch;
           renderExplorer();
-          C.renderCase1Survival("case1-survival-canvas", cs.charts.survival_curves, state.case1Channel);
+          if (C) {
+            C.renderCase1Survival("case1-survival-canvas", cs.charts.survival_curves, state.case1Channel);
+          }
         });
         controls.appendChild(btn);
       });
@@ -405,8 +416,9 @@
         const best = econRows[0] || {};
         const worst = econRows[econRows.length - 1] || {};
         const totalCust = econRows.reduce(function (s, r) { return s + (r.customers || 0); }, 0);
+        const channelNote = econRows.length === 1 ? "1 acquisition channel" : econRows.length + " acquisition channels";
         renderStatCards(statsGrid, [
-          { label: "Total Customers", value: L.formatNumber(totalCust), note: "4 acquisition channels" },
+          { label: "Total Customers", value: L.formatNumber(totalCust), note: channelNote },
           { label: "Top M6 Survival", value: L.formatPct(best.m6_survival_pct), note: best.channel + " lead" },
           { label: "Lowest M6 Survival", value: L.formatPct(worst.m6_survival_pct), note: worst.channel + " churn cliff" },
           { label: "Peak 12M LTV:CAC", value: (best.ltv_cac_ratio || 0).toFixed(2) + "x", note: L.formatIdrCompact(best.ltv_12m_idr) + " LTV" }
@@ -440,6 +452,7 @@
     }
 
     function drawCharts() {
+      if (!C) return;
       C.renderCase1Survival("case1-survival-canvas", cs.charts.survival_curves, state.case1Channel);
       C.renderCase1RfmPareto("case1-rfm-canvas", cs.charts.rfm_pareto);
       C.renderCase1MonthlyRevenue("case1-revenue-canvas", cs.charts.monthly_revenue);
@@ -596,6 +609,7 @@
     }
 
     function drawCharts() {
+      if (!C) return;
       C.renderCase2Posterior("case2-posterior-canvas", cs.charts.bayesian_posterior);
       C.renderCase2PowerCurve("case2-power-canvas", cs.charts.power_curve);
       C.renderCase2CupedComparison("case2-cuped-canvas", cs.charts.cuped_comparison);
@@ -650,8 +664,11 @@
     const tablesStack = document.getElementById("case-tables-stack");
     const pc = cs.charts.profit_curve;
     const meta = cs.metadata || {};
-    const holdoutLoans = Number(meta.test_size) || 2000;
-    const trainLoans = Number(meta.train_size) || 6000;
+    const decileLoansSum = (cs.tables.decile_capture || []).reduce(function (s, r) {
+      return s + (Number(r.loans) || 0);
+    }, 0);
+    const holdoutLoans = Number(meta.test_size) || decileLoansSum;
+    const trainLoans = Number(meta.train_size) || 0;
     const unitEcon = meta.unit_economics || {};
     const margin = Number(unitEcon.interest_margin) || 0.18;
     const lgd = Number(unitEcon.lgd) || 0.7;
@@ -766,8 +783,8 @@
         { label: "Realized Profit", value: "Rp " + realProfitM.toFixed(2) + "M", note: "Approve-all: Rp " + approveAllM.toFixed(2) + "M" }
       ]);
 
-      if (redrawChart) {
-        C.renderCase3ProfitCurve("case3-profit-canvas", pc, idx);
+      if (redrawChart && C) {
+        C.renderCase3ProfitCurve("case3-profit-canvas", pc, idx, { animation: false });
       }
     }
 
@@ -781,6 +798,7 @@
     });
 
     function drawCharts() {
+      if (!C) return;
       C.renderCase3ProfitCurve("case3-profit-canvas", pc, state.case3Index);
       C.renderCase3RocCurve("case3-roc-canvas", cs.charts.roc_curve);
       C.renderCase3FeatureIv("case3-iv-canvas", cs.charts.feature_iv);
@@ -789,7 +807,7 @@
     L.clearEl(tablesStack);
     tablesStack.appendChild(
       buildDataTableCard(
-        "Holdout Risk Decile Capture & Lift (n = 2,000 Test Split)",
+        "Holdout Risk Decile Capture & Lift (n = " + L.formatNumber(holdoutLoans) + " Test Split)",
         [
           { key: "decile", label: "Decile", numeric: true },
           { key: "loans", label: "Loans", numeric: true, format: function (v) { return L.formatNumber(v); } },
@@ -876,6 +894,7 @@
     );
 
     function drawCharts() {
+      if (!C) return;
       C.renderCase4EfficientFrontier("case4-frontier-canvas", cs.charts.efficient_frontier, state.case4Strategy);
       C.renderCase4PortfolioWeights("case4-weights-canvas", cs.charts.portfolio_weights, state.case4Strategy);
       C.renderCase4EwmaVolatility("case4-ewma-canvas", cs.charts.ewma_volatility, state.case4Strategy);
@@ -992,26 +1011,49 @@
   /* SQL Snippet Viewer, Recommendations & Prev/Next Footer                   */
   /* ------------------------------------------------------------------------ */
 
-  function copyTextSafely(text) {
-    if (global.navigator && global.navigator.clipboard && typeof global.navigator.clipboard.writeText === "function") {
-      return global.navigator.clipboard.writeText(text);
-    }
+  function copyViaTextareaFallback(text) {
     return new Promise(function (resolve, reject) {
+      let ta = null;
       try {
-        const ta = document.createElement("textarea");
+        if (typeof document === "undefined" || !document.body) {
+          reject(new Error("Clipboard copy requires a document body."));
+          return;
+        }
+        ta = document.createElement("textarea");
         ta.value = text;
         ta.setAttribute("readonly", "");
         ta.style.position = "fixed";
         ta.style.left = "-9999px";
         document.body.appendChild(ta);
         ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
+        const ok = typeof document.execCommand === "function" ? document.execCommand("copy") : false;
+        if (ok === false) {
+          reject(new Error("Fallback copy command failed."));
+          return;
+        }
         resolve();
       } catch (err) {
         reject(err);
+      } finally {
+        if (ta && ta.parentNode) {
+          ta.parentNode.removeChild(ta);
+        }
       }
     });
+  }
+
+  function copyTextSafely(text) {
+    const clip = global.navigator && global.navigator.clipboard;
+    if (clip && typeof clip.writeText === "function") {
+      try {
+        return Promise.resolve(clip.writeText(text)).catch(function () {
+          return copyViaTextareaFallback(text);
+        });
+      } catch (_err) {
+        return copyViaTextareaFallback(text);
+      }
+    }
+    return copyViaTextareaFallback(text);
   }
 
   function renderSqlViewer(cs) {
@@ -1024,6 +1066,7 @@
     if (!snippets.length) return;
 
     let activeTab = 0;
+    let copyResetTimer = null;
     const tabList = L.createEl("div", { className: "sql-tab-list", attrs: { role: "tablist" } });
     const copyBtn = L.createEl("button", {
       className: "btn btn-secondary btn-sm",
@@ -1032,6 +1075,22 @@
     });
     const codeEl = L.createEl("code");
     const preEl = L.createEl("pre", { className: "sql-code-pre", children: [codeEl] });
+
+    function setCopyButtonState(iconName, labelText) {
+      L.clearEl(copyBtn);
+      copyBtn.appendChild(L.createSvgIcon(iconName));
+      copyBtn.appendChild(L.createEl("span", { text: labelText }));
+      if (copyResetTimer !== null) {
+        clearTimeout(copyResetTimer);
+        copyResetTimer = null;
+      }
+      if (iconName !== "copy") {
+        copyResetTimer = setTimeout(function () {
+          copyResetTimer = null;
+          setCopyButtonState("copy", "Copy SQL");
+        }, 1800);
+      }
+    }
 
     function updateActiveSnippet() {
       const current = snippets[activeTab] || snippets[0];
@@ -1060,16 +1119,13 @@
     copyBtn.addEventListener("click", function () {
       const current = snippets[activeTab] || snippets[0];
       const sqlText = current.sql || current.query || "";
-      copyTextSafely(sqlText).then(function () {
-        L.clearEl(copyBtn);
-        copyBtn.appendChild(L.createSvgIcon("check"));
-        copyBtn.appendChild(L.createEl("span", { text: "Copied!" }));
-        setTimeout(function () {
-          L.clearEl(copyBtn);
-          copyBtn.appendChild(L.createSvgIcon("copy"));
-          copyBtn.appendChild(L.createEl("span", { text: "Copy SQL" }));
-        }, 1800);
-      });
+      copyTextSafely(sqlText)
+        .then(function () {
+          setCopyButtonState("check", "Copied!");
+        })
+        .catch(function () {
+          setCopyButtonState("close", "Copy unavailable");
+        });
     });
 
     container.appendChild(
@@ -1156,7 +1212,7 @@
 
     L.initThemeToggle(document.getElementById("theme-toggle"), function () {
       if (typeof redrawActiveCharts === "function") {
-        C.destroyAllCharts();
+        if (C) C.destroyAllCharts();
         redrawActiveCharts();
       }
     });
@@ -1194,6 +1250,10 @@
         renderNotFoundState({ case_studies: [] }, err && err.message ? err.message : "Load error");
       });
   }
+
+  global.PortfolioCaseViewer = {
+    copyTextSafely: copyTextSafely
+  };
 
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") {
