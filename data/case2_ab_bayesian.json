@@ -1,0 +1,418 @@
+{
+  "id": "case-2",
+  "slug": "ab-testing-bayesian-cuped",
+  "number": "02",
+  "title": "Product Growth & Checkout Pricing Experimentation (SRM, CUPED & Bayesian A/B)",
+  "subtitle": "Free-Shipping Threshold & Smart Bundle Nudge Evaluation with Variance Reduction & Expected Loss",
+  "domain": "Product Experimentation & Conversion Analytics",
+  "math_methods": [
+    "Sample Ratio Mismatch (Chi-Square)",
+    "Two-Proportion Z-Test & Power/MDE",
+    "CUPED Covariate Variance Reduction",
+    "Bayesian Beta-Binomial & Expected Loss",
+    "Device-Stratified Simpson's Check"
+  ],
+  "tools": [
+    "Python",
+    "SQLite (CTE + Window Guardrails)",
+    "NumPy",
+    "SciPy"
+  ],
+  "data_provenance": "Statistically Calibrated Synthetic Benchmark",
+  "data_source_mode": "synthetic_calibrated",
+  "executive_summary": "Across 24,000 randomized checkout sessions (SRM chi2=1.91, p=0.167), lowering the free-shipping threshold with a smart bundle nudge lifted conversion by +1.99 pp (11.36% -> 13.34%, p=2.88e-06) and CUPED-adjusted revenue per session by +Rp 7,765. Pre-30d spend covariate adjustment cut RPU estimator variance by 27.8%, while Bayesian Beta-Binomial modeling yields P(B > A) = 100.00% with 0.0000 pp expected loss (SHIP).",
+  "business_problem": "Product Growth sought to test an adaptive IDR 120,000 free-shipping threshold paired with a smart cart-completion bundle nudge against the legacy IDR 150,000 threshold. Because e-commerce session revenue is heavily right-skewed and zero-inflated, naive A/B tests suffer wide confidence intervals and hidden Mobile vs Desktop mix shifts; this pipeline enforces SRM validity, CUPED variance reduction, stratified segment parity, and Bayesian expected-loss decisioning.",
+  "methodology_steps": [
+    "Audit assignment integrity via Pearson chi-square Sample Ratio Mismatch (SRM) against 50/50 split and verify <5 ms page latency guardrail.",
+    "Execute in-memory SQLite CTE and window queries to verify variant share, device mix, and pre-experiment covariate quartile balance.",
+    "Compute two-proportion Z-test, unpooled 95% confidence intervals, and raw vs CUPED statistical power / MDE curves.",
+    "Apply CUPED adjustment using pre_spend_30d (theta = Cov(Y,X)/Var(X)) to shrink RPU standard errors and eliminate pre-test noise.",
+    "Stratify conversion and CUPED RPU lifts across Mobile and Desktop tiers (Simpson's Paradox check) and derive Beta(1,1) Monte Carlo ship decision."
+  ],
+  "kpis": [
+    {
+      "label": "Conversion Rate Lift",
+      "value": "+1.99 pp",
+      "delta": "+17.5% rel (Z=4.68)",
+      "detail": "Treatment 13.34% vs Control 11.36% (95% CI [+1.15, +2.82] pp, p=2.88e-06)"
+    },
+    {
+      "label": "CUPED RPU Lift (IDR)",
+      "value": "+Rp 7,765",
+      "delta": "-27.8% SE² variance",
+      "detail": "CUPED SE Rp 1,611 vs Raw SE Rp 1,896 (r=0.53, 95% CI [Rp 4,607, Rp 10,923])"
+    },
+    {
+      "label": "Bayesian P(Treatment > Control)",
+      "value": "100.00%",
+      "delta": "Loss B: 0.0000 pp",
+      "detail": "Beta(1,1) posterior decision: SHIP; 95% credible lift [+1.16, +2.82] pp"
+    },
+    {
+      "label": "SRM & Latency Guardrails",
+      "value": "PASS",
+      "delta": "SRM p=0.167 | +1.10 ms",
+      "detail": "Traffic split 12,107 vs 11,893 (chi2=1.91); latency delta remains strictly below 5.0 ms threshold"
+    }
+  ],
+  "business_recommendations": [
+    "SHIP the IDR 120k free-shipping threshold + smart bundle nudge to 100% of traffic: Bayesian P(B > A) = 100.00% with negligible downside risk (expected loss 0.0000 pp vs 1.99 pp opportunity cost of holding).",
+    "Capture ~Rp 186.37M/month in incremental checkout revenue (+7,765 IDR/session CUPED estimate across 24,000 monthly sessions, p=1.44e-06).",
+    "Roll out uniformly across both Mobile (+1.34 pp CR lift, +Rp 5,513 RPU) and Desktop (+3.14 pp CR lift, +Rp 11,913 RPU) with zero Simpson's reversal and +1.10 ms latency impact.",
+    "Standardize pre_spend_30d CUPED adjustment across the experimentation platform: variance fell by 27.8%, boosting n=4,000/arm conversion power from 77.1% to 83.4% and accelerating test velocity."
+  ],
+  "math_formulation": [
+    "\\chi^2_{\\mathrm{SRM}} = \\sum_{k \\in \\{C,T\\}} \\frac{(n_k - N/2)^2}{N/2}, \\quad Z = \\frac{\\hat{p}_T - \\hat{p}_C}{\\sqrt{\\hat{p}(1-\\hat{p})\\left(\\frac{1}{n_C}+\\frac{1}{n_T}\\right)}}",
+    "Y_{\\mathrm{CUPED}} = Y - \\theta(X - \\bar{X}), \\quad \\theta = \\frac{\\mathrm{Cov}(Y, X)}{\\mathrm{Var}(X)}, \\quad \\mathrm{VR} = 1 - \\frac{\\mathrm{SE}_{\\mathrm{CUPED}}^2}{\\mathrm{SE}_{\\mathrm{raw}}^2} \\approx \\rho_{Y,X}^2",
+    "\\mathrm{Power}(n) = \\Phi\\!\\left(\\frac{|\\delta|}{\\mathrm{SE}(n)} - z_{1-\\alpha/2}\\right) + \\Phi\\!\\left(-\\frac{|\\delta|}{\\mathrm{SE}(n)} - z_{1-\\alpha/2}\\right), \\quad \\mathrm{MDE}_{80\\%}(n) = (z_{1-\\alpha/2} + z_{0.80})\\sqrt{\\frac{2\\sigma^2}{n}}",
+    "p_k \\mid c_k, n_k \\sim \\mathrm{Beta}(1 + c_k,\\, 1 + n_k - c_k), \\quad \\mathcal{L}(\\mathrm{B}) = \\mathbb{E}\\!\\left[\\max(p_C - p_T,\\, 0)\\right]"
+  ],
+  "sql_snippets": [
+    {
+      "title": "Sample Ratio Mismatch (SRM) & Variant Guardrail Summary (CTE + Window Share)",
+      "sql": "WITH variant_agg AS (\n    SELECT\n        variant,\n        COUNT(*) AS sessions,\n        SUM(converted) AS conversions,\n        ROUND(100.0 * AVG(converted), 3) AS conversion_rate_pct,\n        ROUND(AVG(revenue_idr), 2) AS rpu_idr,\n        ROUND(AVG(CASE WHEN converted = 1 THEN revenue_idr END), 2) AS aov_idr,\n        ROUND(AVG(pre_spend_30d), 2) AS avg_pre_spend_30d_idr,\n        ROUND(AVG(page_latency_ms), 2) AS avg_latency_ms\n    FROM experiment_sessions\n    GROUP BY variant\n)\nSELECT\n    variant,\n    sessions,\n    ROUND(100.0 * sessions / SUM(sessions) OVER (), 3) AS traffic_share_pct,\n    conversions,\n    conversion_rate_pct,\n    rpu_idr,\n    aov_idr,\n    avg_pre_spend_30d_idr,\n    avg_latency_ms\nFROM variant_agg\nORDER BY variant;"
+    },
+    {
+      "title": "Device Tier Stratification & Simpson's Paradox Check (CTE + Partitioned Window)",
+      "sql": "WITH segment_agg AS (\n    SELECT\n        device_tier,\n        variant,\n        COUNT(*) AS sessions,\n        SUM(converted) AS conversions,\n        ROUND(100.0 * AVG(converted), 3) AS conversion_rate_pct,\n        ROUND(AVG(revenue_idr), 2) AS rpu_idr,\n        ROUND(AVG(pre_spend_30d), 2) AS avg_pre_spend_30d_idr\n    FROM experiment_sessions\n    GROUP BY device_tier, variant\n)\nSELECT\n    device_tier,\n    variant,\n    sessions,\n    ROUND(100.0 * sessions / SUM(sessions) OVER (PARTITION BY variant), 2) AS variant_mix_pct,\n    conversions,\n    conversion_rate_pct,\n    rpu_idr,\n    avg_pre_spend_30d_idr\nFROM segment_agg\nORDER BY device_tier, variant;"
+    },
+    {
+      "title": "Pre-Experiment Covariate Quartile Balance & Revenue Gradient (NTILE + Window)",
+      "sql": "WITH scored AS (\n    SELECT\n        variant,\n        pre_spend_30d,\n        converted,\n        revenue_idr,\n        NTILE(4) OVER (ORDER BY pre_spend_30d) AS pre_spend_quartile\n    FROM experiment_sessions\n)\nSELECT\n    pre_spend_quartile,\n    variant,\n    COUNT(*) AS sessions,\n    ROUND(AVG(pre_spend_30d), 2) AS avg_pre_spend_idr,\n    ROUND(100.0 * AVG(converted), 2) AS conversion_rate_pct,\n    ROUND(AVG(revenue_idr), 2) AS rpu_idr\nFROM scored\nGROUP BY pre_spend_quartile, variant\nORDER BY pre_spend_quartile, variant;"
+    }
+  ],
+  "charts": {
+    "bayesian_posterior": {
+      "p_pct": [
+        10.1161,
+        10.1921,
+        10.268,
+        10.344,
+        10.4199,
+        10.4959,
+        10.5718,
+        10.6478,
+        10.7237,
+        10.7997,
+        10.8757,
+        10.9516,
+        11.0276,
+        11.1035,
+        11.1795,
+        11.2554,
+        11.3314,
+        11.4074,
+        11.4833,
+        11.5593,
+        11.6352,
+        11.7112,
+        11.7871,
+        11.8631,
+        11.939,
+        12.015,
+        12.091,
+        12.1669,
+        12.2429,
+        12.3188,
+        12.3948,
+        12.4707,
+        12.5467,
+        12.6226,
+        12.6986,
+        12.7746,
+        12.8505,
+        12.9265,
+        13.0024,
+        13.0784,
+        13.1543,
+        13.2303,
+        13.3062,
+        13.3822,
+        13.4582,
+        13.5341,
+        13.6101,
+        13.686,
+        13.762,
+        13.8379,
+        13.9139,
+        13.9898,
+        14.0658,
+        14.1418,
+        14.2177,
+        14.2937,
+        14.3696,
+        14.4456,
+        14.5215,
+        14.5975
+      ],
+      "control_pdf": [
+        6.9e-05,
+        0.000233,
+        0.00072,
+        0.002049,
+        0.005372,
+        0.01299,
+        0.029006,
+        0.059864,
+        0.114313,
+        0.202158,
+        0.331412,
+        0.504117,
+        0.712163,
+        0.935189,
+        1.142542,
+        1.299782,
+        1.378032,
+        1.362687,
+        1.257856,
+        1.084695,
+        0.874504,
+        0.659665,
+        0.465925,
+        0.308358,
+        0.191361,
+        0.111433,
+        0.06093,
+        0.031305,
+        0.015123,
+        0.006873,
+        0.002941,
+        0.001186,
+        0.00045,
+        0.000161,
+        5.5e-05,
+        1.7e-05,
+        5e-06,
+        2e-06,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "treatment_pdf": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2e-06,
+        7e-06,
+        2.6e-05,
+        8.4e-05,
+        0.000251,
+        0.000704,
+        0.001839,
+        0.004485,
+        0.010217,
+        0.021763,
+        0.043366,
+        0.080901,
+        0.14139,
+        0.23165,
+        0.35603,
+        0.513643,
+        0.696039,
+        0.886488,
+        1.061811,
+        1.196788,
+        1.270109,
+        1.269902,
+        1.196889,
+        1.063985,
+        0.892595,
+        0.707045,
+        0.529107,
+        0.37426,
+        0.250356,
+        0.15846,
+        0.094945,
+        0.053881,
+        0.028974,
+        0.014771,
+        0.007142,
+        0.003277,
+        0.001427,
+        0.00059
+      ],
+      "prob_b_beats_a": 1.0,
+      "expected_loss_b_pp": 0.0,
+      "expected_loss_a_pp": 1.9871,
+      "credible_interval_95_pp": [
+        1.1571,
+        2.8178
+      ]
+    },
+    "power_curve": {
+      "sample_size_per_arm": [
+        1000,
+        2000,
+        4000,
+        6000,
+        8000,
+        10000,
+        12000,
+        15000
+      ],
+      "power_raw": [
+        0.2717,
+        0.4803,
+        0.7709,
+        0.9113,
+        0.9686,
+        0.9896,
+        0.9967,
+        0.9995
+      ],
+      "power_cuped": [
+        0.3104,
+        0.5442,
+        0.8337,
+        0.9481,
+        0.9854,
+        0.9962,
+        0.9991,
+        0.9999
+      ],
+      "mde_raw_pp": [
+        3.976,
+        2.811,
+        1.988,
+        1.623,
+        1.406,
+        1.257,
+        1.148,
+        1.026
+      ],
+      "mde_cuped_pp": [
+        3.671,
+        2.596,
+        1.835,
+        1.499,
+        1.298,
+        1.161,
+        1.06,
+        0.948
+      ]
+    },
+    "cuped_comparison": {
+      "metrics": [
+        "Raw RPU Diff",
+        "CUPED RPU Diff"
+      ],
+      "lift_idr": [
+        8838.07,
+        7765.29
+      ],
+      "se_idr": [
+        1895.74,
+        1611.2
+      ],
+      "ci_half_idr": [
+        3715.58,
+        3157.9
+      ],
+      "variance_reduction_pct": 27.77
+    },
+    "segment_breakdown": {
+      "segments": [
+        "Mobile",
+        "Desktop"
+      ],
+      "control_cr_pct": [
+        8.476,
+        16.754
+      ],
+      "treatment_cr_pct": [
+        9.818,
+        19.894
+      ],
+      "lift_pp": [
+        1.342,
+        3.141
+      ]
+    }
+  },
+  "tables": {
+    "segment_table": [
+      {
+        "segment": "Mobile",
+        "n_control": 7893,
+        "n_treatment": 7731,
+        "cr_control_pct": 8.476,
+        "cr_treatment_pct": 9.818,
+        "lift_pp": 1.342,
+        "cuped_rpu_lift_idr": 5513.11
+      },
+      {
+        "segment": "Desktop",
+        "n_control": 4214,
+        "n_treatment": 4162,
+        "cr_control_pct": 16.754,
+        "cr_treatment_pct": 19.894,
+        "lift_pp": 3.141,
+        "cuped_rpu_lift_idr": 11912.65
+      }
+    ],
+    "summary_metrics": {
+      "srm_p_value": 0.167167,
+      "srm_chi2": 1.9082,
+      "z_stat": 4.679,
+      "freq_p_value": 2.88251975275518e-06,
+      "cr_control_pct": 11.357,
+      "cr_treatment_pct": 13.344,
+      "abs_lift_pp": 1.987,
+      "rel_lift_pct": 17.49,
+      "ci_95_low_pp": 1.1545,
+      "ci_95_high_pp": 2.8193,
+      "raw_rpu_diff_idr": 8838.07,
+      "cuped_rpu_diff_idr": 7765.29,
+      "cuped_ci_95_low_idr": 4607.39,
+      "cuped_ci_95_high_idr": 10923.18,
+      "cuped_p_value": 1.4387416614604868e-06,
+      "cuped_variance_reduction_pct": 27.77,
+      "raw_se_idr": 1895.74,
+      "cuped_se_idr": 1611.2,
+      "bayesian_prob_b_beats_a": 1.0,
+      "bayesian_expected_loss_b_pp": 0.0,
+      "bayesian_expected_loss_a_pp": 1.9871,
+      "latency_diff_ms": 1.096,
+      "decision": "SHIP"
+    }
+  },
+  "generated_at": "2026-11-29T07:33:54Z"
+}

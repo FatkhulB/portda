@@ -1,0 +1,626 @@
+{
+  "id": "case-1",
+  "slug": "ecommerce-cohort-survival",
+  "number": "01",
+  "title": "E-Commerce Cohort Retention, RFM & Kaplan-Meier Survival LTV",
+  "subtitle": "SQLite CTE/Window Diagnostics, Right-Censored Survival Curves & Channel Payback Economics",
+  "domain": "E-Commerce Retention & Revenue Analytics",
+  "math_methods": [
+    "Kaplan-Meier Survival Analysis",
+    "Greenwood 95% Confidence Intervals",
+    "Discounted Survival LTV",
+    "RFM Quartile Segmentation (NTILE)",
+    "Cohort Retention Matrix"
+  ],
+  "tools": [
+    "Python",
+    "SQLite",
+    "SQL (CTE + Window Functions)",
+    "NumPy",
+    "SciPy"
+  ],
+  "data_provenance": "Statistically Calibrated Synthetic Benchmark",
+  "data_source_mode": "synthetic_calibrated",
+  "executive_summary": "Analysis of 2,500 customers and 11,086 completed orders (Rp 3.65B net revenue across 12 cohorts) reveals a 34.7 pp M6 survival advantage for Referral (46.3%) over Paid Social (11.6%). Top-2 RFM segments generate 62.3% of net revenue from 42.0% of buyers, while discounted 12M Survival LTV reaches Rp 2.21M (8.77x blended LTV:CAC).",
+  "business_problem": "Growth and CRM leadership observed rising paid acquisition volume alongside stagnating repeat GMV, with naive retention averages distorted by recent cohorts having shorter observation windows. This study isolates true channel survival under right-censoring, quantifies discount leakage, and links RFM behavioral tiers to 12-month discounted LTV:CAC unit economics.",
+  "methodology_steps": [
+    "Ingest relational customers, orders, and order_items tables in SQLite and exclude cancelled/refunded transactions.",
+    "Compute M0-M11 cohort retention matrices using SQL CTEs and FIRST_VALUE window normalization.",
+    "Segment active buyers into Champions, Loyal, At Risk, and Hibernating tiers via SQL NTILE(4) RFM scoring.",
+    "Estimate right-censored Kaplan-Meier survival curves and Greenwood 95% confidence bounds per acquisition channel.",
+    "Integrate survival probabilities with active monthly ARPU at r=1.0%/mo to benchmark 12M LTV against channel CAC."
+  ],
+  "kpis": [
+    {
+      "label": "Completed Net Revenue",
+      "value": "Rp 3.65B",
+      "delta": "11,086 orders",
+      "detail": "2,500 customers across 12 cohorts; SQL WHERE status='completed' filtered 688 cancelled/refunded orders"
+    },
+    {
+      "label": "M6 Survival: Referral vs Paid Social",
+      "value": "46.3% vs 11.6%",
+      "delta": "+34.7 pp gap",
+      "detail": "Kaplan-Meier right-censored survival at month 6; Paid Social loses 47.7% by M1 vs 13.3% for Referral"
+    },
+    {
+      "label": "Top-2 RFM Revenue Share",
+      "value": "62.3%",
+      "delta": "from 42.0% buyers",
+      "detail": "Champions + Loyal segments drive concentrated net revenue via NTILE(4) RFM scoring"
+    },
+    {
+      "label": "Blended 12M Survival LTV",
+      "value": "Rp 2.21M",
+      "delta": "8.77x LTV:CAC",
+      "detail": "Discounted at r=1.0%/mo; Referral reaches 31.29x vs Paid Social at 2.21x"
+    }
+  ],
+  "business_recommendations": [
+    "Reallocate 25-30% of Paid Social acquisition spend (LTV:CAC 2.21x, M6 survival 11.6%, discount rate 16.5%) toward Referral incentives (31.29x LTV:CAC, M6 survival 46.3%).",
+    "Deploy automated Day-14 and Day-28 onboarding triggers for Paid Social first-time buyers to curb the M1 churn cliff (47.7% drop before M1) using bundle-value perks instead of margin-eroding flat vouchers.",
+    "Launch a targeted CRM win-back sequence for 499 At-Risk customers (avg historical spend Rp 2.01M); reactivating 15% recovers ~Rp 60.18M in high-probability repeat GMV.",
+    "Evaluate channel expansion strictly via censored Kaplan-Meier LTV rather than raw cohort M1/M3 averages so newly acquired cohorts do not bias payback forecasts downward."
+  ],
+  "math_formulation": [
+    "\\hat{S}_c(t) = \\prod_{j=1}^{t}\\left(1 - \\frac{d_{c,j}}{n_{c,j}}\\right), \\quad \\hat{S}_c(0) = 1.0",
+    "\\widehat{\\mathrm{Var}}(\\hat{S}_c(t)) = \\hat{S}_c(t)^2 \\sum_{j=1}^{t}\\frac{d_{c,j}}{n_{c,j}(n_{c,j} - d_{c,j})}, \\quad \\mathrm{CI}_{95\\%} = \\mathrm{clip}\\!\\left(\\hat{S}_c(t) \\pm z_{0.975}\\mathrm{SE}_c(t),\\,0,\\,1\\right)",
+    "\\mathrm{LTV}_c = \\sum_{t=0}^{11} \\frac{\\hat{S}_c(t)\\cdot \\mathrm{ARPU}_{c,\\mathrm{active}}(t)}{(1 + r)^t}, \\quad r = 0.01\\text{ / month}",
+    "\\mathrm{Retention}_{m,k} = \\frac{\\mathrm{ActiveCustomers}_{m,k}}{N_m}\\times 100\\%, \\quad \\mathrm{RFM}_i = \\mathrm{NTILE}_4(R_i, F_i, M_i)"
+  ],
+  "sql_snippets": [
+    {
+      "title": "Monthly Cohort Retention Matrix (CTE + FIRST_VALUE)",
+      "sql": "WITH cohort_sizes AS (\n    SELECT\n        cohort_month,\n        COUNT(*) AS cohort_size\n    FROM customers\n    GROUP BY cohort_month\n),\ncompleted_orders AS (\n    SELECT\n        c.cohort_month,\n        o.customer_id,\n        (CAST(SUBSTR(o.order_month, 1, 4) AS INTEGER) - CAST(SUBSTR(c.cohort_month, 1, 4) AS INTEGER)) * 12\n        + (CAST(SUBSTR(o.order_month, 6, 2) AS INTEGER) - CAST(SUBSTR(c.cohort_month, 6, 2) AS INTEGER)) AS month_offset\n    FROM orders o\n    JOIN customers c ON c.customer_id = o.customer_id\n    WHERE o.status = 'completed'\n),\ncohort_activity AS (\n    SELECT\n        cohort_month,\n        month_offset,\n        COUNT(DISTINCT customer_id) AS active_customers\n    FROM completed_orders\n    WHERE month_offset BETWEEN 0 AND 11\n    GROUP BY cohort_month, month_offset\n)\nSELECT\n    ca.cohort_month,\n    ca.month_offset,\n    cs.cohort_size,\n    ca.active_customers,\n    FIRST_VALUE(ca.active_customers) OVER (\n        PARTITION BY ca.cohort_month\n        ORDER BY ca.month_offset\n    ) AS m0_active_customers,\n    ROUND(100.0 * ca.active_customers / cs.cohort_size, 2) AS retention_pct\nFROM cohort_activity ca\nJOIN cohort_sizes cs ON cs.cohort_month = ca.cohort_month\nORDER BY ca.cohort_month, ca.month_offset;"
+    },
+    {
+      "title": "Customer RFM Quartile Segmentation (NTILE(4) + Window Share)",
+      "sql": "WITH reference_date AS (\n    SELECT MAX(order_date) AS snapshot_date\n    FROM orders\n    WHERE status = 'completed'\n),\ncustomer_rfm AS (\n    SELECT\n        c.customer_id,\n        CAST(JULIANDAY(r.snapshot_date) - JULIANDAY(MAX(o.order_date)) AS INTEGER) AS recency_days,\n        COUNT(o.order_id) AS frequency_orders,\n        SUM(o.revenue_idr) AS monetary_idr\n    FROM customers c\n    JOIN orders o\n        ON o.customer_id = c.customer_id\n        AND o.status = 'completed'\n    CROSS JOIN reference_date r\n    GROUP BY c.customer_id, r.snapshot_date\n),\nrfm_scored AS (\n    SELECT\n        customer_id,\n        recency_days,\n        frequency_orders,\n        monetary_idr,\n        NTILE(4) OVER (ORDER BY recency_days DESC, customer_id ASC) AS r_score,\n        NTILE(4) OVER (ORDER BY frequency_orders ASC, monetary_idr ASC, customer_id ASC) AS f_score,\n        NTILE(4) OVER (ORDER BY monetary_idr ASC, customer_id ASC) AS m_score\n    FROM customer_rfm\n),\nrfm_labeled AS (\n    SELECT\n        customer_id,\n        recency_days,\n        frequency_orders,\n        monetary_idr,\n        CASE\n            WHEN r_score = 4 AND f_score >= 3 AND m_score >= 3 THEN 'Champions'\n            WHEN r_score >= 3 AND (f_score >= 2 OR m_score >= 2) THEN 'Loyal'\n            WHEN r_score <= 2 AND (f_score >= 3 OR m_score >= 3) THEN 'At Risk'\n            ELSE 'Hibernating'\n        END AS segment\n    FROM rfm_scored\n),\nsegment_agg AS (\n    SELECT\n        segment,\n        COUNT(*) AS customers,\n        ROUND(AVG(recency_days), 1) AS avg_recency_days,\n        ROUND(AVG(frequency_orders), 2) AS avg_orders,\n        ROUND(AVG(monetary_idr), 2) AS avg_ltv_idr,\n        ROUND(SUM(monetary_idr), 2) AS segment_revenue_idr\n    FROM rfm_labeled\n    GROUP BY segment\n)\nSELECT\n    segment,\n    customers,\n    ROUND(100.0 * customers / SUM(customers) OVER (), 2) AS customer_share_pct,\n    ROUND(100.0 * segment_revenue_idr / SUM(segment_revenue_idr) OVER (), 2) AS revenue_share_pct,\n    avg_recency_days,\n    avg_orders,\n    avg_ltv_idr,\n    segment_revenue_idr\nFROM segment_agg\nORDER BY segment_revenue_idr DESC;"
+    },
+    {
+      "title": "Channel Unit Economics & Discount Leakage (CTE + Window Share)",
+      "sql": "WITH completed_customer_orders AS (\n    SELECT\n        customer_id,\n        COUNT(order_id) AS completed_orders,\n        SUM(revenue_idr) AS net_revenue_idr,\n        SUM(discount_idr) AS discount_idr\n    FROM orders\n    WHERE status = 'completed'\n    GROUP BY customer_id\n),\ncustomer_orders AS (\n    SELECT\n        c.customer_id,\n        c.channel,\n        COALESCE(o.completed_orders, 0) AS completed_orders,\n        COALESCE(o.net_revenue_idr, 0.0) AS net_revenue_idr,\n        COALESCE(o.discount_idr, 0.0) AS discount_idr\n    FROM customers c\n    LEFT JOIN completed_customer_orders o\n        ON o.customer_id = c.customer_id\n),\nchannel_agg AS (\n    SELECT\n        channel,\n        COUNT(*) AS customers,\n        SUM(completed_orders) AS completed_orders,\n        ROUND(100.0 * SUM(CASE WHEN completed_orders >= 2 THEN 1 ELSE 0 END) / COUNT(*), 2) AS repeat_rate_pct,\n        ROUND(SUM(net_revenue_idr) / NULLIF(SUM(completed_orders), 0), 2) AS aov_idr,\n        ROUND(SUM(net_revenue_idr), 2) AS total_net_revenue_idr,\n        ROUND(\n            100.0 * SUM(discount_idr)\n            / NULLIF(SUM(net_revenue_idr + discount_idr), 0),\n            2\n        ) AS discount_rate_pct,\n        ROUND(SUM(net_revenue_idr) / COUNT(*), 2) AS realized_12m_rev_per_customer_idr\n    FROM customer_orders\n    GROUP BY channel\n)\nSELECT\n    channel,\n    customers,\n    completed_orders,\n    repeat_rate_pct,\n    aov_idr,\n    total_net_revenue_idr,\n    discount_rate_pct,\n    realized_12m_rev_per_customer_idr,\n    ROUND(100.0 * total_net_revenue_idr / SUM(total_net_revenue_idr) OVER (), 2) AS revenue_share_pct\nFROM channel_agg\nORDER BY realized_12m_rev_per_customer_idr DESC;"
+    },
+    {
+      "title": "Monthly GMV & MoM Revenue Bridge (LAG Window)",
+      "sql": "WITH monthly_metrics AS (\n    SELECT\n        order_month,\n        COUNT(*) AS completed_orders,\n        COUNT(DISTINCT customer_id) AS active_customers,\n        ROUND(SUM(revenue_idr), 2) AS net_revenue_idr,\n        ROUND(SUM(revenue_idr + discount_idr), 2) AS gross_gmv_idr\n    FROM orders\n    WHERE status = 'completed'\n    GROUP BY order_month\n),\nlagged_metrics AS (\n    SELECT\n        order_month,\n        completed_orders,\n        active_customers,\n        net_revenue_idr,\n        gross_gmv_idr,\n        LAG(net_revenue_idr) OVER (ORDER BY order_month) AS prev_net_revenue_idr,\n        LAG(completed_orders) OVER (ORDER BY order_month) AS prev_completed_orders\n    FROM monthly_metrics\n)\nSELECT\n    order_month,\n    completed_orders,\n    active_customers,\n    net_revenue_idr,\n    gross_gmv_idr,\n    COALESCE(prev_net_revenue_idr, net_revenue_idr) AS prev_net_revenue_idr,\n    ROUND(net_revenue_idr - COALESCE(prev_net_revenue_idr, net_revenue_idr), 2) AS mom_revenue_delta_idr,\n    ROUND(\n        CASE\n            WHEN prev_net_revenue_idr IS NULL OR prev_net_revenue_idr = 0 THEN 0.0\n            ELSE 100.0 * (net_revenue_idr - prev_net_revenue_idr) / prev_net_revenue_idr\n        END,\n        2\n    ) AS mom_revenue_pct,\n    completed_orders - COALESCE(prev_completed_orders, completed_orders) AS mom_order_delta\nFROM lagged_metrics\nORDER BY order_month;"
+    }
+  ],
+  "charts": {
+    "survival_curves": {
+      "months": [
+        "M0",
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7",
+        "M8",
+        "M9",
+        "M10",
+        "M11"
+      ],
+      "channels": {
+        "Referral": [
+          1.0,
+          0.867,
+          0.7768,
+          0.6709,
+          0.6005,
+          0.5328,
+          0.4631,
+          0.3716,
+          0.3372,
+          0.2861,
+          0.2612,
+          0.2286
+        ],
+        "Organic": [
+          1.0,
+          0.8173,
+          0.679,
+          0.6007,
+          0.5297,
+          0.4626,
+          0.4074,
+          0.3573,
+          0.3315,
+          0.2591,
+          0.1969,
+          0.1576
+        ],
+        "Paid Search": [
+          1.0,
+          0.6923,
+          0.5217,
+          0.4084,
+          0.3362,
+          0.2662,
+          0.2189,
+          0.171,
+          0.1525,
+          0.1334,
+          0.1129,
+          0.0677
+        ],
+        "Paid Social": [
+          1.0,
+          0.5231,
+          0.3567,
+          0.2567,
+          0.1941,
+          0.1617,
+          0.1155,
+          0.1019,
+          0.0886,
+          0.0443,
+          0.0443,
+          0.0295
+        ]
+      },
+      "ci_low": {
+        "Referral": [
+          1.0,
+          0.8327,
+          0.7338,
+          0.6208,
+          0.5466,
+          0.4757,
+          0.4029,
+          0.3088,
+          0.2734,
+          0.218,
+          0.1909,
+          0.1427
+        ],
+        "Organic": [
+          1.0,
+          0.7888,
+          0.6438,
+          0.563,
+          0.4901,
+          0.4212,
+          0.3648,
+          0.3134,
+          0.2861,
+          0.2085,
+          0.1389,
+          0.0902
+        ],
+        "Paid Search": [
+          1.0,
+          0.6545,
+          0.4796,
+          0.3655,
+          0.2936,
+          0.2245,
+          0.1787,
+          0.1325,
+          0.1142,
+          0.0943,
+          0.0707,
+          0.013
+        ],
+        "Paid Social": [
+          1.0,
+          0.484,
+          0.3186,
+          0.221,
+          0.1608,
+          0.1297,
+          0.0857,
+          0.0728,
+          0.0597,
+          0.0182,
+          0.0182,
+          0.0002
+        ]
+      },
+      "ci_high": {
+        "Referral": [
+          1.0,
+          0.9013,
+          0.8198,
+          0.721,
+          0.6544,
+          0.5899,
+          0.5233,
+          0.4344,
+          0.401,
+          0.3542,
+          0.3316,
+          0.3145
+        ],
+        "Organic": [
+          1.0,
+          0.8458,
+          0.7142,
+          0.6385,
+          0.5693,
+          0.5041,
+          0.4501,
+          0.4012,
+          0.3768,
+          0.3098,
+          0.255,
+          0.2249
+        ],
+        "Paid Search": [
+          1.0,
+          0.7301,
+          0.5637,
+          0.4514,
+          0.3788,
+          0.3078,
+          0.259,
+          0.2094,
+          0.1908,
+          0.1726,
+          0.1551,
+          0.1224
+        ],
+        "Paid Social": [
+          1.0,
+          0.5622,
+          0.3948,
+          0.2923,
+          0.2273,
+          0.1938,
+          0.1453,
+          0.1311,
+          0.1176,
+          0.0704,
+          0.0704,
+          0.0589
+        ]
+      }
+    },
+    "cohort_heatmap": {
+      "cohorts": [
+        "2025-01",
+        "2025-02",
+        "2025-03",
+        "2025-04",
+        "2025-05",
+        "2025-06",
+        "2025-07",
+        "2025-08",
+        "2025-09",
+        "2025-10",
+        "2025-11",
+        "2025-12"
+      ],
+      "months": [
+        "M0",
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7",
+        "M8",
+        "M9",
+        "M10",
+        "M11"
+      ],
+      "matrix": [
+        [
+          100.0,
+          63.44,
+          45.7,
+          46.77,
+          36.02,
+          35.48,
+          26.88,
+          22.58,
+          19.35,
+          16.67,
+          13.98,
+          10.75
+        ],
+        [
+          100.0,
+          63.03,
+          45.45,
+          39.39,
+          31.52,
+          31.52,
+          27.88,
+          23.03,
+          21.82,
+          14.55,
+          17.58,
+          null
+        ],
+        [
+          100.0,
+          67.2,
+          48.92,
+          45.16,
+          34.41,
+          32.26,
+          27.42,
+          25.81,
+          22.04,
+          18.82,
+          null,
+          null
+        ],
+        [
+          100.0,
+          67.29,
+          53.74,
+          40.65,
+          37.85,
+          29.91,
+          28.04,
+          22.9,
+          23.83,
+          null,
+          null,
+          null
+        ],
+        [
+          100.0,
+          68.4,
+          49.35,
+          42.86,
+          38.53,
+          34.63,
+          30.3,
+          26.84,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          100.0,
+          66.48,
+          56.82,
+          44.32,
+          40.91,
+          36.93,
+          30.11,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          100.0,
+          60.5,
+          45.0,
+          38.5,
+          35.0,
+          28.5,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          100.0,
+          63.68,
+          55.61,
+          45.74,
+          43.5,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          100.0,
+          58.75,
+          47.92,
+          42.08,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          100.0,
+          62.05,
+          54.91,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          100.0,
+          55.93,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          100.0,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    "rfm_pareto": {
+      "segments": [
+        "Champions",
+        "Loyal",
+        "At Risk",
+        "Hibernating"
+      ],
+      "customer_share_pct": [
+        17.24,
+        24.8,
+        19.96,
+        38.0
+      ],
+      "revenue_share_pct": [
+        33.61,
+        28.7,
+        27.48,
+        10.21
+      ],
+      "avg_ltv_idr": [
+        2845914.85,
+        1689458.55,
+        2010066.93,
+        392144.95
+      ]
+    },
+    "monthly_revenue": {
+      "months": [
+        "2025-01",
+        "2025-02",
+        "2025-03",
+        "2025-04",
+        "2025-05",
+        "2025-06",
+        "2025-07",
+        "2025-08",
+        "2025-09",
+        "2025-10",
+        "2025-11",
+        "2025-12"
+      ],
+      "revenue_idr": [
+        74669100.0,
+        126350700.0,
+        168816500.0,
+        231684300.0,
+        275485300.0,
+        310516400.0,
+        326470100.0,
+        384992000.0,
+        389725800.0,
+        420487400.0,
+        445220600.0,
+        495196500.0
+      ],
+      "orders": [
+        233,
+        381,
+        518,
+        706,
+        828,
+        941,
+        996,
+        1148,
+        1197,
+        1304,
+        1365,
+        1469
+      ]
+    }
+  },
+  "tables": {
+    "channel_economics": [
+      {
+        "channel": "Referral",
+        "customers": 416,
+        "repeat_rate_pct": 86.06,
+        "m6_survival_pct": 46.31,
+        "ltv_12m_idr": 3755091.62,
+        "cac_idr": 120000.0,
+        "ltv_cac_ratio": 31.29
+      },
+      {
+        "channel": "Organic",
+        "customers": 775,
+        "repeat_rate_pct": 80.0,
+        "m6_survival_pct": 40.74,
+        "ltv_12m_idr": 2876956.02,
+        "cac_idr": 150000.0,
+        "ltv_cac_ratio": 19.18
+      },
+      {
+        "channel": "Paid Search",
+        "customers": 623,
+        "repeat_rate_pct": 71.43,
+        "m6_survival_pct": 21.89,
+        "ltv_12m_idr": 1743139.17,
+        "cac_idr": 280000.0,
+        "ltv_cac_ratio": 6.23
+      },
+      {
+        "channel": "Paid Social",
+        "customers": 686,
+        "repeat_rate_pct": 57.43,
+        "m6_survival_pct": 11.55,
+        "ltv_12m_idr": 929522.17,
+        "cac_idr": 420000.0,
+        "ltv_cac_ratio": 2.21
+      }
+    ],
+    "rfm_summary": [
+      {
+        "segment": "Champions",
+        "customers": 431,
+        "customer_share_pct": 17.24,
+        "revenue_share_pct": 33.61,
+        "avg_recency_days": 7.9,
+        "avg_orders": 8.28
+      },
+      {
+        "segment": "Loyal",
+        "customers": 620,
+        "customer_share_pct": 24.8,
+        "revenue_share_pct": 28.7,
+        "avg_recency_days": 26.3,
+        "avg_orders": 5.14
+      },
+      {
+        "segment": "At Risk",
+        "customers": 499,
+        "customer_share_pct": 19.96,
+        "revenue_share_pct": 27.48,
+        "avg_recency_days": 158.7,
+        "avg_orders": 5.95
+      },
+      {
+        "segment": "Hibernating",
+        "customers": 950,
+        "customer_share_pct": 38.0,
+        "revenue_share_pct": 10.21,
+        "avg_recency_days": 164.9,
+        "avg_orders": 1.43
+      }
+    ]
+  },
+  "generated_at": "2026-11-29T07:33:53Z"
+}

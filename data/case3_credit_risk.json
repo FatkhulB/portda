@@ -1,0 +1,470 @@
+{
+  "id": "case-3",
+  "slug": "fintech-credit-risk-cutoff",
+  "number": "03",
+  "title": "Fintech Credit Risk Scorecard & Expected Profit Cutoff Optimization",
+  "subtitle": "Zero-Leakage Laplace WoE/IV, BFGS Logistic PD & Economic Underwriting Thresholds",
+  "domain": "Fintech Credit Risk & Decision Science",
+  "math_methods": [
+    "Stratified Pre-Split Governance (Zero Leakage)",
+    "Laplace-Smoothed WoE & Information Value",
+    "L2-Regularized Logistic Regression (BFGS)",
+    "Mann-Whitney ROC-AUC, Gini & KS Separation",
+    "Expected Profit Underwriting Cutoff Optimization"
+  ],
+  "tools": [
+    "Python",
+    "SQLite (CTE + Window Deciles)",
+    "NumPy",
+    "SciPy (BFGS + Mann-Whitney)"
+  ],
+  "data_provenance": "Statistically Calibrated Synthetic Benchmark",
+  "data_source_mode": "synthetic_calibrated",
+  "executive_summary": "Using a strictly zero-leakage 75/25 stratified split (n=6,000 train, n=2,000 holdout) on 8,000 synthetic fintech applications, a Laplace-smoothed WoE/IV Logistic Regression scorecard achieves holdout ROC-AUC 0.809 (KS 46.0%, Gini 0.619). Optimizing the approval cutoff at PD <= 20.00% under 18% margin and 70% LGD lifts expected holdout profit from Rp 3.26B to Rp 3.91B (+20.2%) while slashing realized NPL to 6.88%.",
+  "business_problem": "A digital consumer lender needed to replace rigid rule-based rejections with an auditable Probability of Default (PD) scorecard and profit-maximizing approval policy. Naive scorecards frequently suffer data leakage when binning or scaling before train/test separation and optimize AUC without tying decisions to loan-level interest margin (18%) and Loss Given Default (70%); this pipeline enforces strict train-only WoE/IV fitting and economic cutoff optimization on untouched holdout loans.",
+  "methodology_steps": [
+    "Execute a deterministic stratified 75/25 split (seed=202603, train=6,000, test=2,000) before any feature transformation.",
+    "Fit 5-bin quantile edges on continuous predictors and domain bins ('0', '1', '2+') on past_due_count strictly on train data, computing Laplace (+0.5) WoE with 'missing': 0.0 fallback and Information Value.",
+    "Standardize train WoE features using train-only mean/std and fit L2-regularized Logistic Regression (lambda=1.0) via SciPy BFGS with exact analytical gradients.",
+    "Score the frozen pipeline on the untouched 2,000-loan holdout set to measure Mann-Whitney ROC-AUC, KS statistic, and 10-decile bad capture lift.",
+    "Sweep 25 PD cutoffs in [5%, 45%] under unit economics (r=18%, LGD=70%) to maximize Expected Profit vs the approve-all baseline."
+  ],
+  "kpis": [
+    {
+      "label": "Holdout ROC-AUC / KS",
+      "value": "0.809 / 46.0%",
+      "delta": "Gini 0.619",
+      "detail": "Evaluated strictly on n=2,000 untouched holdout loans; top-2 deciles capture 56.2% of all defaults"
+    },
+    {
+      "label": "Optimal PD Approval Cutoff",
+      "value": "<= 20.00% PD",
+      "delta": "80.0% approval rate",
+      "detail": "Aligned with unit-economics break-even PD (20.45% at r=18%, LGD=70%); cuts NPL from 12.55% to 6.88%"
+    },
+    {
+      "label": "Expected Holdout Portfolio Profit",
+      "value": "Rp 3.91B",
+      "delta": "+Rp 658.07M (+20.2% vs approve-all)",
+      "detail": "Approve-all baseline yields Rp 3.26B expected (Rp 3.25B realized) vs Rp 3.96B realized at cutoff"
+    },
+    {
+      "label": "Top Information Value Feature",
+      "value": "dti_ratio (0.533)",
+      "delta": "Very Strong predictor",
+      "detail": "Laplace (+0.5) WoE & IV fitted strictly on n=6,000 train split with 'missing': 0.0 unseen fallback"
+    }
+  ],
+  "business_recommendations": [
+    "Deploy the <= 20.00% PD automated underwriting cutoff on 2,000-loan scale: expected net profit rises from Rp 3.26B (approve-all) to Rp 3.91B (+Rp 658.07M, +20.2%), while approving 80.0% of applicants.",
+    "Auto-decline or route top risk decile applicants (Decile 1 lift 3.94x, capturing 39.4% of defaults in 10% of volume) to collateralized micro-limits or manual verification rather than unsecured lending.",
+    "Prioritize dti_ratio (IV=0.533) and credit_utilization (IV=0.462) in credit bureau data ingestion pipelines; enforce monthly PSI/IV drift checks against the frozen train WoE dictionary.",
+    "Maintain strict pre-split WoE governance (train n=6,000, holdout n=2,000) and recalibrate the break-even cutoff whenever funding cost changes shift interest margin (r=18%) or LGD (70%)."
+  ],
+  "math_formulation": [
+    "\\mathrm{WoE}_k = \\ln\\!\\left(\\frac{(n_k + 0.5)/(N + 0.5K)}{(e_k + 0.5)/(E + 0.5K)}\\right), \\quad \\mathrm{IV} = \\sum_{k=1}^{K}\\left(\\%\\mathrm{NonEvent}_k - \\%\\mathrm{Event}_k\\right)\\cdot \\mathrm{WoE}_k",
+    "P(y_i = 1 \\mid \\mathbf{z}_i) = \\sigma\\!\\left(\\beta_0 + \\mathbf{w}^\\top \\mathbf{z}_i\\right), \\quad \\min_{\\beta_0,\\mathbf{w}} \\sum_{i \\in \\mathrm{train}} \\left[\\log(1 + e^{\\eta_i}) - y_i \\eta_i\\right] + \\frac{\\lambda}{2}\\|\\mathbf{w}\\|_2^2",
+    "\\mathrm{AUC} = \\frac{U_1}{n_{\\mathrm{pos}}\\,n_{\\mathrm{neg}}}, \\quad \\mathrm{KS} = \\max_{t} \\left|\\mathrm{TPR}(t) - \\mathrm{FPR}(t)\\right|, \\quad \\mathrm{Gini} = 2\\,\\mathrm{AUC} - 1",
+    "\\Pi(\\tau) = \\sum_{p_i \\le \\tau} L_i \\left[(1 - p_i)\\,r - p_i\\,\\mathrm{LGD}\\right], \\quad p^*_{\\mathrm{breakeven}} = \\frac{r}{r + \\mathrm{LGD}} = \\frac{0.18}{0.88} \\approx 20.45\\%"
+  ],
+  "sql_snippets": [
+    {
+      "title": "Stratified Train/Holdout Split Balance & Default Rate Audit (CTE + Window Share)",
+      "sql": "WITH split_agg AS (\n    SELECT\n        split,\n        COUNT(*) AS loans,\n        SUM(default_flag) AS defaults,\n        ROUND(100.0 * AVG(default_flag), 2) AS default_rate_pct,\n        ROUND(AVG(loan_amount_idr), 0) AS avg_loan_idr,\n        ROUND(AVG(dti_ratio), 4) AS avg_dti_ratio\n    FROM credit_applications\n    GROUP BY split\n)\nSELECT\n    split,\n    loans,\n    ROUND(100.0 * loans / SUM(loans) OVER (), 2) AS split_share_pct,\n    defaults,\n    default_rate_pct,\n    avg_loan_idr,\n    avg_dti_ratio\nFROM split_agg\nORDER BY split DESC;"
+    },
+    {
+      "title": "Train-Only Past-Due Binning for Laplace WoE/IV Calculation (CTE + Window Totals)",
+      "sql": "WITH train_bins AS (\n    SELECT\n        CASE\n            WHEN past_due_count = 0 THEN '0'\n            WHEN past_due_count = 1 THEN '1'\n            ELSE '2+'\n        END AS past_due_bin,\n        SUM(default_flag) AS events,\n        COUNT(*) - SUM(default_flag) AS non_events,\n        COUNT(*) AS total_loans\n    FROM credit_applications\n    WHERE split = 'train'\n    GROUP BY past_due_bin\n)\nSELECT\n    past_due_bin,\n    total_loans,\n    events,\n    non_events,\n    ROUND(100.0 * events / SUM(events) OVER (), 2) AS pct_events,\n    ROUND(100.0 * non_events / SUM(non_events) OVER (), 2) AS pct_non_events,\n    ROUND(100.0 * events / total_loans, 2) AS bin_default_rate_pct\nFROM train_bins\nORDER BY past_due_bin;"
+    },
+    {
+      "title": "Holdout Test Risk Decile Capture & Cumulative Bad Recall (NTILE(10) + Window)",
+      "sql": "WITH ranked AS (\n    SELECT\n        loan_id,\n        predicted_pd,\n        default_flag,\n        loan_amount_idr,\n        NTILE(10) OVER (ORDER BY predicted_pd DESC, loan_id ASC) AS risk_decile\n    FROM holdout_scores\n),\ndecile_agg AS (\n    SELECT\n        risk_decile,\n        COUNT(*) AS loans,\n        SUM(default_flag) AS defaults,\n        ROUND(100.0 * AVG(default_flag), 2) AS default_rate_pct,\n        ROUND(100.0 * AVG(predicted_pd), 2) AS avg_pd_pct\n    FROM ranked\n    GROUP BY risk_decile\n)\nSELECT\n    risk_decile,\n    loans,\n    defaults,\n    default_rate_pct,\n    avg_pd_pct,\n    ROUND(100.0 * SUM(defaults) OVER (ORDER BY risk_decile) / SUM(defaults) OVER (), 2) AS cum_bad_capture_pct\nFROM decile_agg\nORDER BY risk_decile;"
+    }
+  ],
+  "charts": {
+    "roc_curve": {
+      "fpr": [
+        0.0,
+        0.004,
+        0.0143,
+        0.0286,
+        0.0452,
+        0.0709,
+        0.0972,
+        0.1258,
+        0.1584,
+        0.1795,
+        0.2133,
+        0.2459,
+        0.279,
+        0.3053,
+        0.3385,
+        0.3648,
+        0.3802,
+        0.3962,
+        0.43,
+        0.4637,
+        0.4986,
+        0.534,
+        0.5678,
+        0.6066,
+        0.6369,
+        0.6804,
+        0.7187,
+        0.7599,
+        0.7993,
+        0.8479,
+        0.8845,
+        0.9457,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.0996,
+        0.1952,
+        0.2669,
+        0.3586,
+        0.4303,
+        0.4781,
+        0.5219,
+        0.5697,
+        0.6016,
+        0.6375,
+        0.6853,
+        0.7171,
+        0.7371,
+        0.7809,
+        0.8167,
+        0.8406,
+        0.8486,
+        0.8805,
+        0.8884,
+        0.8964,
+        0.9203,
+        0.9243,
+        0.9363,
+        0.9363,
+        0.9482,
+        0.9681,
+        0.9761,
+        0.9841,
+        0.988,
+        0.992,
+        0.996,
+        1.0
+      ],
+      "auc": 0.8092,
+      "ks_stat": 0.4604
+    },
+    "feature_iv": {
+      "features": [
+        "dti_ratio",
+        "credit_utilization",
+        "past_due_count",
+        "income_monthly_idr",
+        "tenure_months"
+      ],
+      "iv": [
+        0.5332,
+        0.4617,
+        0.2533,
+        0.1888,
+        0.1248
+      ]
+    },
+    "profit_curve": {
+      "cutoffs_pct": [
+        5.0,
+        6.67,
+        8.33,
+        10.0,
+        11.67,
+        13.33,
+        15.0,
+        16.67,
+        18.33,
+        20.0,
+        21.67,
+        23.33,
+        25.0,
+        26.67,
+        28.33,
+        30.0,
+        31.67,
+        33.33,
+        35.0,
+        36.67,
+        38.33,
+        40.0,
+        41.67,
+        43.33,
+        45.0
+      ],
+      "approval_rate_pct": [
+        35.75,
+        45.4,
+        54.1,
+        59.3,
+        64.7,
+        68.85,
+        72.0,
+        75.9,
+        78.2,
+        80.0,
+        82.4,
+        83.95,
+        86.05,
+        87.35,
+        88.75,
+        89.5,
+        90.45,
+        91.65,
+        91.9,
+        92.75,
+        93.8,
+        94.65,
+        94.95,
+        95.65,
+        96.15
+      ],
+      "expected_npl_pct": [
+        2.52,
+        3.19,
+        3.88,
+        4.34,
+        4.87,
+        5.34,
+        5.72,
+        6.24,
+        6.57,
+        6.85,
+        7.26,
+        7.54,
+        7.94,
+        8.21,
+        8.52,
+        8.69,
+        8.92,
+        9.22,
+        9.29,
+        9.53,
+        9.84,
+        10.11,
+        10.21,
+        10.45,
+        10.62
+      ],
+      "realized_npl_pct": [
+        2.38,
+        2.86,
+        3.33,
+        4.38,
+        5.18,
+        5.52,
+        5.83,
+        6.39,
+        6.71,
+        6.88,
+        7.22,
+        7.27,
+        7.73,
+        7.96,
+        8.11,
+        8.27,
+        8.62,
+        8.78,
+        8.81,
+        9.16,
+        9.65,
+        9.88,
+        10.16,
+        10.4,
+        10.5
+      ],
+      "expected_profit_million_idr": [
+        2495.916902,
+        2970.039211,
+        3336.767977,
+        3519.005942,
+        3679.944445,
+        3781.728105,
+        3834.077437,
+        3884.060169,
+        3906.859288,
+        3913.407205,
+        3912.206198,
+        3904.226168,
+        3885.817906,
+        3863.652918,
+        3844.196395,
+        3829.477066,
+        3805.270803,
+        3773.088041,
+        3760.939711,
+        3731.267,
+        3693.222009,
+        3657.249641,
+        3641.511858,
+        3617.306041,
+        3587.8773
+      ],
+      "realized_profit_million_idr": [
+        2503.604,
+        3050.166,
+        3477.198,
+        3519.572,
+        3658.294,
+        3774.112,
+        3853.358,
+        3908.798,
+        3927.74,
+        3956.978,
+        3971.9,
+        3968.76,
+        3930.506,
+        3922.142,
+        3926.176,
+        3926.884,
+        3888.388,
+        3886.83,
+        3888.93,
+        3812.4,
+        3754.526,
+        3727.706,
+        3666.876,
+        3657.424,
+        3630.204
+      ],
+      "optimal_cutoff_pct": 20.0,
+      "optimal_profit_idr": 3913407205.0,
+      "approve_all_profit_idr": 3255338436.0
+    }
+  },
+  "tables": {
+    "decile_capture": [
+      {
+        "decile": 1,
+        "loans": 200,
+        "defaults": 99,
+        "default_rate_pct": 49.5,
+        "cum_bad_capture_pct": 39.44,
+        "lift": 3.944
+      },
+      {
+        "decile": 2,
+        "loans": 200,
+        "defaults": 42,
+        "default_rate_pct": 21.0,
+        "cum_bad_capture_pct": 56.18,
+        "lift": 1.673
+      },
+      {
+        "decile": 3,
+        "loans": 200,
+        "defaults": 31,
+        "default_rate_pct": 15.5,
+        "cum_bad_capture_pct": 68.53,
+        "lift": 1.235
+      },
+      {
+        "decile": 4,
+        "loans": 200,
+        "defaults": 27,
+        "default_rate_pct": 13.5,
+        "cum_bad_capture_pct": 79.28,
+        "lift": 1.076
+      },
+      {
+        "decile": 5,
+        "loans": 200,
+        "defaults": 24,
+        "default_rate_pct": 12.0,
+        "cum_bad_capture_pct": 88.84,
+        "lift": 0.956
+      },
+      {
+        "decile": 6,
+        "loans": 200,
+        "defaults": 9,
+        "default_rate_pct": 4.5,
+        "cum_bad_capture_pct": 92.43,
+        "lift": 0.359
+      },
+      {
+        "decile": 7,
+        "loans": 200,
+        "defaults": 6,
+        "default_rate_pct": 3.0,
+        "cum_bad_capture_pct": 94.82,
+        "lift": 0.239
+      },
+      {
+        "decile": 8,
+        "loans": 200,
+        "defaults": 8,
+        "default_rate_pct": 4.0,
+        "cum_bad_capture_pct": 98.01,
+        "lift": 0.319
+      },
+      {
+        "decile": 9,
+        "loans": 200,
+        "defaults": 3,
+        "default_rate_pct": 1.5,
+        "cum_bad_capture_pct": 99.2,
+        "lift": 0.12
+      },
+      {
+        "decile": 10,
+        "loans": 200,
+        "defaults": 2,
+        "default_rate_pct": 1.0,
+        "cum_bad_capture_pct": 100.0,
+        "lift": 0.08
+      }
+    ],
+    "woe_iv_summary": [
+      {
+        "feature": "dti_ratio",
+        "iv": 0.5332,
+        "predictive_power": "Very Strong"
+      },
+      {
+        "feature": "credit_utilization",
+        "iv": 0.4617,
+        "predictive_power": "Strong"
+      },
+      {
+        "feature": "past_due_count",
+        "iv": 0.2533,
+        "predictive_power": "Medium"
+      },
+      {
+        "feature": "income_monthly_idr",
+        "iv": 0.1888,
+        "predictive_power": "Medium"
+      },
+      {
+        "feature": "tenure_months",
+        "iv": 0.1248,
+        "predictive_power": "Medium"
+      }
+    ]
+  },
+  "metadata": {
+    "woe_fitted_on": "train_only",
+    "metrics_evaluated_on": "holdout_test",
+    "train_size": 6000,
+    "test_size": 2000,
+    "roc_auc": 0.8092,
+    "ks_statistic": 0.4604,
+    "optimal_cutoff_pct": 20.0,
+    "optimal_cutoff_profit_idr": 3913407205.0,
+    "approve_all_profit_idr": 3255338436.0,
+    "unit_economics": {
+      "interest_margin": 0.18,
+      "lgd": 0.7
+    }
+  },
+  "generated_at": "2026-11-29T07:33:54Z"
+}
