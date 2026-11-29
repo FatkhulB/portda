@@ -54,33 +54,60 @@
     }
   }
 
-  /**
-   * Resolve the active UI language: ?lang= query param > localStorage "da_lang" > "en".
-   * A valid query param is persisted so subsequent navigation keeps the choice.
-   * @returns {"en"|"id"}
-   */
-  function getActiveLang() {
-    const search = global.location && typeof global.location.search === "string" ? global.location.search : "";
-    const fromQuery = readLangFromSearch(search);
-    if (fromQuery) {
-      persistLang(fromQuery);
-      return fromQuery;
+  let activeLang = null;
+
+  function syncUrlLangParam(lang) {
+    try {
+      if (!global.history || typeof global.history.replaceState !== "function" || !global.location) {
+        return;
+      }
+      const search = typeof global.location.search === "string" ? global.location.search : "";
+      if (!readLangFromSearch(search)) {
+        return;
+      }
+      const params = new URLSearchParams(search);
+      params.set("lang", lang);
+      const nextUrl = global.location.pathname + "?" + params.toString() + (global.location.hash || "");
+      global.history.replaceState(null, "", nextUrl);
+    } catch (_err) {
+      // Ignore history restrictions under strict file:// security origins.
     }
-    return readStoredLang() || DEFAULT_LANG;
   }
 
   /**
-   * Apply a language to <html lang>/<html data-lang> (when a document exists) and persist it.
+   * Resolve the active UI language: explicit runtime state > ?lang= query param > localStorage > "en".
+   * Runtime state takes precedence so clicking #lang-toggle always overrides an initial ?lang=en URL.
+   * @returns {"en"|"id"}
+   */
+  function getActiveLang() {
+    if (activeLang === "en" || activeLang === "id") {
+      return activeLang;
+    }
+    const search = global.location && typeof global.location.search === "string" ? global.location.search : "";
+    const fromQuery = readLangFromSearch(search);
+    if (fromQuery) {
+      activeLang = fromQuery;
+      persistLang(fromQuery);
+      return activeLang;
+    }
+    activeLang = readStoredLang() || DEFAULT_LANG;
+    return activeLang;
+  }
+
+  /**
+   * Apply a language to runtime state, <html lang>/<html data-lang>, localStorage, and URL query.
    * @param {string} lang
    * @returns {"en"|"id"}
    */
   function applyLang(lang) {
     const normalized = normalizeLang(lang);
+    activeLang = normalized;
     if (typeof document !== "undefined" && document.documentElement) {
       document.documentElement.lang = normalized;
       document.documentElement.dataset.lang = normalized;
     }
     persistLang(normalized);
+    syncUrlLangParam(normalized);
     return normalized;
   }
 
@@ -522,11 +549,11 @@
 
   const PROFILE_CONTENT = {
     en: {
-      title: "Mathematics Student " + DOT + " ITS " + DASH + " Data Analyst & Quantitative Problem Solver",
-      availability: "Open for Data Analyst / BI Internship " + DOT + " Surabaya / Remote",
-      bio_summary: "Mathematics student at Institut Teknologi Sepuluh Nopember (ITS) combining probability theory, linear algebra, optimization, and stochastic modeling with SQL and Python pipelines to deliver auditable business, experimentation, credit risk, and financial decisions.",
+      title: "Mathematics Student at ITS " + DOT + " Data Analyst",
+      availability: "Surabaya / Remote " + DOT + " Open for Data Analyst & BI Internships",
+      bio_summary: "I study Mathematics at Institut Teknologi Sepuluh Nopember (ITS) and focus on turning messy transactional, product, and market data into clear decisions using SQL, Python, and applied statistics.",
       edu_degree: "Mathematics Undergraduate Program (S1 Matematika)",
-      edu_focus: "Quantitative reasoning, probability & statistics, optimization, and data analytics",
+      edu_focus: "Probability, mathematical statistics, linear algebra, optimization, and applied data analysis.",
       coursework: [
         "Probability & Mathematical Statistics",
         "Linear Algebra & Matrix Theory",
@@ -537,15 +564,15 @@
       prior_program: "Science Major (MIPA)"
     },
     id: {
-      title: "Mahasiswa Matematika " + DOT + " ITS " + DASH + " Data Analyst & Quantitative Problem Solver",
-      availability: "Terbuka untuk Magang Data Analyst / BI " + DOT + " Surabaya / Remote",
-      bio_summary: "Mahasiswa Matematika di Institut Teknologi Sepuluh Nopember (ITS) yang memadukan teori probabilitas, aljabar linear, optimisasi, dan pemodelan stokastik dengan pipeline SQL dan Python untuk menghasilkan keputusan bisnis, eksperimen, risiko kredit, dan keuangan yang dapat diaudit.",
+      title: "Mahasiswa Matematika ITS " + DOT + " Data Analyst",
+      availability: "Surabaya / Remote " + DOT + " Terbuka untuk Magang Data Analyst & BI",
+      bio_summary: "Saya mahasiswa Matematika di Institut Teknologi Sepuluh Nopember (ITS). Saya menggunakan SQL, Python, dan statistika terapan untuk mengolah data transaksi, eksperimen produk, dan pasar keuangan menjadi analisis yang jelas dan bisa langsung dipakai.",
       edu_degree: "Program S1 Matematika",
-      edu_focus: "Penalaran kuantitatif, probabilitas & statistika, optimisasi, dan analitik data",
+      edu_focus: "Probabilitas, statistika matematika, aljabar linear, optimasi, dan analisis data terapan.",
       coursework: [
         "Probabilitas & Statistika Matematika",
         "Aljabar Linear & Teori Matriks",
-        "Optimisasi & Riset Operasi",
+        "Optimasi & Riset Operasi",
         "Persamaan Diferensial & Pemodelan Sistem",
         "Komputasi Numerik & Algoritma"
       ],
@@ -559,104 +586,104 @@
         {
           foundation: "Probability & Statistical Inference",
           concepts: [
-            "Kaplan-Meier Survival & Greenwood 95% Confidence Intervals",
-            "Chi-Square SRM, Two-Proportion Z-Test & Power/MDE",
-            "CUPED Covariate Variance Reduction & Bayesian Beta-Binomial"
+            "Kaplan-Meier survival curves & Greenwood 95% intervals",
+            "Chi-square SRM checks, two-proportion Z-tests, power & MDE",
+            "CUPED variance reduction & Bayesian Beta-Binomial decisions"
           ],
-          business_application: "Right-censored cohort LTV modeling, causal experimentation, and expected-loss ship decisions."
+          business_application: "Used to measure real customer retention, run cleaner A/B tests, and quantify shipping risk."
         },
         {
           foundation: "Optimization & Linear Algebra",
           concepts: [
-            "Markowitz Mean-Variance SLSQP & Efficient Frontier",
-            "L2-Regularized Logistic Regression via BFGS Gradients",
-            "Expected Profit Underwriting Cutoff Optimization"
+            "Markowitz mean-variance optimization (SLSQP) & efficient frontier",
+            "L2-regularized logistic regression with BFGS",
+            "Expected-profit credit cutoff selection"
           ],
-          business_application: "Capital-efficient portfolio weighting and profit-maximizing credit approval policies."
+          business_application: "Used to balance risk and return in stock portfolios and set profitable loan approval thresholds."
         },
         {
           foundation: "Stochastic & Risk Modeling",
           concepts: [
-            "Cholesky Multivariate Normal Monte Carlo (95%/99% VaR & CVaR)",
-            "RiskMetrics EWMA Volatility (lambda = 0.94) & Max Drawdown",
-            "Zero-Leakage Laplace WoE/IV & Holdout KS/ROC-AUC"
+            "Cholesky Monte Carlo simulation for 95% and 99% VaR / CVaR",
+            "RiskMetrics EWMA volatility (lambda = 0.94) & drawdown tracking",
+            "Leak-free Laplace WoE/IV scoring, ROC-AUC, and KS"
           ],
-          business_application: "Tail-risk capital limits, auditable credit scorecards, and clear executive reporting."
+          business_application: "Used to stress-test downside loss, audit credit scorecards honestly, and communicate risk clearly."
         }
       ],
       tools: [
         {
-          name: "SQL " + DASH + " SQLite/PostgreSQL CTEs & Window Functions",
-          category: "Data Engineering & Querying",
-          details: "Multi-stage CTEs, NTILE(4)/NTILE(10), LAG, FIRST_VALUE, and running window aggregations."
+          name: "SQL (SQLite & PostgreSQL)",
+          category: "Data Querying",
+          details: "Multi-step CTEs, window functions (NTILE, LAG, FIRST_VALUE), cohort tables, and data audits."
         },
         {
-          name: "Python " + DASH + " NumPy, SciPy & Analytical Pipelines",
-          category: "Quantitative Modeling",
-          details: "Vectorized simulation, SLSQP/BFGS optimization, statistical testing, and schema validation (plus foundational Java)."
+          name: "Python (NumPy & SciPy)",
+          category: "Analysis & Modeling",
+          details: "Reproducible data pipelines, numerical optimization, Monte Carlo simulation, and automated tests (plus basic Java)."
         },
         {
-          name: "Spreadsheets & BI " + DASH + " Excel, Google Sheets, Chart.js",
-          category: "Decision Reporting & BI",
-          details: "Microsoft Office (Excel, Word, PowerPoint), Google Workspace (Sheets, Docs), and interactive Chart.js dashboards."
+          name: "Excel, Google Sheets & Chart.js",
+          category: "Reporting & Charts",
+          details: "Spreadsheet modeling, clean summary tables, and interactive web charts."
         },
         {
-          name: "Visual Communication " + DASH + " Figma & Canva",
-          category: "Executive Storytelling",
-          details: "Publication infographics, editorial hierarchy, and visual communication for technical and non-technical audiences."
+          name: "Figma & Canva",
+          category: "Visual Presentation",
+          details: "Infographics, clean report layouts, and readable visual decks for non-technical readers."
         }
       ]
     },
     id: {
       foundations: [
         {
-          foundation: "Probabilitas & Inferensi Statistik",
+          foundation: "Probabilitas & Statistika Inferensial",
           concepts: [
-            "Survival Kaplan-Meier & Interval Kepercayaan 95% Greenwood",
-            "Chi-Square SRM, Uji-Z Dua Proporsi & Power/MDE",
-            "Reduksi Varians Kovariat CUPED & Beta-Binomial Bayesian"
+            "Kurva survival Kaplan-Meier & interval kepercayaan 95% Greenwood",
+            "Uji Chi-square SRM, uji Z dua proporsi, power & MDE",
+            "Reduksi varians CUPED & analisis Bayesian Beta-Binomial"
           ],
-          business_application: "Pemodelan LTV kohort tersensor kanan, eksperimen kausal, dan keputusan rilis berbasis expected loss."
+          business_application: "Dipakai untuk menghitung retensi pelanggan tanpa bias, menguji A/B test lebih cepat, dan mengukur risiko rilis fitur."
         },
         {
-          foundation: "Optimisasi & Aljabar Linear",
+          foundation: "Optimasi & Aljabar Linear",
           concepts: [
-            "Mean-Variance Markowitz SLSQP & Efficient Frontier",
-            "Regresi Logistik Terregularisasi L2 via Gradien BFGS",
-            "Optimisasi Cutoff Underwriting Berbasis Expected Profit"
+            "Optimasi portofolio Markowitz (SLSQP) & efficient frontier",
+            "Regresi logistik terregularisasi L2 dengan metode BFGS",
+            "Penentuan batas persetujuan kredit berdasarkan ekspektasi profit"
           ],
-          business_application: "Pembobotan portofolio yang efisien modal dan kebijakan persetujuan kredit yang memaksimalkan profit."
+          business_application: "Dipakai untuk menyusun bobot saham yang seimbang serta memilih batas skor kredit yang paling menguntungkan."
         },
         {
           foundation: "Pemodelan Stokastik & Risiko",
           concepts: [
-            "Monte Carlo Normal Multivariat Cholesky (VaR & CVaR 95%/99%)",
-            "Volatilitas EWMA RiskMetrics (lambda = 0,94) & Max Drawdown",
-            "WoE/IV Laplace Tanpa Kebocoran Data & KS/ROC-AUC Holdout"
+            "Simulasi Monte Carlo Cholesky untuk VaR & CVaR 95% dan 99%",
+            "Volatilitas EWMA RiskMetrics (lambda = 0,94) & pemantauan drawdown",
+            "Skoring WoE/IV Laplace tanpa kebocoran data, ROC-AUC, dan KS"
           ],
-          business_application: "Batas modal untuk risiko ekor, scorecard kredit yang dapat diaudit, dan pelaporan eksekutif yang jelas."
+          business_application: "Dipakai untuk mengukur potensi kerugian ekstrem dan menguji scorecard risiko kredit secara jujur."
         }
       ],
       tools: [
         {
-          name: "SQL " + DASH + " SQLite/PostgreSQL CTE & Window Function",
-          category: "Rekayasa Data & Query",
-          details: "CTE multi-tahap, NTILE(4)/NTILE(10), LAG, FIRST_VALUE, dan agregasi window berjalan."
+          name: "SQL (SQLite & PostgreSQL)",
+          category: "Pengolahan Data",
+          details: "CTE bertahap, window function (NTILE, LAG, FIRST_VALUE), tabel kohort, dan pengecekan kualitas data."
         },
         {
-          name: "Python " + DASH + " NumPy, SciPy & Pipeline Analitik",
-          category: "Pemodelan Kuantitatif",
-          details: "Simulasi tervektorisasi, optimisasi SLSQP/BFGS, uji statistik, dan validasi skema (ditambah dasar Java)."
+          name: "Python (NumPy & SciPy)",
+          category: "Analisis & Pemodelan",
+          details: "Skrip analisis yang bisa dijalankan ulang, optimasi numerik, simulasi Monte Carlo, dan uji otomatis (ditambah dasar Java)."
         },
         {
-          name: "Spreadsheet & BI " + DASH + " Excel, Google Sheets, Chart.js",
-          category: "Pelaporan Keputusan & BI",
-          details: "Microsoft Office (Excel, Word, PowerPoint), Google Workspace (Sheets, Docs), dan dasbor Chart.js interaktif."
+          name: "Excel, Google Sheets & Chart.js",
+          category: "Pelaporan & Grafik",
+          details: "Perhitungan spreadsheet, ringkasan tabel, dan grafik web interaktif."
         },
         {
-          name: "Komunikasi Visual " + DASH + " Figma & Canva",
-          category: "Storytelling Eksekutif",
-          details: "Infografis publikasi, hierarki editorial, dan komunikasi visual untuk audiens teknis maupun non-teknis."
+          name: "Figma & Canva",
+          category: "Penyajian Visual",
+          details: "Infografis, tata letak laporan yang rapi, dan materi presentasi yang mudah dibaca audiens non-teknis."
         }
       ]
     }
@@ -745,52 +772,52 @@
     en: [
       {
         index: "01",
-        title: "Business Question",
-        detail: "Start from the decision someone has to make, then turn it into a question that data can actually answer.",
+        title: "Frame the question",
+        detail: "Clarify what decision needs to be made before opening any spreadsheet or notebook.",
         icon: "target"
       },
       {
         index: "02",
-        title: "SQL & Data",
-        detail: "Pull and clean the data with auditable SQL so every number can be traced back to its source.",
+        title: "Clean & check in SQL",
+        detail: "Filter anomalies, verify counts, and keep every calculation traceable to raw rows.",
         icon: "database"
       },
       {
         index: "03",
-        title: "Mathematical Model",
-        detail: "Apply a probability, optimization, or risk model that fits the question and state its assumptions openly.",
+        title: "Pick the right math",
+        detail: "Use statistics, survival analysis, or optimization that fits the problem—and state assumptions clearly.",
         icon: "sigma"
       },
       {
         index: "04",
-        title: "Decision & Impact",
-        detail: "Turn the results into a clear recommendation, with the expected business impact in plain language.",
+        title: "Explain the trade-off",
+        detail: "Summarize what the numbers mean in rupiah, risk, and next steps so anyone can follow.",
         icon: "chart"
       }
     ],
     id: [
       {
         index: "01",
-        title: "Pertanyaan Bisnis",
-        detail: "Mulai dari keputusan yang harus diambil, lalu ubah menjadi pertanyaan yang benar-benar bisa dijawab oleh data.",
+        title: "Pahami keputusannya",
+        detail: "Pastikan dulu keputusan apa yang mau diambil sebelum mulai menarik data atau menulis kode.",
         icon: "target"
       },
       {
         index: "02",
-        title: "SQL & Data",
-        detail: "Tarik dan bersihkan data dengan SQL yang dapat diaudit, sehingga setiap angka bisa ditelusuri ke sumbernya.",
+        title: "Rapikan data di SQL",
+        detail: "Saring data bermasalah, cocokkan jumlah baris, dan pastikan setiap angka bisa dicek ulang ke sumbernya.",
         icon: "database"
       },
       {
         index: "03",
-        title: "Model Matematika",
-        detail: "Terapkan model probabilitas, optimisasi, atau risiko yang sesuai dengan pertanyaan, lengkap dengan asumsinya yang disampaikan terbuka.",
+        title: "Pilih model yang pas",
+        detail: "Pakai statistika, survival analysis, atau optimasi sesuai kasusnya—sambil menuliskan asumsinya secara jujur.",
         icon: "sigma"
       },
       {
         index: "04",
-        title: "Keputusan & Dampak",
-        detail: "Ubah hasil analisis menjadi rekomendasi yang jelas, lengkap dengan perkiraan dampak bisnis dalam bahasa sederhana.",
+        title: "Jelaskan dampaknya",
+        detail: "Terjemahkan hasil hitung ke angka rupiah, risiko, dan saran aksi yang langsung bisa dibaca tim bisnis.",
         icon: "chart"
       }
     ]
@@ -832,6 +859,63 @@
     return cloneJson(WORKFLOW_STEPS[resolveLang(lang)]);
   }
 
+  const METHOD_LABELS_ID = Object.freeze({
+    "Kaplan-Meier Survival Analysis": "Analisis Survival Kaplan-Meier",
+    "Greenwood 95% Confidence Intervals": "Interval Kepercayaan Greenwood 95%",
+    "Discounted Survival LTV": "LTV Survival Terdiskonto",
+    "RFM Quartile Segmentation (NTILE)": "Segmentasi Kuartil RFM (NTILE)",
+    "Cohort Retention Matrix": "Matriks Retensi Kohort",
+    "Sample Ratio Mismatch (Chi-Square)": "Uji Sample Ratio Mismatch (Chi-Square)",
+    "Two-Proportion Z-Test & Power/MDE": "Uji Z Dua Proporsi & Power/MDE",
+    "CUPED Covariate Variance Reduction": "Reduksi Varians Kovariat CUPED",
+    "Bayesian Beta-Binomial & Expected Loss": "Bayesian Beta-Binomial & Expected Loss",
+    "Device-Stratified Simpson's Check": "Cek Simpson Berstrata Perangkat",
+    "Stratified Pre-Split Governance (Zero Leakage)": "Split Berstrata Pra-Pemodelan (Zero Leakage)",
+    "Laplace-Smoothed WoE & Information Value": "WoE Laplace-Smoothed & Information Value",
+    "L2-Regularized Logistic Regression (BFGS)": "Regresi Logistik Regularisasi L2 (BFGS)",
+    "Mann-Whitney ROC-AUC, Gini & KS Separation": "ROC-AUC Mann-Whitney, Gini & Separasi KS",
+    "Expected Profit Underwriting Cutoff Optimization": "Optimasi Cutoff Kredit Berbasis Ekspektasi Laba",
+    "Markowitz Mean-Variance SLSQP Optimization": "Optimasi Mean-Variance Markowitz (SLSQP)",
+    "Long-Only Efficient Frontier (25 Points)": "Efficient Frontier Long-Only (25 Titik)",
+    "Cholesky Multivariate Normal Monte Carlo (21-Day)": "Monte Carlo Normal Multivariat Cholesky (21 Hari)",
+    "Value-at-Risk (95%/99% VaR) & Expected Shortfall (CVaR)": "Value-at-Risk (VaR 95%/99%) & Expected Shortfall (CVaR)",
+    "RiskMetrics EWMA Volatility (lambda = 0.94) & Drawdown": "Volatilitas EWMA RiskMetrics (lambda = 0,94) & Drawdown"
+  });
+
+  const CERT_TAG_LABELS_ID = Object.freeze({
+    "FINANCE": "KEUANGAN",
+    "SOFT SKILLS": "SOFT SKILLS",
+    "DATA SCIENCE": "DATA SCIENCE",
+    "MACHINE LEARNING": "MACHINE LEARNING",
+    "SQL": "SQL",
+    "PYTHON": "PYTHON",
+    "EXCEL": "EXCEL"
+  });
+
+  /**
+   * Localize a method label from portfolio_data.json for UI pills & comparison tables.
+   * @param {string} label
+   * @param {string} [lang]
+   * @returns {string}
+   */
+  function localizeMethodLabel(label, lang) {
+    if (typeof label !== "string") return "";
+    if (resolveLang(lang) !== "id") return label;
+    return METHOD_LABELS_ID[label] || label;
+  }
+
+  /**
+   * Localize a certificate tag label (e.g. FINANCE -> KEUANGAN in ID mode).
+   * @param {string} tag
+   * @param {string} [lang]
+   * @returns {string}
+   */
+  function localizeCertTag(tag, lang) {
+    if (typeof tag !== "string") return "";
+    if (resolveLang(lang) !== "id") return tag;
+    return CERT_TAG_LABELS_ID[tag.toUpperCase()] || tag;
+  }
+
   /**
    * Read registered case content (js/i18n-cases-*.js) for a slug with EN fallback.
    * @param {string} slug
@@ -858,6 +942,8 @@
     formatIdrCompact: formatIdrCompact,
     formatPct: formatPct,
     localizeMetricText: localizeMetricText,
+    localizeMethodLabel: localizeMethodLabel,
+    localizeCertTag: localizeCertTag,
     getProfileContent: getProfileContent,
     getSkillsContent: getSkillsContent,
     getExperienceContent: getExperienceContent,

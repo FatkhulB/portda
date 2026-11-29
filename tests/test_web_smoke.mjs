@@ -18,10 +18,12 @@ const REQUIRED_FILES = [
   "case-study.html",
   "css/tokens.css",
   "css/styles.css",
-  "assets/fonts/plus-jakarta-sans-latin.woff2",
-  "assets/fonts/plus-jakarta-sans-latin-ext.woff2",
-  "assets/fonts/jetbrains-mono-latin.woff2",
-  "assets/fonts/jetbrains-mono-latin-ext.woff2",
+  "assets/fonts/source-serif-4-latin.woff2",
+  "assets/fonts/source-serif-4-italic-latin.woff2",
+  "assets/fonts/ibm-plex-sans-latin.woff2",
+  "assets/fonts/ibm-plex-sans-latin-ext.woff2",
+  "assets/fonts/ibm-plex-mono-400-latin.woff2",
+  "assets/fonts/ibm-plex-mono-500-latin.woff2",
   "js/vendor/chart.umd.min.js",
   "js/data-loader.js",
   "js/i18n.js",
@@ -36,10 +38,12 @@ const REQUIRED_FILES = [
 ];
 
 const LOCAL_FONT_FILES = [
-  "assets/fonts/plus-jakarta-sans-latin.woff2",
-  "assets/fonts/plus-jakarta-sans-latin-ext.woff2",
-  "assets/fonts/jetbrains-mono-latin.woff2",
-  "assets/fonts/jetbrains-mono-latin-ext.woff2",
+  "assets/fonts/source-serif-4-latin.woff2",
+  "assets/fonts/source-serif-4-italic-latin.woff2",
+  "assets/fonts/ibm-plex-sans-latin.woff2",
+  "assets/fonts/ibm-plex-sans-latin-ext.woff2",
+  "assets/fonts/ibm-plex-mono-400-latin.woff2",
+  "assets/fonts/ibm-plex-mono-500-latin.woff2",
 ];
 
 const REQUIRED_CASE_SLUGS = [
@@ -416,9 +420,42 @@ function checkInteractiveMarkersAndJsSyntax() {
   assert.match(appJs, /initLangToggle\s*\(\s*document\.getElementById\(\s*["']lang-toggle["']\s*\)/, "js/app.js missing #lang-toggle wiring");
   assert.match(caseViewerJs, /initLangToggle\s*\(\s*document\.getElementById\(\s*["']lang-toggle["']\s*\)/, "js/case-viewer.js missing #lang-toggle wiring");
 
-  // Cobalt & Midnight Navy barri.my.id palette tokens enforced.
+  // Light White & Cobalt Blue + Calm Matte Obsidian Dark Mode tokens enforced.
   assert.match(tokensCss, /#015FCC/i, "css/tokens.css missing Cobalt primary token #015FCC");
-  assert.match(tokensCss, /#031F64/i, "css/tokens.css missing Midnight Navy token #031F64");
+  assert.match(tokensCss, /#0E1117/i, "css/tokens.css missing Matte Obsidian dark background token #0E1117");
+
+  // Regression test: clicking EN->ID toggle on a project URL containing ?lang=en must switch active language to "id".
+  const i18nCtx = {
+    window: null,
+    globalThis: null,
+    console,
+    URL,
+    URLSearchParams,
+    location: { search: "?id=ecommerce-cohort-survival&lang=en", pathname: "/case-study.html", hash: "" },
+    localStorage: {
+      _map: new Map(),
+      getItem(k) { return this._map.has(k) ? this._map.get(k) : null; },
+      setItem(k, v) { this._map.set(k, String(v)); },
+    },
+  };
+  i18nCtx.window = i18nCtx;
+  i18nCtx.globalThis = i18nCtx;
+  vm.runInNewContext(i18nJs, i18nCtx, { filename: "js/i18n.js" });
+  vm.runInNewContext(i18nCasesAJs, i18nCtx, { filename: "js/i18n-cases-a.js" });
+  vm.runInNewContext(i18nCasesBJs, i18nCtx, { filename: "js/i18n-cases-b.js" });
+  assert.equal(i18nCtx.PortfolioI18n.getActiveLang(), "en", "Initial ?lang=en should resolve to en");
+  i18nCtx.PortfolioI18n.applyLang("id");
+  assert.equal(
+    i18nCtx.PortfolioI18n.getActiveLang(),
+    "id",
+    "applyLang('id') must override initial ?lang=en query parameter on case-study pages"
+  );
+  for (const slug of REQUIRED_CASE_SLUGS) {
+    const enCase = i18nCtx.PortfolioI18n.getCaseContent(slug, "en");
+    const idCase = i18nCtx.PortfolioI18n.getCaseContent(slug, "id");
+    assert.ok(enCase && idCase, `Missing EN/ID case content for ${slug}`);
+    assert.notEqual(idCase.title, enCase.title, `Expected translated ID title for ${slug}`);
+  }
 
   // Zero B.Sc. / Bachelor of Mathematics degree labels across public web/bundle/README deliverables.
   const forbiddenDegreeRegex = /B\.Sc\.|Bachelor of Mathematics/i;

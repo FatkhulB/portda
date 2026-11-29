@@ -1,6 +1,6 @@
 # Quantitative Data Analyst Portfolio — Fatkhul Barri
 
-An end-to-end, reproducible quantitative Data Analyst portfolio built by **Fatkhul Barri** (Mathematics Student, Institut Teknologi Sepuluh Nopember — ITS). Styled in a **Swiss Quantitative Editorial (Cobalt & White)** design system aligned with `barri.my.id`, featuring locally vendored `Plus Jakarta Sans` + `JetBrains Mono` variable fonts, full offline **English / Bahasa Indonesia (`EN | ID`)** translation (`?lang=id`), and guided 3-layer progressive case studies. Every KPI, table, mathematical equation, SQL snippet, and interactive `Chart.js` visualization is emitted programmatically from deterministic Python + SQLite analytical pipelines rather than hardcoded into the frontend.
+An end-to-end, reproducible quantitative Data Analyst portfolio built by **Fatkhul Barri** (Mathematics Student, Institut Teknologi Sepuluh Nopember — ITS). Styled in a calm **Editorial White & Cobalt Blue** light theme aligned with `barri.my.id` plus a matte obsidian dark mode (`#0E1117`), featuring locally vendored `Source Serif 4`, `IBM Plex Sans`, and `IBM Plex Mono` fonts, full offline **English / Bahasa Indonesia (`EN | ID`)** translation (`?lang=id`), and plain-language guided case studies. Every KPI, table, mathematical equation, SQL snippet, and interactive `Chart.js` visualization is emitted programmatically from deterministic Python + SQLite analytical pipelines rather than hardcoded into the frontend.
 
 ---
 
@@ -31,7 +31,7 @@ portfolio-da/
 │   └── run_all.py              # Master runner emitting data/portfolio_data.json + data/portfolio_data.js
 ├── data/                       # Generated SQLite DB, CSV datasets, IDX snapshot & unified JSON/JS bundles
 ├── assets/
-│   ├── fonts/                  # Self-hosted Plus Jakarta Sans & JetBrains Mono variable WOFF2 fonts
+│   ├── fonts/                  # Self-hosted Source Serif 4, IBM Plex Sans & IBM Plex Mono WOFF2 fonts
 │   └── ...                     # Portrait, favicon, PDF CV & 10 verified credential thumbnails
 └── tests/                      # Pytest analytical/schema invariants + Node browser/DOM smoke suite
 ```

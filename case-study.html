@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Interactive quantitative data analytics case study with plain-language takeaways, mathematical formulations, Chart.js visualizations, parameter exploration, and reproducible SQL snippets.">
-  <title>Case Study | Fatkhul Barri · Quant DA</title>
+  <meta name="description" content="Data analysis case study by Fatkhul Barri with plain-language summary, interactive charts, math formulas, and SQL queries.">
+  <title>Case Study — Fatkhul Barri</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <script>
     (function () {
@@ -36,10 +36,10 @@
     <nav class="container navbar" aria-label="Case study navigation">
       <a class="brand" id="case-back-link" href="index.html#case-studies">
         <span class="brand-mark" aria-hidden="true">&larr;</span>
-        <span data-i18n="case.all_cases">All Case Studies</span>
+        <span data-i18n="case.all_cases">All Projects</span>
       </a>
 
-      <div class="case-switcher" id="case-switcher" aria-label="Switch between case studies"></div>
+      <div class="case-switcher" id="case-switcher" aria-label="Switch between projects"></div>
 
       <div class="nav-actions">
         <button type="button" class="btn btn-ghost lang-toggle" id="lang-toggle" aria-pressed="false" aria-label="Switch language to Bahasa Indonesia">
@@ -66,7 +66,7 @@
         <p class="case-subtitle-main" id="case-subtitle"></p>
         <div class="tag-groups" id="case-tags"></div>
 
-        <div class="kpi-grid" id="case-kpis-grid" aria-label="Executive KPIs"></div>
+        <div class="kpi-grid" id="case-kpis-grid" aria-label="Key results"></div>
       </div>
     </section>
 
@@ -74,46 +74,36 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-index-row" aria-hidden="true">
-              <span class="section-index">01</span>
-              <span class="section-index-rule"></span>
-            </div>
-            <span class="section-kicker" data-i18n="case.tldr_kicker">30-Second Executive Brief</span>
-            <h2 class="section-title" id="tldr-heading" data-i18n="case.tldr_title">Plain-Language Summary &amp; Analytical Flow</h2>
+            <h2 class="section-title" id="tldr-heading" data-i18n="case.tldr_title">Quick Summary</h2>
           </div>
         </div>
 
         <div id="case-tldr"></div>
-        <div class="pipeline-flow" id="case-pipeline-flow" aria-label="Analytical pipeline flow"></div>
+        <div class="pipeline-flow" id="case-pipeline-flow" aria-label="Analysis steps"></div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="narrative-heading">
+    <section class="section section-alt" aria-labelledby="narrative-heading">
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-index-row" aria-hidden="true">
-              <span class="section-index">02</span>
-              <span class="section-index-rule"></span>
-            </div>
-            <span class="section-kicker" data-i18n="case.context_kicker">Decision Context &amp; Data Audit</span>
-            <h2 class="section-title" id="narrative-heading" data-i18n="case.context_title">Business Problem, Executive Summary &amp; Dataset Profile</h2>
+            <h2 class="section-title" id="narrative-heading" data-i18n="case.context_title">Context &amp; Dataset</h2>
           </div>
         </div>
 
         <div class="narrative-grid">
-          <article class="surface-card narrative-card">
-            <h3 data-i18n="case.problem_heading">Business Problem</h3>
+          <article class="narrative-card">
+            <h3 data-i18n="case.problem_heading">The Problem</h3>
             <p id="case-problem-text"></p>
           </article>
-          <article class="surface-card narrative-card">
-            <h3 data-i18n="case.summary_heading">Executive Summary</h3>
+          <article class="narrative-card">
+            <h3 data-i18n="case.summary_heading">Key Findings</h3>
             <p id="case-summary-text"></p>
           </article>
         </div>
 
-        <article class="surface-card narrative-card">
-          <h3 data-i18n="case.methodology_heading">Reproducible Analytical Methodology</h3>
+        <article class="narrative-card methodology-block">
+          <h3 data-i18n="case.methodology_heading">Step-by-Step Method</h3>
           <ol class="steps-list" id="case-steps-list"></ol>
         </article>
 
@@ -125,12 +115,7 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-index-row" aria-hidden="true">
-              <span class="section-index">03</span>
-              <span class="section-index-rule"></span>
-            </div>
-            <span class="section-kicker" data-i18n="case.explorer_kicker">Sensitivity &amp; Policy Simulation</span>
-            <h2 class="section-title" id="explorer-heading" data-i18n="case.explorer_title">Interactive Parameter Explorer</h2>
+            <h2 class="section-title" id="explorer-heading" data-i18n="case.explorer_title">Interactive Simulator</h2>
           </div>
         </div>
 
@@ -138,16 +123,11 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="charts-heading">
+    <section class="section section-alt" aria-labelledby="charts-heading">
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-index-row" aria-hidden="true">
-              <span class="section-index">04</span>
-              <span class="section-index-rule"></span>
-            </div>
-            <span class="section-kicker" data-i18n="case.charts_kicker">Guided Visual Evidence</span>
-            <h2 class="section-title" id="charts-heading" data-i18n="case.charts_title">Analytical Charts &amp; Empirical Diagnostics</h2>
+            <h2 class="section-title" id="charts-heading" data-i18n="case.charts_title">Charts &amp; Findings</h2>
           </div>
         </div>
 
@@ -159,12 +139,7 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-index-row" aria-hidden="true">
-              <span class="section-index">05</span>
-              <span class="section-index-rule"></span>
-            </div>
-            <span class="section-kicker" data-i18n="case.tables_kicker">Structured Outputs</span>
-            <h2 class="section-title" id="tables-heading" data-i18n="case.tables_title">Audited Data Tables</h2>
+            <h2 class="section-title" id="tables-heading" data-i18n="case.tables_title">Result Tables</h2>
           </div>
         </div>
 
@@ -172,16 +147,11 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="math-heading">
+    <section class="section section-alt" aria-labelledby="math-heading">
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-index-row" aria-hidden="true">
-              <span class="section-index">06</span>
-              <span class="section-index-rule"></span>
-            </div>
-            <span class="section-kicker" data-i18n="case.math_kicker">Mathematical Specification</span>
-            <h2 class="section-title" id="math-heading" data-i18n="case.math_title">Business Intuition &amp; Exact Quantitative Formulations</h2>
+            <h2 class="section-title" id="math-heading" data-i18n="case.math_title">Math Behind the Analysis</h2>
           </div>
         </div>
 
@@ -194,12 +164,7 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-index-row" aria-hidden="true">
-              <span class="section-index">07</span>
-              <span class="section-index-rule"></span>
-            </div>
-            <span class="section-kicker" data-i18n="case.sql_kicker">SQL &amp; Query Engineering</span>
-            <h2 class="section-title" id="sql-heading" data-i18n="case.sql_title">SQLite CTE &amp; Window Function Audit Queries</h2>
+            <h2 class="section-title" id="sql-heading" data-i18n="case.sql_title">SQL Queries</h2>
           </div>
         </div>
 
@@ -207,23 +172,18 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="recs-heading">
+    <section class="section section-alt" aria-labelledby="recs-heading">
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-index-row" aria-hidden="true">
-              <span class="section-index">08</span>
-              <span class="section-index-rule"></span>
-            </div>
-            <span class="section-kicker" data-i18n="case.recs_kicker">Decision Impact &amp; Governance</span>
-            <h2 class="section-title" id="recs-heading" data-i18n="case.recs_title">Actionable Business Recommendations &amp; Limitations</h2>
+            <h2 class="section-title" id="recs-heading" data-i18n="case.recs_title">Recommendations &amp; Limitations</h2>
           </div>
         </div>
 
         <ul class="recommendations-list" id="case-recommendations-list"></ul>
         <div id="case-limitations"></div>
 
-        <nav class="case-nav-footer" id="case-nav-footer" aria-label="Adjacent case study navigation"></nav>
+        <nav class="case-nav-footer" id="case-nav-footer" aria-label="Adjacent project navigation"></nav>
       </div>
     </section>
   </main>
@@ -231,12 +191,12 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <span data-i18n="case.footer_brand">Fatkhul Barri · Quantitative Data Analyst Portfolio</span>
+        <span data-i18n="case.footer_brand">Fatkhul Barri · Data Analyst Portfolio</span>
         <span> · </span>
         <span id="footer-generated-at"></span>
       </div>
       <a class="footer-mode-link" id="footer-creative-link" href="../folder 1/index.html" data-i18n="case.footer_creative">
-        Creative Mode: Persona 3 Reload Portfolio →
+        Creative Portfolio (Persona 3 Style) →
       </a>
     </div>
   </footer>

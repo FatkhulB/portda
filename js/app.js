@@ -1,57 +1,53 @@
-/* Main portfolio controller for index.html (Swiss Editorial Cobalt & White + EN/ID i18n). */
+/* Main portfolio controller for index.html (Calm Editorial White & Cobalt + EN/ID i18n). */
 
 (function (global) {
   "use strict";
 
   const INDEX_STRINGS = {
     en: {
-      "idx.page_title": "Fatkhul Barri · Quantitative Data Analyst Portfolio",
-      "nav.brand": "Fatkhul Barri · Quant DA",
-      "nav.overview": "Overview",
-      "nav.cases": "Case Studies",
+      "idx.page_title": "Fatkhul Barri — Data Analyst Portfolio",
+      "nav.brand": "Fatkhul Barri",
+      "nav.cases": "Projects",
       "nav.workflow": "Approach",
       "nav.skills": "Skills",
-      "nav.credentials": "Credentials",
+      "nav.credentials": "Certificates",
       "nav.experience": "Background",
       "nav.contact": "Contact",
       "nav.download_cv_pdf": "Download CV (PDF)",
-      "hero.eyebrow": "ITS Mathematics · Reproducible Quantitative Analytics",
-      "hero.cta_cases": "Explore Case Studies",
+      "hero.cta_cases": "View Projects",
       "hero.cta_cv": "Download CV (PDF)",
-      "hero.chip_cases_val": "{n} Reproducible Case Studies",
-      "hero.chip_cases_lbl": "{kpis} audited KPIs · SQLite & Python",
-      "hero.chip_certs_val": "{n} Verified Credentials",
-      "hero.chip_certs_lbl": "Dicoding & DQLab · Public verify URLs",
-      "hero.chip_prov_lbl": "Transparent data provenance per case",
-      "hero.chip_tools_val": "{n} Analytical Stacks",
-      "hero.chip_tools_lbl": "SQL · Python · Statistical Modeling · BI",
-      "hero.prov_live": "{n} Live IDX",
-      "hero.prov_cached": "{n} Cached IDX",
-      "hero.prov_synth": "{n} Calibrated",
-      "idx.cases_kicker": "Quantitative Case Studies",
-      "idx.cases_title": "End-to-End SQL, Python & Mathematical Decision Pipelines",
-      "idx.cases_subtitle": "Every case study pairs auditable SQLite queries and deterministic Python modeling with plain-language takeaways, interactive explorers, and explicit data provenance.",
-      "idx.filter_all": "All Domains",
+      "hero.chip_cases_val": "{n} Projects",
+      "hero.chip_cases_lbl": "{kpis} computed metrics · SQL & Python",
+      "hero.chip_certs_val": "{n} Certificates",
+      "hero.chip_certs_lbl": "Dicoding & DQLab · Public links",
+      "hero.chip_prov_lbl": "Data source labeled on every project",
+      "hero.chip_tools_val": "{n} Core Tool Groups",
+      "hero.chip_tools_lbl": "SQL · Python · Spreadsheets · Charts",
+      "hero.prov_live": "{n} Real IDX",
+      "hero.prov_cached": "{n} Saved IDX",
+      "hero.prov_synth": "{n} Synthetic",
+      "idx.cases_title": "Selected Projects",
+      "idx.cases_subtitle": "Four data analysis projects built with SQLite, Python, and applied statistics. Each includes plain-language summaries, interactive simulators, SQL code, and clear notes on where the data comes from.",
+      "idx.filter_all": "All",
       "idx.filter_ecommerce": "E-Commerce",
-      "idx.filter_experimentation": "Experimentation",
+      "idx.filter_experimentation": "A/B Testing",
       "idx.filter_credit": "Credit Risk",
-      "idx.filter_finance": "Quant Finance (IDX)",
-      "idx.comp_title": "Side-by-Side Case Comparison Matrix",
-      "idx.comp_hint": "Scan scope, core math, headline KPI, and data provenance in 10 seconds",
-      "idx.comp_col_case": "Case Study",
-      "idx.comp_col_domain": "Domain",
-      "idx.comp_col_math": "Core Quantitative Methods",
-      "idx.comp_col_kpi": "Headline Verified KPI",
-      "idx.comp_col_source": "Data Provenance",
-      "idx.workflow_kicker": "Analytical Framework",
-      "idx.workflow_title": "How I Turn Raw Data & Mathematics Into Clear Business Decisions",
-      "idx.workflow_subtitle": "A disciplined four-stage process built for both executive clarity and technical reproducibility.",
-      "idx.skills_kicker": "Mathematics to Execution",
-      "idx.skills_title": "Quantitative Skill Matrix",
-      "idx.skills_subtitle": "Connecting Mathematics theory at ITS directly to SQL engineering, statistical inference, optimization, and executive BI.",
-      "idx.certs_kicker": "Verified Training",
-      "idx.certs_title": "Data, SQL, Python & Finance Credentials",
-      "idx.certs_subtitle": "Filter verified credentials by analytical discipline, inspect certificate previews, or open each issuer verification URL directly.",
+      "idx.filter_finance": "IDX Stocks",
+      "idx.comp_title": "Quick Project Comparison",
+      "idx.comp_hint": "Compare topic, methods, main result, and data source at a glance",
+      "idx.comp_col_case": "Project",
+      "idx.comp_col_domain": "Topic",
+      "idx.comp_col_math": "Main Methods",
+      "idx.comp_col_kpi": "Key Result",
+      "idx.comp_col_source": "Data Source",
+      "idx.workflow_title": "How I Work",
+      "idx.workflow_subtitle": "The four steps I follow on every dataset, from clarifying the question to explaining the trade-offs.",
+      "idx.skills_title": "Skills & Tools",
+      "idx.skills_subtitle": "How my Mathematics coursework at ITS connects to the SQL, Python, and reporting tools I use day to day.",
+      "idx.skills_math_col": "Mathematics & Methods",
+      "idx.skills_tools_col": "Tools & Software",
+      "idx.certs_title": "Certificates",
+      "idx.certs_subtitle": "Completed courses and bootcamps in SQL, Python, Excel, data science, and finance, each with an official verification link.",
       "cert.cat_all": "All",
       "cert.cat_data": "Data Science",
       "cert.cat_sql": "SQL",
@@ -61,70 +57,64 @@
       "cert.cat_other": "Soft Skills",
       "cert.prev": "Prev",
       "cert.next": "Next",
-      "cert.esc_hint": "Use ←/→ or Esc",
-      "idx.exp_kicker": "Background & Leadership",
-      "idx.exp_title": "Academic Foundation & Organizational Experience",
-      "idx.exp_subtitle": "Formal mathematical coursework at Institut Teknologi Sepuluh Nopember (ITS) alongside cross-functional campus technical and media execution.",
-      "idx.edu_kicker": "Academic Foundation",
-      "idx.edu_prior": "Prior Education: ",
-      "idx.contact_kicker": "Public Channels",
-      "idx.contact_title": "Connect & Inspect Source Repositories",
-      "idx.contact_subtitle": "Reach out for Data Analyst internships, quantitative product analytics, risk modeling, or collaborative research.",
-      "contact.cv_label": "Curriculum Vitae",
-      "contact.cv_value": "Download PDF CV",
-      "footer.brand": "Fatkhul Barri · Quantitative Data Analyst Portfolio",
-      "footer.generated": "Pipeline Bundle Verified: ",
-      "footer.creative_mode": "Creative Mode: Persona 3 Reload Portfolio →",
-      "idx.load_error_title": "Unable to load portfolio data"
+      "cert.esc_hint": "←/→ or Esc",
+      "idx.exp_title": "Education & Campus Activities",
+      "idx.exp_subtitle": "Academic background in Mathematics at ITS alongside campus IT, event, and media roles.",
+      "idx.edu_kicker": "Education",
+      "idx.edu_prior": "High School: ",
+      "idx.contact_title": "Contact",
+      "idx.contact_subtitle": "Feel free to reach out for Data Analyst / BI internships, project discussions, or to browse my code repositories.",
+      "contact.cv_label": "CV",
+      "contact.cv_value": "Download PDF",
+      "footer.brand": "Fatkhul Barri · Data Analyst Portfolio",
+      "footer.generated": "Updated: ",
+      "footer.creative_mode": "Creative Portfolio (Persona 3 Style) →",
+      "idx.load_error_title": "Could not load portfolio data"
     },
     id: {
-      "idx.page_title": "Fatkhul Barri · Portofolio Quantitative Data Analyst",
-      "nav.brand": "Fatkhul Barri · Quant DA",
-      "nav.overview": "Ringkasan",
-      "nav.cases": "Studi Kasus",
-      "nav.workflow": "Alur Kerja",
+      "idx.page_title": "Fatkhul Barri — Portofolio Data Analyst",
+      "nav.brand": "Fatkhul Barri",
+      "nav.cases": "Proyek",
+      "nav.workflow": "Cara Kerja",
       "nav.skills": "Keahlian",
-      "nav.credentials": "Sertifikasi",
-      "nav.experience": "Latar Belakang",
+      "nav.credentials": "Sertifikat",
+      "nav.experience": "Pendidikan",
       "nav.contact": "Kontak",
       "nav.download_cv_pdf": "Unduh CV (PDF)",
-      "hero.eyebrow": "Matematika ITS · Analitik Kuantitatif Reproduksibel",
-      "hero.cta_cases": "Jelajahi Studi Kasus",
+      "hero.cta_cases": "Lihat Proyek",
       "hero.cta_cv": "Unduh CV (PDF)",
-      "hero.chip_cases_val": "{n} Studi Kasus Reproduksibel",
-      "hero.chip_cases_lbl": "{kpis} KPI teraudit · SQLite & Python",
-      "hero.chip_certs_val": "{n} Sertifikasi Terverifikasi",
-      "hero.chip_certs_lbl": "Dicoding & DQLab · Tautan verifikasi publik",
-      "hero.chip_prov_lbl": "Asal-usul data transparan per kasus",
-      "hero.chip_tools_val": "{n} Stack Analitik",
-      "hero.chip_tools_lbl": "SQL · Python · Pemodelan Statistik · BI",
-      "hero.prov_live": "{n} Data IDX Nyata",
-      "hero.prov_cached": "{n} Snapshot IDX",
-      "hero.prov_synth": "{n} Benchmark Terkalibrasi",
-      "idx.cases_kicker": "Studi Kasus Kuantitatif",
-      "idx.cases_title": "Pipeline SQL, Python & Pemodelan Keputusan Bisnis End-to-End",
-      "idx.cases_subtitle": "Setiap studi kasus memadukan kueri SQLite teraudit dan pemodelan Python deterministik dengan ringkasan awam, eksplorer interaktif, dan transparansi asal data.",
-      "idx.filter_all": "Semua Domain",
+      "hero.chip_cases_val": "{n} Proyek",
+      "hero.chip_cases_lbl": "{kpis} angka hasil hitung · SQL & Python",
+      "hero.chip_certs_val": "{n} Sertifikat",
+      "hero.chip_certs_lbl": "Dicoding & DQLab · Link verifikasi resmi",
+      "hero.chip_prov_lbl": "Sumber data ditulis terbuka di tiap proyek",
+      "hero.chip_tools_val": "{n} Kelompok Alat",
+      "hero.chip_tools_lbl": "SQL · Python · Spreadsheet · Grafik",
+      "hero.prov_live": "{n} Data IDX Asli",
+      "hero.prov_cached": "{n} Data IDX Tersimpan",
+      "hero.prov_synth": "{n} Data Sintetis",
+      "idx.cases_title": "Proyek Analisis Data",
+      "idx.cases_subtitle": "Empat proyek analisis data yang saya kerjakan dengan SQLite, Python, dan statistika terapan. Tiap proyek berisi ringkasan singkat, simulasi interaktif, kode SQL, dan keterangan jujur soal sumber datanya.",
+      "idx.filter_all": "Semua",
       "idx.filter_ecommerce": "E-Commerce",
-      "idx.filter_experimentation": "Eksperimen Produk",
+      "idx.filter_experimentation": "A/B Testing",
       "idx.filter_credit": "Risiko Kredit",
-      "idx.filter_finance": "Keuangan Kuantitatif (IDX)",
-      "idx.comp_title": "Matriks Perbandingan 4 Studi Kasus",
-      "idx.comp_hint": "Pindai domain, metode inti, KPI utama, dan sumber data dalam 10 detik",
-      "idx.comp_col_case": "Studi Kasus",
-      "idx.comp_col_domain": "Domain",
-      "idx.comp_col_math": "Metode Kuantitatif Inti",
-      "idx.comp_col_kpi": "KPI Utama Terverifikasi",
+      "idx.filter_finance": "Saham IDX",
+      "idx.comp_title": "Ringkasan Perbandingan Proyek",
+      "idx.comp_hint": "Lihat topik, metode utama, hasil kunci, dan asal data secara sekilas",
+      "idx.comp_col_case": "Proyek",
+      "idx.comp_col_domain": "Topik",
+      "idx.comp_col_math": "Metode Utama",
+      "idx.comp_col_kpi": "Hasil Utama",
       "idx.comp_col_source": "Asal Data",
-      "idx.workflow_kicker": "Kerangka Kerja Analitik",
-      "idx.workflow_title": "Cara Saya Mengubah Data Mentah & Matematika Menjadi Keputusan Bisnis",
-      "idx.workflow_subtitle": "Proses empat tahap yang terstruktur agar tajam secara teknis sekaligus mudah dipahami pemangku kepentingan.",
-      "idx.skills_kicker": "Matematika ke Eksekusi",
-      "idx.skills_title": "Matriks Keahlian Kuantitatif",
-      "idx.skills_subtitle": "Menghubungkan fondasi Matematika di ITS langsung dengan rekayasa SQL, inferensi statistik, optimasi, dan pelaporan BI.",
-      "idx.certs_kicker": "Pelatihan Terverifikasi",
-      "idx.certs_title": "Sertifikasi Data, SQL, Python & Keuangan",
-      "idx.certs_subtitle": "Saring sertifikasi berdasarkan disiplin analitik, pratinjau dokumen langsung, atau buka tautan verifikasi resmi penerbit.",
+      "idx.workflow_title": "Cara Kerja",
+      "idx.workflow_subtitle": "Empat tahap yang biasa saya pakai saat mengolah data, mulai dari merumuskan masalah sampai menyusun saran aksi.",
+      "idx.skills_title": "Keahlian & Alat",
+      "idx.skills_subtitle": "Materi Matematika yang saya pelajari di ITS dan alat SQL, Python, serta pelaporan yang saya gunakan sehari-hari.",
+      "idx.skills_math_col": "Matematika & Metode",
+      "idx.skills_tools_col": "Alat & Software",
+      "idx.certs_title": "Sertifikat",
+      "idx.certs_subtitle": "Pelatihan dan bootcamp SQL, Python, Excel, data science, serta literasi keuangan lengkap dengan tautan verifikasi resminya.",
       "cert.cat_all": "Semua",
       "cert.cat_data": "Data Science",
       "cert.cat_sql": "SQL",
@@ -134,21 +124,19 @@
       "cert.cat_other": "Soft Skills",
       "cert.prev": "Sebelumnya",
       "cert.next": "Berikutnya",
-      "cert.esc_hint": "Gunakan ←/→ atau Esc",
-      "idx.exp_kicker": "Latar Belakang & Organisasi",
-      "idx.exp_title": "Fondasi Akademik & Pengalaman Organisasi",
-      "idx.exp_subtitle": "Perkuliahan Matematika formal di Institut Teknologi Sepuluh Nopember (ITS) dipadukan eksekusi teknis dan media lintas tim.",
-      "idx.edu_kicker": "Fondasi Akademik",
-      "idx.edu_prior": "Pendidikan Sebelumnya: ",
-      "idx.contact_kicker": "Kanal Publik",
-      "idx.contact_title": "Terhubung & Tinjau Repositori Kode",
-      "idx.contact_subtitle": "Hubungi saya untuk peluang magang Data Analyst / BI, analitik produk kuantitatif, pemodelan risiko, atau kolaborasi riset.",
-      "contact.cv_label": "Curriculum Vitae",
-      "contact.cv_value": "Unduh CV (PDF)",
-      "footer.brand": "Fatkhul Barri · Portofolio Quantitative Data Analyst",
-      "footer.generated": "Bundle Pipeline Terverifikasi: ",
-      "footer.creative_mode": "Mode Kreatif: Portofolio Persona 3 Reload →",
-      "idx.load_error_title": "Gagal memuat data portofolio"
+      "cert.esc_hint": "←/→ atau Esc",
+      "idx.exp_title": "Pendidikan & Aktivitas Kampus",
+      "idx.exp_subtitle": "Latar belakang perkuliahan Matematika di ITS dan pengalaman kepanitiaan di bidang IT, acara, serta media.",
+      "idx.edu_kicker": "Pendidikan",
+      "idx.edu_prior": "SMA: ",
+      "idx.contact_title": "Kontak",
+      "idx.contact_subtitle": "Silakan hubungi saya untuk kesempatan magang Data Analyst / BI, diskusi proyek, atau melihat kode saya di GitHub dan Kaggle.",
+      "contact.cv_label": "CV",
+      "contact.cv_value": "Unduh PDF",
+      "footer.brand": "Fatkhul Barri · Portofolio Data Analyst",
+      "footer.generated": "Diperbarui: ",
+      "footer.creative_mode": "Portofolio Kreatif (Gaya Persona 3) →",
+      "idx.load_error_title": "Data portofolio gagal dimuat"
     }
   };
 
@@ -235,7 +223,7 @@
     const avatar = document.getElementById("hero-avatar");
     if (avatar && profile.avatar) {
       avatar.setAttribute("src", profile.avatar);
-      avatar.setAttribute("alt", (profile.name || "Analyst") + " portrait");
+      avatar.setAttribute("alt", (profile.name || "Fatkhul Barri") + " portrait");
     }
 
     const cvTargets = [
@@ -264,7 +252,7 @@
     if (liveIdxCount > 0) provenanceParts.push(t("hero.prov_live", { n: liveIdxCount }));
     if (cachedIdxCount > 0) provenanceParts.push(t("hero.prov_cached", { n: cachedIdxCount }));
     if (syntheticCount > 0) provenanceParts.push(t("hero.prov_synth", { n: syntheticCount }));
-    const provenanceSummary = provenanceParts.join(" + ") || "Verified Provenance";
+    const provenanceSummary = provenanceParts.join(" + ") || "Verified";
 
     const chips = [
       {
@@ -312,16 +300,7 @@
         L.createEl("article", {
           className: "workflow-step",
           children: [
-            L.createEl("div", {
-              className: "workflow-step-head",
-              children: [
-                L.createEl("span", { className: "workflow-step-num", text: step.index }),
-                L.createEl("span", {
-                  className: "workflow-step-icon",
-                  children: [L.createSvgIcon(step.icon || "target")]
-                })
-              ]
-            }),
+            L.createEl("span", { className: "workflow-step-num", text: step.index }),
             L.createEl("h3", { text: step.title }),
             L.createEl("p", { text: step.detail })
           ]
@@ -383,10 +362,7 @@
       filteredCases.forEach(function (cs) {
         const prov = L.getProvenanceInfo(cs);
         const loc = getLocalizedCase(cs);
-        const methodsRow = L.createEl("div", { className: "tag-row" });
-        (cs.math_methods || []).slice(0, 4).forEach(function (method) {
-          methodsRow.appendChild(L.createEl("span", { className: "method-pill", text: method }));
-        });
+        const detailHref = withLang("case-study.html?id=" + encodeURIComponent(cs.slug));
 
         const kpisRow = L.createEl("div", { className: "case-card-kpis" });
         (cs.kpis || []).slice(0, 2).forEach(function (kpi, idx) {
@@ -417,9 +393,8 @@
           ]
         });
 
-        const detailHref = withLang("case-study.html?id=" + encodeURIComponent(cs.slug));
         const ctaLink = L.createEl("a", {
-          className: "btn btn-primary btn-sm",
+          className: "case-read-link",
           attrs: { href: detailHref },
           children: [
             L.createEl("span", { text: t("common.read_case") }),
@@ -427,8 +402,8 @@
           ]
         });
 
-        const card = L.createEl("article", {
-          className: "surface-card case-card",
+        const copyCol = L.createEl("div", {
+          className: "case-card-copy",
           children: [
             L.createEl("div", {
               className: "case-card-top",
@@ -437,27 +412,30 @@
                   className: "case-num-domain",
                   children: [
                     L.createEl("span", { className: "case-number", text: cs.number }),
+                    L.createEl("span", { text: "·" }),
                     L.createEl("span", { className: "case-domain", text: loc.domain })
                   ]
                 }),
                 L.createEl("span", {
                   className: "provenance-badge " + prov.toneClass,
-                  children: [
-                    L.createSvgIcon("shield"),
-                    L.createEl("span", { text: prov.badgeText })
-                  ]
+                  text: prov.badgeText
                 })
               ]
             }),
-            L.createEl("div", {
-              children: [
-                L.createEl("h3", { className: "case-card-title", text: loc.title }),
-                L.createEl("p", { className: "case-card-subtitle", text: loc.subtitle })
-              ]
+            L.createEl("h3", {
+              className: "case-card-title",
+              children: [L.createEl("a", { attrs: { href: detailHref }, text: loc.title })]
             }),
-            methodsRow,
+            L.createEl("p", { className: "case-card-subtitle", text: loc.subtitle }),
+            L.createEl("div", {
+              className: "case-methods-line",
+              text: (cs.math_methods || []).slice(0, 3).map(function (m) {
+                return (global.PortfolioI18n && global.PortfolioI18n.localizeMethodLabel)
+                  ? global.PortfolioI18n.localizeMethodLabel(m, getLang())
+                  : m;
+              }).join(" · ")
+            }),
             kpisRow,
-            chartBox,
             L.createEl("div", {
               className: "case-card-footer",
               children: [
@@ -470,7 +448,13 @@
             })
           ]
         });
-        grid.appendChild(card);
+
+        grid.appendChild(
+          L.createEl("article", {
+            className: "case-card",
+            children: [copyCol, chartBox]
+          })
+        );
       });
     }
 
@@ -507,7 +491,11 @@
               L.createEl("td", { text: loc.domain }),
               L.createEl("td", {
                 className: "comp-methods-cell",
-                text: (cs.math_methods || []).slice(0, 3).join(" · ")
+                text: (cs.math_methods || []).slice(0, 3).map(function (m) {
+                  return (global.PortfolioI18n && global.PortfolioI18n.localizeMethodLabel)
+                    ? global.PortfolioI18n.localizeMethodLabel(m, getLang())
+                    : m;
+                }).join(" · ")
               }),
               L.createEl("td", {
                 className: "comp-kpi-cell",
@@ -584,18 +572,12 @@
         (locItem.concepts || item.concepts || []).forEach(function (c) {
           conceptList.appendChild(L.createEl("li", { text: c }));
         });
-        const toolsRow = L.createEl("div", { className: "tag-row" });
-        (item.applied_tools || []).forEach(function (tool) {
-          const shortName = String(tool).split("—")[0].trim();
-          toolsRow.appendChild(L.createEl("span", { className: "method-pill", text: shortName }));
-        });
         foundationsGrid.appendChild(
           L.createEl("article", {
-            className: "surface-card skill-card",
+            className: "skill-card",
             children: [
-              L.createEl("h3", { className: "skill-card-title", text: locItem.foundation || item.foundation }),
+              L.createEl("h4", { className: "skill-card-title", text: locItem.foundation || item.foundation }),
               conceptList,
-              toolsRow,
               L.createEl("p", { className: "skill-app-note", text: locItem.business_application || item.business_application })
             ]
           })
@@ -609,10 +591,10 @@
         const locTool = (localizedSkills && localizedSkills.tools && localizedSkills.tools[idx]) || tool;
         toolsGrid.appendChild(
           L.createEl("article", {
-            className: "surface-card tool-card",
+            className: "tool-card",
             children: [
               L.createEl("div", { className: "tool-category", text: locTool.category || tool.category }),
-              L.createEl("h3", { className: "tool-name", text: locTool.name || tool.name }),
+              L.createEl("h4", { className: "tool-name", text: locTool.name || tool.name }),
               L.createEl("p", { className: "tool-details", text: locTool.details || tool.details })
             ]
           })
@@ -789,7 +771,12 @@
                   L.createEl("div", {
                     className: "cert-meta-row",
                     children: [
-                      L.createEl("span", { className: "cert-tag", text: cert.tag_label }),
+                      L.createEl("span", {
+                        className: "cert-tag",
+                        text: (global.PortfolioI18n && global.PortfolioI18n.localizeCertTag)
+                          ? global.PortfolioI18n.localizeCertTag(cert.tag_label, getLang())
+                          : cert.tag_label
+                      }),
                       L.createEl("span", { className: "cert-issuer-year", text: cert.issuer + " · " + cert.year })
                     ]
                   }),
@@ -870,11 +857,16 @@
         });
         expGrid.appendChild(
           L.createEl("article", {
-            className: "surface-card exp-card",
+            className: "exp-card",
             children: [
-              L.createEl("h3", { className: "exp-role", text: locItem.role || item.role }),
+              L.createEl("div", {
+                className: "exp-head-row",
+                children: [
+                  L.createEl("h3", { className: "exp-role", text: locItem.role || item.role }),
+                  L.createEl("span", { className: "exp-period", text: locItem.period || item.period })
+                ]
+              }),
               L.createEl("p", { className: "exp-org", text: item.organization }),
-              L.createEl("p", { className: "exp-period", text: locItem.period || item.period }),
               list
             ]
           })
@@ -948,7 +940,7 @@
         }
         grid.appendChild(
           L.createEl("a", {
-            className: "surface-card contact-card",
+            className: "contact-card",
             attrs: attrs,
             children: [
               L.createEl("span", { className: "contact-label", text: item.label }),
@@ -961,7 +953,7 @@
 
     const genEl = document.getElementById("footer-generated-at");
     if (genEl && data.generated_at) {
-      L.setText(genEl, t("footer.generated") + data.generated_at);
+      L.setText(genEl, t("footer.generated") + String(data.generated_at).slice(0, 10));
     }
 
     const creativeLink = document.getElementById("footer-creative-link");

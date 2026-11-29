@@ -230,19 +230,19 @@
    */
   function getChartPalette() {
     return {
-      inkPrimary: getCssVar("--ink-primary", "#031F64"),
-      inkSecondary: getCssVar("--ink-secondary", "#243B6B"),
-      inkMuted: getCssVar("--ink-muted", "#52678F"),
+      inkPrimary: getCssVar("--ink-primary", "#111827"),
+      inkSecondary: getCssVar("--ink-secondary", "#374151"),
+      inkMuted: getCssVar("--ink-muted", "#6B7280"),
       bgSurface: getCssVar("--bg-surface", "#FFFFFF"),
-      bgCanvas: getCssVar("--bg-canvas", "#F5F8FF"),
-      borderStrong: getCssVar("--border-strong", "#B4C9EC"),
-      grid: getCssVar("--chart-grid", "rgba(3, 31, 100, 0.08)"),
+      bgCanvas: getCssVar("--bg-canvas", "#FFFFFF"),
+      borderStrong: getCssVar("--border-strong", "#CBD5E1"),
+      grid: getCssVar("--chart-grid", "rgba(17, 24, 39, 0.07)"),
       chart1: getCssVar("--chart-1", "#015FCC"),
-      chart2: getCssVar("--chart-2", "#0EA5E9"),
-      chart3: getCssVar("--chart-3", "#D97706"),
-      chart4: getCssVar("--chart-4", "#E11D48"),
-      fontSans: getCssVar("--font-sans", "'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif"),
-      fontMono: getCssVar("--font-mono", "'JetBrains Mono', Consolas, monospace")
+      chart2: getCssVar("--chart-2", "#4B83D8"),
+      chart3: getCssVar("--chart-3", "#B4690E"),
+      chart4: getCssVar("--chart-4", "#B91C1C"),
+      fontSans: getCssVar("--font-sans", "'IBM Plex Sans', system-ui, sans-serif"),
+      fontMono: getCssVar("--font-mono", "'IBM Plex Mono', Consolas, monospace")
     };
   }
 
