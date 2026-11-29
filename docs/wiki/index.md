@@ -16,6 +16,11 @@ On 2026-11-28 (Task 1 foundation following base commit `ef6c3c3`), this Chief-of
 - [architecture.md](architecture.md) — Implemented schema validation foundation (`pipelines/common/schema.py`) and planned 4-case pipeline + dual-mode Chart.js frontend architecture as of 2026-11-28.
 - [coding-standards.md](coding-standards.md) — Dated summary of `CODING_STANDARDS.md` and the 5 Review Focus automated invariants established on 2026-11-28.
 
+## Implementation & QA Closure Updates (On 2026-11-29)
+- **On 2026-11-29, Tasks 3–9 full implementation & QA closure completed:** All 4 quantitative pipelines (`pipelines/case1_ecommerce_cohort/` through `case4_idx_markowitz/`), the unified dual-mode bundle builder (`pipelines/run_all.py`), the Editorial Quantitative Clean static web application (`index.html`, `case-study.html`, `css/{tokens,styles}.css`, `js/{data-loader,charts,app,case-viewer}.js`, `js/vendor/chart.umd.min.js`), and automated verification (`33` pytest checks + `tests/test_web_smoke.mjs`) were completed, verified after the final QA fix wave, and closed cleanly.
+- **On 2026-11-29, [architecture.md](architecture.md) was updated:** Marked the 2026-11-28 planned scope as superseded and added **Implemented Full Pipeline & Frontend Architecture (Verified 2026-11-29, Tasks 3–9)** documenting implemented modules, binary64 IDX snapshot roundtrip, dual-mode `http://`/`file://` portability, `?id=`/`?case=` routing, and the `../folder 1/index.html` standalone deployment note.
+- **On 2026-11-29, [decisions.md](decisions.md) was updated:** Added **2026-11-29 — Tasks 3–9 Completion Rulings, QA Fixes & Chief-of-Staff Retrospective** recording commits `e17173c` through `a56195d`, the final QA layout/chart/routing/privacy fixes, and the 4-part Chief-of-Staff retrospective (including the monthly `/schedule` maintenance recommendation).
+
 ## Related Primary Documents (As of 2026-11-28)
 - On 2026-11-28, pit-of-success rules were documented in [../../CODING_STANDARDS.md](../../CODING_STANDARDS.md).
 - On 2026-11-28, the full portfolio specification was recorded in [../specs/2026-11-28-math-data-analyst-portfolio-spec.md](../specs/2026-11-28-math-data-analyst-portfolio-spec.md).

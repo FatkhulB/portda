@@ -84,6 +84,13 @@
     const defaults = {
       responsive: true,
       maintainAspectRatio: false,
+      transitions: {
+        resize: {
+          animation: {
+            duration: 0
+          }
+        }
+      },
       interaction: {
         mode: "index",
         intersect: false
@@ -697,25 +704,54 @@
         const pt = meta.data[safeIdx];
         const ctx = chart.ctx;
         const area = chart.chartArea;
+        if (!area) return;
+
+        const text = "PD <= " + profit.cutoffs_pct[safeIdx].toFixed(2) + "%";
+        const pillH = 18;
+        const pillY = area.top + 4;
+        const lineTopY = area.top + 22;
+        const padX = 7;
+
         ctx.save();
+        ctx.font = "600 11px " + palette.fontMono;
+        const textW = ctx.measureText(text).width;
+        const pillW = Math.ceil(textW + padX * 2);
+        const minX = area.left + 4;
+        const maxX = Math.max(minX, area.right - pillW - 4);
+        const pillX = Math.max(minX, Math.min(maxX, Math.round(pt.x - pillW / 2)));
+
         ctx.beginPath();
         ctx.setLineDash([5, 4]);
         ctx.strokeStyle = palette.chart3;
         ctx.lineWidth = 1.8;
-        ctx.moveTo(pt.x, area.top);
+        ctx.moveTo(pt.x, lineTopY);
         ctx.lineTo(pt.x, area.bottom);
         ctx.stroke();
         ctx.setLineDash([]);
+
+        ctx.fillStyle = withAlpha(palette.bgSurface, 0.94);
+        ctx.strokeStyle = palette.chart3;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (typeof ctx.roundRect === "function") {
+          ctx.roundRect(pillX, pillY, pillW, pillH, 4);
+        } else {
+          ctx.rect(pillX, pillY, pillW, pillH);
+        }
+        ctx.fill();
+        ctx.stroke();
+
         ctx.fillStyle = palette.chart3;
-        ctx.font = "600 11px " + palette.fontMono;
-        const text = "PD <= " + profit.cutoffs_pct[safeIdx].toFixed(2) + "%";
-        const textW = ctx.measureText(text).width;
-        const labelX = pt.x + textW + 12 > area.right ? pt.x - textW - 8 : pt.x + 6;
-        ctx.fillText(text, labelX, area.top + 14);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, pillX + pillW / 2, pillY + pillH / 2 + 0.5);
         ctx.restore();
       }
     };
 
+    const scales = baseScales(palette, "Approval PD Cutoff (%)", "Holdout Profit (Rp Million)", {
+      y: { grace: "16%" }
+    });
     const chartOverrides = {
       plugins: {
         tooltip: {
@@ -732,7 +768,7 @@
           }
         }
       },
-      scales: baseScales(palette, "Approval PD Cutoff (%)", "Holdout Profit (Rp Million)")
+      scales: scales
     };
     if (optsObj.animation === false) {
       chartOverrides.animation = false;

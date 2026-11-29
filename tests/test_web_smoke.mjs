@@ -240,11 +240,12 @@ function checkPrivacyAcrossRepo() {
     path.join(REPO_ROOT, "index.html"),
     path.join(REPO_ROOT, "case-study.html"),
     path.join(REPO_ROOT, "README.md"),
+    path.join(REPO_ROOT, "CODING_STANDARDS.md"),
     ...walkFiles(path.join(REPO_ROOT, "css")),
     ...walkFiles(path.join(REPO_ROOT, "js"), (_full, name, isDir) => !(isDir && name === "vendor")),
     ...walkFiles(
       path.join(REPO_ROOT, "data"),
-      (_full, name, isDir) => !isDir && (name.endsWith(".json") || name.endsWith(".js"))
+      (_full, name, isDir) => !isDir && (name.endsWith(".json") || name.endsWith(".js") || name.endsWith(".csv"))
     ),
     ...walkFiles(path.join(REPO_ROOT, "docs")),
     ...walkFiles(path.join(REPO_ROOT, "pipelines"), (full, name, isDir) => {
@@ -253,7 +254,17 @@ function checkPrivacyAcrossRepo() {
     }),
   ];
 
-  assert.ok(scanTargets.length >= 20, `Privacy scan collected unexpectedly few files: ${scanTargets.length}`);
+  assert.ok(scanTargets.length >= 25, `Privacy scan collected unexpectedly few files: ${scanTargets.length}`);
+  assert.equal(
+    scanTargets.some((p) => path.basename(p) === "CODING_STANDARDS.md"),
+    true,
+    "Privacy scan must include CODING_STANDARDS.md"
+  );
+  assert.equal(
+    scanTargets.some((p) => path.basename(p) === "idx_prices_snapshot.csv"),
+    true,
+    "Privacy scan must include data/*.csv files"
+  );
 
   for (const filePath of scanTargets) {
     const content = fs.readFileSync(filePath, "utf8");
@@ -379,6 +390,30 @@ function checkInteractiveMarkersAndJsSyntax() {
   assert.match(caseViewerJs, /id\s*:\s*["']cutoff-slider["']/, "js/case-viewer.js missing #cutoff-slider control");
   assert.match(caseViewerJs, /for\s*:\s*["']cutoff-slider["']/, "js/case-viewer.js missing label for #cutoff-slider");
   assert.match(caseViewerJs, /sliderInput\.addEventListener\(\s*["']input["']/, "js/case-viewer.js missing input listener on cutoff slider");
+
+  // Query string routing supports both ?id= and ?case= alias.
+  assert.match(
+    caseViewerJs,
+    /params\.get\(\s*["']id["']\s*\)\s*\|\|\s*params\.get\(\s*["']case["']\s*\)/,
+    "js/case-viewer.js must resolve ?id= and ?case= query aliases"
+  );
+
+  // Chart.js immediate resize snap and Case 3 profit headroom + theme-aware pill marker.
+  assert.match(
+    chartsJs,
+    /transitions\s*:\s*\{\s*resize\s*:\s*\{\s*animation\s*:\s*\{\s*duration\s*:\s*0\s*\}\s*\}\s*\}/,
+    "js/charts.js baseOptions missing instant resize transition"
+  );
+  assert.match(
+    chartsJs,
+    /grace\s*:\s*["']16%["']/,
+    "js/charts.js renderCase3ProfitCurve missing y-axis 16% grace headroom"
+  );
+  assert.match(
+    chartsJs,
+    /withAlpha\(\s*palette\.bgSurface\s*,\s*0\.94\s*\)/,
+    "js/charts.js renderCase3ProfitCurve missing surface-backed cutoff pill"
+  );
 }
 
 function main() {

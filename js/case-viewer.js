@@ -1221,7 +1221,7 @@
       .then(function (data) {
         const cases = Array.isArray(data.case_studies) ? data.case_studies : [];
         const params = new URLSearchParams(global.location ? global.location.search : "");
-        const requestedSlug = params.get("id");
+        const requestedSlug = params.get("id") || params.get("case");
         const activeCase = requestedSlug
           ? cases.find(function (c) { return c.slug === requestedSlug; })
           : cases[0];
