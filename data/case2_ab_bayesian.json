@@ -414,5 +414,192 @@
       "decision": "SHIP"
     }
   },
-  "generated_at": "2026-11-29T10:36:22Z"
+  "dashboard": {
+    "total_records": {
+      "sessions": 24000,
+      "users": 24000
+    },
+    "devices": [
+      "Mobile",
+      "Desktop"
+    ],
+    "spend_tiers": [
+      "low",
+      "mid",
+      "high"
+    ],
+    "spend_tier_bounds": {
+      "low": "<= Rp 228,000",
+      "mid": "Rp 228,000 - Rp 425,000",
+      "high": "> Rp 425,000"
+    },
+    "fact_device_tier_variant": [
+      {
+        "device": "Mobile",
+        "spend_tier": "low",
+        "variant": "Control",
+        "n": 2989,
+        "conversions": 105,
+        "conversion_rate_pct": 3.513,
+        "revenue_total_idr": 19173500.0,
+        "rev_per_session_idr": 6414.69,
+        "mean_pre_spend_idr": 136837.35,
+        "mean_latency_ms": 309.58,
+        "p95_latency_ms": 379.26
+      },
+      {
+        "device": "Mobile",
+        "spend_tier": "low",
+        "variant": "Treatment",
+        "n": 2836,
+        "conversions": 107,
+        "conversion_rate_pct": 3.773,
+        "revenue_total_idr": 20150400.0,
+        "rev_per_session_idr": 7105.22,
+        "mean_pre_spend_idr": 136687.69,
+        "mean_latency_ms": 311.98,
+        "p95_latency_ms": 381.37
+      },
+      {
+        "device": "Mobile",
+        "spend_tier": "mid",
+        "variant": "Control",
+        "n": 2673,
+        "conversions": 145,
+        "conversion_rate_pct": 5.425,
+        "revenue_total_idr": 36533500.0,
+        "rev_per_session_idr": 13667.6,
+        "mean_pre_spend_idr": 318562.49,
+        "mean_latency_ms": 310.33,
+        "p95_latency_ms": 376.42
+      },
+      {
+        "device": "Mobile",
+        "spend_tier": "mid",
+        "variant": "Treatment",
+        "n": 2679,
+        "conversions": 184,
+        "conversion_rate_pct": 6.868,
+        "revenue_total_idr": 47914900.0,
+        "rev_per_session_idr": 17885.37,
+        "mean_pre_spend_idr": 318645.38,
+        "mean_latency_ms": 310.42,
+        "p95_latency_ms": 380.88
+      },
+      {
+        "device": "Mobile",
+        "spend_tier": "high",
+        "variant": "Control",
+        "n": 2231,
+        "conversions": 419,
+        "conversion_rate_pct": 18.781,
+        "revenue_total_idr": 178439600.0,
+        "rev_per_session_idr": 79981.89,
+        "mean_pre_spend_idr": 632759.95,
+        "mean_latency_ms": 309.56,
+        "p95_latency_ms": 378.34
+      },
+      {
+        "device": "Mobile",
+        "spend_tier": "high",
+        "variant": "Treatment",
+        "n": 2216,
+        "conversions": 468,
+        "conversion_rate_pct": 21.119,
+        "revenue_total_idr": 208326200.0,
+        "rev_per_session_idr": 94010.02,
+        "mean_pre_spend_idr": 630338.83,
+        "mean_latency_ms": 310.32,
+        "p95_latency_ms": 379.26
+      },
+      {
+        "device": "Desktop",
+        "spend_tier": "low",
+        "variant": "Control",
+        "n": 1123,
+        "conversions": 67,
+        "conversion_rate_pct": 5.966,
+        "revenue_total_idr": 15481900.0,
+        "rev_per_session_idr": 13786.2,
+        "mean_pre_spend_idr": 141934.46,
+        "mean_latency_ms": 234.23,
+        "p95_latency_ms": 286.26
+      },
+      {
+        "device": "Desktop",
+        "spend_tier": "low",
+        "variant": "Treatment",
+        "n": 1044,
+        "conversions": 64,
+        "conversion_rate_pct": 6.13,
+        "revenue_total_idr": 14725200.0,
+        "rev_per_session_idr": 14104.6,
+        "mean_pre_spend_idr": 141776.67,
+        "mean_latency_ms": 235.74,
+        "p95_latency_ms": 285.58
+      },
+      {
+        "device": "Desktop",
+        "spend_tier": "mid",
+        "variant": "Control",
+        "n": 1337,
+        "conversions": 114,
+        "conversion_rate_pct": 8.527,
+        "revenue_total_idr": 33438800.0,
+        "rev_per_session_idr": 25010.32,
+        "mean_pre_spend_idr": 321891.27,
+        "mean_latency_ms": 233.77,
+        "p95_latency_ms": 288.2
+      },
+      {
+        "device": "Desktop",
+        "spend_tier": "mid",
+        "variant": "Treatment",
+        "n": 1317,
+        "conversions": 156,
+        "conversion_rate_pct": 11.845,
+        "revenue_total_idr": 47592500.0,
+        "rev_per_session_idr": 36137.05,
+        "mean_pre_spend_idr": 319060.84,
+        "mean_latency_ms": 235.76,
+        "p95_latency_ms": 289.7
+      },
+      {
+        "device": "Desktop",
+        "spend_tier": "high",
+        "variant": "Control",
+        "n": 1754,
+        "conversions": 525,
+        "conversion_rate_pct": 29.932,
+        "revenue_total_idr": 270570300.0,
+        "rev_per_session_idr": 154259.01,
+        "mean_pre_spend_idr": 716033.62,
+        "mean_latency_ms": 235.16,
+        "p95_latency_ms": 288.08
+      },
+      {
+        "device": "Desktop",
+        "spend_tier": "high",
+        "variant": "Treatment",
+        "n": 1801,
+        "conversions": 608,
+        "conversion_rate_pct": 33.759,
+        "revenue_total_idr": 310253600.0,
+        "rev_per_session_idr": 172267.41,
+        "mean_pre_spend_idr": 707758.98,
+        "mean_latency_ms": 236.09,
+        "p95_latency_ms": 289.25
+      }
+    ],
+    "guardrails": {
+      "srm_p_value": 0.167167,
+      "srm_pass": true,
+      "latency_delta_ms": 1.096,
+      "latency_limit_ms": 5.0,
+      "latency_pass": true,
+      "cuped_variance_reduction_pct": 27.77,
+      "prob_b_beats_a_pct": 100.0
+    }
+  },
+  "generated_at": "2026-11-30T15:11:10Z"
 }

@@ -30,10 +30,12 @@ const REQUIRED_FILES = [
   "js/i18n-cases-a.js",
   "js/i18n-cases-b.js",
   "js/charts.js",
+  "js/dashboard.js",
   "js/app.js",
   "js/case-viewer.js",
   "data/portfolio_data.json",
   "data/portfolio_data.js",
+  "workflows/add-bi-case-study.md",
   "README.md",
 ];
 
@@ -277,6 +279,7 @@ function checkPrivacyAcrossRepo() {
       (_full, name, isDir) => !isDir && (name.endsWith(".json") || name.endsWith(".js") || name.endsWith(".csv"))
     ),
     ...walkFiles(path.join(REPO_ROOT, "docs")),
+    ...walkFiles(path.join(REPO_ROOT, "workflows")),
     ...walkFiles(path.join(REPO_ROOT, "pipelines"), (full, name, isDir) => {
       if (isDir) return name !== "__pycache__";
       return textExtensions.has(path.extname(full).toLowerCase());
@@ -359,6 +362,12 @@ function checkJsonAndJsBundleParity() {
   const parsedJs = JSON.parse(strippedJs.slice(0, -1));
   assert.deepStrictEqual(parsedJs, parsedJson, "portfolio_data.js payload diverges from portfolio_data.json");
 
+  const jsonBytes = Buffer.byteLength(jsonText, "utf8");
+  assert.ok(
+    jsonBytes < 450 * 1024,
+    `data/portfolio_data.json exceeds 450 KB budget (${jsonBytes} bytes)`
+  );
+
   assertFiniteValues(parsedJson);
 
   const cases = parsedJson.case_studies;
@@ -379,9 +388,66 @@ function checkJsonAndJsBundleParity() {
       typeof cs.data_provenance === "string" && cs.data_provenance.trim().length > 0,
       `Missing data_provenance in case ${cs.slug}`
     );
+    checkCaseDashboardContract(cs);
   }
 
   return parsedJson;
+}
+
+/**
+ * Verify every case study includes a real, populated cross-filter `dashboard` object.
+ * @param {object} cs
+ */
+function checkCaseDashboardContract(cs) {
+  const dash = cs.dashboard;
+  assert.ok(
+    dash && typeof dash === "object" && !Array.isArray(dash) && Object.keys(dash).length > 0,
+    `Missing or empty dashboard object in case ${cs.slug}`
+  );
+  assert.ok(
+    dash.total_records && typeof dash.total_records === "object" && Object.keys(dash.total_records).length > 0,
+    `Missing dashboard.total_records in case ${cs.slug}`
+  );
+  for (const [recKey, recVal] of Object.entries(dash.total_records)) {
+    assert.ok(
+      typeof recVal === "number" && Number.isFinite(recVal) && recVal > 0,
+      `Expected positive finite dashboard.total_records.${recKey} in case ${cs.slug}`
+    );
+  }
+
+  if (cs.slug === "ecommerce-cohort-survival") {
+    assert.ok(Array.isArray(dash.channels) && dash.channels.length === 4, "Case 1 dashboard.channels must have 4 entries");
+    assert.ok(Array.isArray(dash.quarters) && dash.quarters.length === 4, "Case 1 dashboard.quarters must have 4 entries");
+    assert.ok(Array.isArray(dash.categories) && dash.categories.length === 5, "Case 1 dashboard.categories must have 5 entries");
+    assert.ok(Array.isArray(dash.fact_channel_quarter_cat) && dash.fact_channel_quarter_cat.length > 0, "Case 1 missing fact_channel_quarter_cat rows");
+    assert.ok(Array.isArray(dash.monthly_by_channel) && dash.monthly_by_channel.length > 0, "Case 1 missing monthly_by_channel rows");
+    assert.ok(Array.isArray(dash.rfm_by_channel) && dash.rfm_by_channel.length > 0, "Case 1 missing rfm_by_channel rows");
+    assert.ok(Array.isArray(dash.region_summary) && dash.region_summary.length > 0, "Case 1 missing region_summary rows");
+    assert.ok(dash.benchmarks && typeof dash.benchmarks === "object", "Case 1 missing dashboard.benchmarks");
+  } else if (cs.slug === "ab-testing-bayesian-cuped") {
+    assert.ok(Array.isArray(dash.devices) && dash.devices.length === 2, "Case 2 dashboard.devices must have 2 entries");
+    assert.ok(Array.isArray(dash.spend_tiers) && dash.spend_tiers.length === 3, "Case 2 dashboard.spend_tiers must have 3 entries");
+    assert.ok(dash.spend_tier_bounds && typeof dash.spend_tier_bounds === "object", "Case 2 missing dashboard.spend_tier_bounds");
+    assert.ok(Array.isArray(dash.fact_device_tier_variant) && dash.fact_device_tier_variant.length > 0, "Case 2 missing fact_device_tier_variant rows");
+    assert.ok(dash.guardrails && typeof dash.guardrails === "object", "Case 2 missing dashboard.guardrails");
+  } else if (cs.slug === "fintech-credit-risk-cutoff") {
+    assert.ok(Array.isArray(dash.past_due_groups) && dash.past_due_groups.length === 3, "Case 3 dashboard.past_due_groups must have 3 entries");
+    assert.ok(Array.isArray(dash.risk_bands) && dash.risk_bands.length === 3, "Case 3 dashboard.risk_bands must have 3 entries");
+    assert.ok(Array.isArray(dash.holdout_cells) && dash.holdout_cells.length > 0, "Case 3 missing holdout_cells rows");
+    assert.ok(dash.unit_economics && typeof dash.unit_economics === "object", "Case 3 missing dashboard.unit_economics");
+  } else if (cs.slug === "idx-markowitz-portfolio-risk") {
+    assert.ok(Array.isArray(dash.years) && dash.years.includes("all"), "Case 4 dashboard.years must include 'all'");
+    assert.ok(Array.isArray(dash.capital_presets_idr) && dash.capital_presets_idr.length >= 4, "Case 4 missing capital_presets_idr");
+    assert.ok(dash.yearly_strategy_metrics && dash.yearly_strategy_metrics.all, "Case 4 missing yearly_strategy_metrics.all");
+    for (const strat of ["min_variance", "max_sharpe", "equal_weight"]) {
+      assert.ok(dash.yearly_strategy_metrics.all[strat], `Case 4 missing yearly_strategy_metrics.all.${strat}`);
+    }
+    assert.ok(
+      dash.yearly_ticker_metrics && Array.isArray(dash.yearly_ticker_metrics.all) && dash.yearly_ticker_metrics.all.length === 6,
+      "Case 4 missing 6-ticker yearly_ticker_metrics.all"
+    );
+    assert.ok(Array.isArray(dash.monthly_nav_series) && dash.monthly_nav_series.length > 0, "Case 4 missing monthly_nav_series rows");
+  }
 }
 
 /**
@@ -396,6 +462,7 @@ function checkInteractiveMarkersAndJsSyntax() {
   const i18nCasesAJs = fs.readFileSync(path.join(REPO_ROOT, "js/i18n-cases-a.js"), "utf8");
   const i18nCasesBJs = fs.readFileSync(path.join(REPO_ROOT, "js/i18n-cases-b.js"), "utf8");
   const chartsJs = fs.readFileSync(path.join(REPO_ROOT, "js/charts.js"), "utf8");
+  const dashboardJs = fs.readFileSync(path.join(REPO_ROOT, "js/dashboard.js"), "utf8");
   const appJs = fs.readFileSync(path.join(REPO_ROOT, "js/app.js"), "utf8");
   const caseViewerJs = fs.readFileSync(path.join(REPO_ROOT, "js/case-viewer.js"), "utf8");
 
@@ -406,11 +473,32 @@ function checkInteractiveMarkersAndJsSyntax() {
     ["js/i18n-cases-a.js", i18nCasesAJs],
     ["js/i18n-cases-b.js", i18nCasesBJs],
     ["js/charts.js", chartsJs],
+    ["js/dashboard.js", dashboardJs],
     ["js/app.js", appJs],
     ["js/case-viewer.js", caseViewerJs],
   ]) {
     new vm.Script(src, { filename: relPath });
   }
+
+  // Verify js/dashboard.js loads cleanly in a VM context and exposes window.PortfolioDashboard API.
+  const dashboardCtx = { window: null, globalThis: null, console };
+  dashboardCtx.window = dashboardCtx;
+  dashboardCtx.globalThis = dashboardCtx;
+  vm.runInNewContext(dashboardJs, dashboardCtx, { filename: "js/dashboard.js" });
+  assert.ok(
+    dashboardCtx.PortfolioDashboard && typeof dashboardCtx.PortfolioDashboard.mount === "function",
+    "js/dashboard.js must expose window.PortfolioDashboard.mount()"
+  );
+  assert.equal(
+    typeof dashboardCtx.PortfolioDashboard.unmount,
+    "function",
+    "js/dashboard.js must expose window.PortfolioDashboard.unmount()"
+  );
+  assert.equal(
+    typeof dashboardCtx.PortfolioDashboard.getState,
+    "function",
+    "js/dashboard.js must expose window.PortfolioDashboard.getState()"
+  );
 
   // Light/Dark theme toggle & EN/ID language toggle wired on both index.html and case-study.html.
   assert.match(indexHtml, /id\s*=\s*["']theme-toggle["']/, "index.html missing #theme-toggle");
@@ -459,6 +547,79 @@ function checkInteractiveMarkersAndJsSyntax() {
     const idCase = i18nCtx.PortfolioI18n.getCaseContent(slug, "id");
     assert.ok(enCase && idCase, `Missing EN/ID case content for ${slug}`);
     assert.notEqual(idCase.title, enCase.title, `Expected translated ID title for ${slug}`);
+
+    for (const [langCode, locCase] of [
+      ["en", enCase],
+      ["id", idCase],
+    ]) {
+      assert.ok(
+        typeof locCase.card_hook === "string" && locCase.card_hook.trim().length > 0,
+        `Missing ${langCode} card_hook for ${slug}`
+      );
+      assert.ok(
+        typeof locCase.dashboard_badge === "string" && locCase.dashboard_badge.trim().length > 0,
+        `Missing ${langCode} dashboard_badge for ${slug}`
+      );
+      assert.ok(locCase.background_story && typeof locCase.background_story === "object", `Missing ${langCode} background_story for ${slug}`);
+      for (const bgKey of ["situation", "challenge", "business_impact", "objective"]) {
+        assert.ok(
+          typeof locCase.background_story[bgKey] === "string" && locCase.background_story[bgKey].trim().length > 0,
+          `Missing ${langCode} background_story.${bgKey} for ${slug}`
+        );
+      }
+      assert.ok(
+        Array.isArray(locCase.problem_questions) && locCase.problem_questions.length >= 3,
+        `Expected >=3 ${langCode} problem_questions for ${slug}`
+      );
+      for (const pq of locCase.problem_questions) {
+        assert.ok(pq.code && pq.question && pq.why_it_matters, `Incomplete ${langCode} problem_questions item in ${slug}`);
+      }
+      assert.ok(
+        Array.isArray(locCase.data_prep_steps) && locCase.data_prep_steps.length >= 3,
+        `Expected >=3 ${langCode} data_prep_steps for ${slug}`
+      );
+      for (const dp of locCase.data_prep_steps) {
+        assert.ok(dp.title && dp.detail, `Incomplete ${langCode} data_prep_steps item in ${slug}`);
+      }
+      assert.ok(
+        Array.isArray(locCase.key_findings) && locCase.key_findings.length >= 3,
+        `Expected >=3 ${langCode} key_findings for ${slug}`
+      );
+      for (const kf of locCase.key_findings) {
+        assert.ok(
+          kf.question_ref && kf.title && kf.metric_badge && kf.explanation && kf.business_meaning,
+          `Incomplete ${langCode} key_findings item in ${slug}`
+        );
+      }
+      assert.ok(
+        Array.isArray(locCase.action_plan) && locCase.action_plan.length >= 3,
+        `Expected >=3 ${langCode} action_plan items for ${slug}`
+      );
+      for (const ap of locCase.action_plan) {
+        assert.ok(
+          ap.priority && ap.title && ap.action && ap.expected_impact && ap.owner,
+          `Incomplete ${langCode} action_plan item in ${slug}`
+        );
+      }
+      assert.ok(locCase.dashboard_copy && typeof locCase.dashboard_copy === "object", `Missing ${langCode} dashboard_copy for ${slug}`);
+      assert.ok(
+        typeof locCase.dashboard_copy.subtitle === "string" && locCase.dashboard_copy.subtitle.trim().length > 0,
+        `Missing ${langCode} dashboard_copy.subtitle for ${slug}`
+      );
+      assert.ok(
+        Array.isArray(locCase.dashboard_copy.tabs) && locCase.dashboard_copy.tabs.length === 3,
+        `Expected exactly 3 ${langCode} dashboard_copy.tabs for ${slug}`
+      );
+      for (const tab of locCase.dashboard_copy.tabs) {
+        assert.ok(tab.id && tab.label && tab.desc, `Incomplete ${langCode} dashboard_copy.tabs entry in ${slug}`);
+      }
+      assert.ok(
+        locCase.dashboard_copy.filter_labels &&
+          typeof locCase.dashboard_copy.filter_labels === "object" &&
+          Object.keys(locCase.dashboard_copy.filter_labels).length > 0,
+        `Missing ${langCode} dashboard_copy.filter_labels for ${slug}`
+      );
+    }
   }
 
   // Zero B.Sc. / Bachelor of Mathematics degree labels across public web/bundle/README deliverables.
@@ -472,6 +633,7 @@ function checkInteractiveMarkersAndJsSyntax() {
     "js/i18n.js",
     "js/i18n-cases-a.js",
     "js/i18n-cases-b.js",
+    "js/dashboard.js",
     "js/app.js",
     "js/case-viewer.js",
   ]) {
@@ -482,6 +644,42 @@ function checkInteractiveMarkersAndJsSyntax() {
       `Forbidden B.Sc./Bachelor degree label detected in ${relPath}`
     );
   }
+
+  // Interactive BI Dashboard Studio, 7-part storytelling markers, and collapsed-by-default Technical Appendix.
+  const dashScriptIdx = caseHtml.search(/<script[^>]+src\s*=\s*["']js\/dashboard\.js["'][^>]*>/i);
+  const viewerScriptIdx = caseHtml.search(/<script[^>]+src\s*=\s*["']js\/case-viewer\.js["'][^>]*>/i);
+  assert.ok(dashScriptIdx !== -1, "case-study.html must load js/dashboard.js");
+  assert.ok(viewerScriptIdx !== -1, "case-study.html must load js/case-viewer.js");
+  assert.ok(
+    dashScriptIdx < viewerScriptIdx,
+    "case-study.html must load js/dashboard.js before js/case-viewer.js"
+  );
+  assert.match(caseHtml, /id\s*=\s*["']bi-dashboard-mount["']/, "case-study.html missing #bi-dashboard-mount");
+  assert.match(caseHtml, /id\s*=\s*["']case-jump-bar["']/, "case-study.html missing #case-jump-bar");
+  for (const secId of [
+    "sec-overview",
+    "sec-background",
+    "sec-data",
+    "sec-dashboard",
+    "sec-findings",
+    "sec-recommendations",
+    "sec-technical",
+  ]) {
+    assert.match(
+      caseHtml,
+      new RegExp(`id\\s*=\\s*["']${secId}["']`),
+      `case-study.html missing 7-part section #${secId}`
+    );
+  }
+  const techDetailsMatch = caseHtml.match(/<details\b[^>]*id\s*=\s*["']tech-appendix["'][^>]*>/i);
+  assert.ok(techDetailsMatch, 'case-study.html missing <details id="tech-appendix">');
+  assert.equal(
+    /\bopen(?:\s*=|\s|>)/i.test(techDetailsMatch[0]),
+    false,
+    '<details id="tech-appendix"> must be collapsed by default (no open attribute)'
+  );
+  assert.match(caseViewerJs, /PortfolioDashboard\.mount\s*\(/, "js/case-viewer.js missing PortfolioDashboard.mount wiring");
+  assert.match(dashboardJs, /id\s*:\s*["']bi-cutoff-slider["']/, "js/dashboard.js missing Case 3 #bi-cutoff-slider control");
 
   // Case 3 underwriting PD cutoff slider wired in case-study.html + js/case-viewer.js.
   assert.match(caseHtml, /id\s*=\s*["']explorer-container["']/, "case-study.html missing #explorer-container");

@@ -15,7 +15,7 @@
       "case.tldr_problem": "1. The Question",
       "case.tldr_finding": "2. What We Found",
       "case.tldr_action": "3. Suggested Action",
-      "case.context_title": "Context & Dataset",
+      "case.context_title": "Dataset Overview & Data Preparation",
       "case.problem_heading": "The Problem",
       "case.summary_heading": "Key Findings",
       "case.methodology_heading": "Step-by-Step Method",
@@ -215,7 +215,7 @@
       "case.tldr_problem": "1. Masalahnya",
       "case.tldr_finding": "2. Temuan Data",
       "case.tldr_action": "3. Saran Aksi",
-      "case.context_title": "Latar Belakang & Data",
+      "case.context_title": "Gambaran Dataset & Persiapan Data",
       "case.problem_heading": "Masalah yang Dihadapi",
       "case.summary_heading": "Ringkasan Hasil",
       "case.methodology_heading": "Langkah Analisis",
@@ -973,6 +973,181 @@
         ]
       })
     );
+  }
+
+  function renderBackgroundAndQuestions(cs, loc) {
+    const L = global.PortfolioLoader;
+    const bgWrap = document.getElementById("case-background-story");
+    if (bgWrap) {
+      L.clearEl(bgWrap);
+      const story = loc && loc.background_story;
+      if (story && typeof story === "object") {
+        const blocks = [
+          { key: "situation", label: t("case.bg_situation"), highlight: false },
+          { key: "challenge", label: t("case.bg_challenge"), highlight: false },
+          { key: "business_impact", label: t("case.bg_impact"), highlight: false },
+          { key: "objective", label: t("case.bg_objective"), highlight: true }
+        ];
+        blocks.forEach(function (blk) {
+          const text = story[blk.key];
+          if (!text) return;
+          bgWrap.appendChild(
+            L.createEl("article", {
+              className: "bg-story-card" + (blk.highlight ? " is-highlight" : ""),
+              children: [
+                L.createEl("span", { className: "bg-story-label", text: blk.label }),
+                L.createEl("p", { text: text })
+              ]
+            })
+          );
+        });
+      }
+    }
+
+    const qWrap = document.getElementById("case-problem-questions");
+    if (qWrap) {
+      L.clearEl(qWrap);
+      const questions = (loc && Array.isArray(loc.problem_questions)) ? loc.problem_questions : [];
+      questions.forEach(function (q, idx) {
+        qWrap.appendChild(
+          L.createEl("article", {
+            className: "problem-q-card",
+            children: [
+              L.createEl("span", { className: "problem-q-code", text: q.code || ("Q" + (idx + 1)) }),
+              L.createEl("div", {
+                className: "problem-q-body",
+                children: [
+                  L.createEl("p", { className: "problem-q-text", text: q.question || "" }),
+                  q.why_it_matters
+                    ? L.createEl("p", {
+                        className: "problem-q-why",
+                        text: t("case.questions_why_label") + ": " + q.why_it_matters
+                      })
+                    : null
+                ]
+              })
+            ]
+          })
+        );
+      });
+    }
+  }
+
+  function renderDataPrepSteps(loc) {
+    const L = global.PortfolioLoader;
+    const wrap = document.getElementById("case-data-prep");
+    if (!wrap) return;
+    L.clearEl(wrap);
+    const steps = (loc && Array.isArray(loc.data_prep_steps)) ? loc.data_prep_steps : [];
+    steps.forEach(function (step, idx) {
+      const numStr = String(idx + 1).padStart(2, "0");
+      wrap.appendChild(
+        L.createEl("article", {
+          className: "data-prep-card",
+          children: [
+            L.createEl("div", {
+              className: "data-prep-head",
+              children: [
+                L.createEl("span", { className: "data-prep-index", text: numStr }),
+                L.createEl("h4", { text: step.title || "" })
+              ]
+            }),
+            L.createEl("p", { text: step.detail || "" })
+          ]
+        })
+      );
+    });
+  }
+
+  function renderKeyFindings(loc) {
+    const L = global.PortfolioLoader;
+    const wrap = document.getElementById("case-findings-list");
+    if (!wrap) return;
+    L.clearEl(wrap);
+    const findings = (loc && Array.isArray(loc.key_findings)) ? loc.key_findings : [];
+    findings.forEach(function (item, idx) {
+      wrap.appendChild(
+        L.createEl("article", {
+          className: "finding-card",
+          children: [
+            L.createEl("div", {
+              className: "finding-card-top",
+              children: [
+                L.createEl("span", { className: "finding-q-ref", text: item.question_ref || ("Q" + (idx + 1)) }),
+                item.metric_badge
+                  ? L.createEl("span", { className: "finding-metric-badge", text: localizeMetric(item.metric_badge) })
+                  : null
+              ]
+            }),
+            L.createEl("h3", { className: "finding-title", text: item.title || "" }),
+            L.createEl("p", { className: "finding-explanation", text: item.explanation || "" }),
+            item.business_meaning
+              ? L.createEl("div", {
+                  className: "finding-meaning-callout",
+                  children: [
+                    L.createEl("span", { className: "finding-meaning-label", text: t("case.finding_meaning_label") }),
+                    L.createEl("p", { text: item.business_meaning })
+                  ]
+                })
+              : null
+          ]
+        })
+      );
+    });
+  }
+
+  function renderTechAppendixMeta(cs, loc) {
+    const L = global.PortfolioLoader;
+    const metaEl = document.getElementById("tech-appendix-meta");
+    if (!metaEl) return;
+    const formulas = Array.isArray(cs.math_formulation)
+      ? cs.math_formulation.length
+      : (cs.math_formulation && cs.math_formulation.equation ? 1 : 0);
+    const terms = (loc && Array.isArray(loc.glossary)) ? loc.glossary.length : 0;
+    const sql = Array.isArray(cs.sql_snippets) ? cs.sql_snippets.length : 0;
+    L.setText(metaEl, t("case.tech_appendix_meta", { formulas: formulas, terms: terms, sql: sql }));
+  }
+
+  function initJumpBarObserver() {
+    const jumpBar = document.getElementById("case-jump-bar");
+    if (!jumpBar || jumpBar.dataset.observed === "1") return;
+    jumpBar.dataset.observed = "1";
+    const links = Array.from(jumpBar.querySelectorAll(".case-jump-link[href^='#']"));
+    if (!links.length) return;
+
+    function setActiveLink(targetId) {
+      links.forEach(function (a) {
+        const match = a.getAttribute("href") === "#" + targetId;
+        a.classList.toggle("is-active", match);
+        if (match) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    }
+
+    links.forEach(function (a) {
+      a.addEventListener("click", function () {
+        const id = (a.getAttribute("href") || "").slice(1);
+        if (id) setActiveLink(id);
+      });
+    });
+
+    if (typeof global.IntersectionObserver === "function") {
+      const sectionIds = links.map(function (a) { return (a.getAttribute("href") || "").slice(1); }).filter(Boolean);
+      const observer = new global.IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting && entry.target && entry.target.id) {
+              setActiveLink(entry.target.id);
+            }
+          });
+        },
+        { rootMargin: "-25% 0px -60% 0px", threshold: 0.01 }
+      );
+      sectionIds.forEach(function (id) {
+        const sec = document.getElementById(id);
+        if (sec) observer.observe(sec);
+      });
+    }
   }
 
   function renderCaseHeaderAndNarrative(cs, loc) {
@@ -1778,11 +1953,13 @@
     return copyViaTextareaFallback(text);
   }
 
+  let sqlCopyResetTimer = null;
+  let activeSqlTextGetter = null;
+
   function renderSqlViewer(cs, state, loc) {
     const L = global.PortfolioLoader;
     const container = document.getElementById("case-sql-viewer");
     if (!container) return;
-    L.clearEl(container);
 
     const snippets = Array.isArray(cs.sql_snippets) ? cs.sql_snippets : [];
     if (!snippets.length) return;
@@ -1792,39 +1969,51 @@
       state.sqlTab = 0;
     }
 
-    let copyResetTimer = null;
-    const tabList = L.createEl("div", { className: "sql-tab-list", attrs: { role: "tablist" } });
-    const copyBtn = L.createEl("button", {
-      className: "btn btn-secondary btn-sm",
-      attrs: { type: "button" },
-      children: [L.createSvgIcon("copy"), L.createEl("span", { text: t("common.copy_sql") })]
-    });
-    const purposeText = L.createEl("span");
-    const purposeBar = L.createEl("div", {
-      className: "sql-purpose-bar",
-      children: [
-        L.createEl("span", { className: "sql-purpose-label", text: t("sql.purpose_label") }),
-        purposeText
-      ]
-    });
-    const codeEl = L.createEl("code");
-    const preEl = L.createEl("pre", { className: "sql-code-pre", children: [codeEl] });
+    let tabList = document.getElementById("case-sql-tabs");
+    let copyBtn = document.getElementById("case-sql-copy");
+    let purposeBar = document.getElementById("case-sql-purpose-bar");
+    let purposeText = document.getElementById("case-sql-note");
+    let codeEl = document.getElementById("case-sql-code");
+
+    if (!tabList || !copyBtn || !purposeBar || !purposeText || !codeEl) {
+      L.clearEl(container);
+      tabList = L.createEl("div", { className: "sql-tab-list", attrs: { id: "case-sql-tabs", role: "tablist" } });
+      copyBtn = L.createEl("button", {
+        className: "btn btn-secondary btn-sm",
+        attrs: { id: "case-sql-copy", type: "button" }
+      });
+      purposeText = L.createEl("span", { attrs: { id: "case-sql-note" } });
+      purposeBar = L.createEl("div", {
+        className: "sql-purpose-bar",
+        attrs: { id: "case-sql-purpose-bar" },
+        children: [
+          L.createEl("span", { className: "sql-purpose-label", text: t("sql.purpose_label") }),
+          purposeText
+        ]
+      });
+      codeEl = L.createEl("code", { attrs: { id: "case-sql-code" } });
+      container.appendChild(L.createEl("div", { className: "sql-tabs", children: [tabList, copyBtn] }));
+      container.appendChild(purposeBar);
+      container.appendChild(L.createEl("pre", { className: "sql-code-pre", children: [codeEl] }));
+    }
 
     function setCopyButtonState(iconName, labelText) {
       L.clearEl(copyBtn);
       copyBtn.appendChild(L.createSvgIcon(iconName));
       copyBtn.appendChild(L.createEl("span", { text: labelText }));
-      if (copyResetTimer !== null) {
-        clearTimeout(copyResetTimer);
-        copyResetTimer = null;
+      if (sqlCopyResetTimer !== null) {
+        clearTimeout(sqlCopyResetTimer);
+        sqlCopyResetTimer = null;
       }
       if (iconName !== "copy") {
-        copyResetTimer = setTimeout(function () {
-          copyResetTimer = null;
+        sqlCopyResetTimer = setTimeout(function () {
+          sqlCopyResetTimer = null;
           setCopyButtonState("copy", t("common.copy_sql"));
         }, 1800);
       }
     }
+
+    setCopyButtonState("copy", t("common.copy_sql"));
 
     function updateActiveSnippet() {
       const idx = state.sqlTab;
@@ -1845,6 +2034,7 @@
       });
     }
 
+    L.clearEl(tabList);
     snippets.forEach(function (snip, idx) {
       const guide = sqlGuides[idx] || {};
       const tabTitle = guide.title || snip.title || "Query " + (idx + 1);
@@ -1860,26 +2050,24 @@
       tabList.appendChild(btn);
     });
 
-    copyBtn.addEventListener("click", function () {
+    activeSqlTextGetter = function () {
       const current = snippets[state.sqlTab] || snippets[0];
-      const sqlText = current.sql || current.query || "";
-      copyTextSafely(sqlText)
-        .then(function () {
-          setCopyButtonState("check", t("common.copied"));
-        })
-        .catch(function () {
-          setCopyButtonState("close", t("common.copy_unavailable"));
-        });
-    });
+      return current.sql || current.query || "";
+    };
+    if (copyBtn.dataset.bound !== "1") {
+      copyBtn.dataset.bound = "1";
+      copyBtn.addEventListener("click", function () {
+        const sqlText = typeof activeSqlTextGetter === "function" ? activeSqlTextGetter() : "";
+        copyTextSafely(sqlText)
+          .then(function () {
+            setCopyButtonState("check", t("common.copied"));
+          })
+          .catch(function () {
+            setCopyButtonState("close", t("common.copy_unavailable"));
+          });
+      });
+    }
 
-    container.appendChild(
-      L.createEl("div", {
-        className: "sql-tabs",
-        children: [tabList, copyBtn]
-      })
-    );
-    container.appendChild(purposeBar);
-    container.appendChild(preEl);
     updateActiveSnippet();
   }
 
@@ -1888,12 +2076,48 @@
     const recList = document.getElementById("case-recommendations-list");
     if (recList) {
       L.clearEl(recList);
-      const recs = (loc && Array.isArray(loc.business_recommendations) && loc.business_recommendations.length)
-        ? loc.business_recommendations
-        : (activeCase.business_recommendations || []);
-      recs.forEach(function (rec) {
-        recList.appendChild(L.createEl("li", { className: "recommendation-item", text: rec }));
-      });
+      const plan = (loc && Array.isArray(loc.action_plan) && loc.action_plan.length) ? loc.action_plan : null;
+      if (plan) {
+        plan.forEach(function (item, idx) {
+          recList.appendChild(
+            L.createEl("article", {
+              className: "action-card",
+              children: [
+                L.createEl("div", {
+                  className: "action-card-top",
+                  children: [
+                    L.createEl("span", { className: "action-priority-tag", text: item.priority || ("P" + (idx + 1)) }),
+                    item.owner
+                      ? L.createEl("span", {
+                          className: "action-owner-tag",
+                          text: t("case.action_owner_label") + ": " + item.owner
+                        })
+                      : null
+                  ]
+                }),
+                L.createEl("h3", { className: "action-card-title", text: item.title || "" }),
+                L.createEl("p", { className: "action-card-body", text: item.action || "" }),
+                item.expected_impact
+                  ? L.createEl("div", {
+                      className: "action-impact-row",
+                      children: [
+                        L.createEl("span", { className: "action-impact-label", text: t("case.action_impact_label") }),
+                        L.createEl("span", { className: "action-impact-val", text: item.expected_impact })
+                      ]
+                    })
+                  : null
+              ]
+            })
+          );
+        });
+      } else {
+        const recs = (loc && Array.isArray(loc.business_recommendations) && loc.business_recommendations.length)
+          ? loc.business_recommendations
+          : (activeCase.business_recommendations || []);
+        recs.forEach(function (rec) {
+          recList.appendChild(L.createEl("div", { className: "recommendation-item", text: rec }));
+        });
+      }
     }
 
     const limWrap = document.getElementById("case-limitations");
@@ -1995,6 +2219,7 @@
 
     const explorerState = {};
     let redrawActiveCharts = null;
+    let dashboardHandle = null;
     let loadedData = null;
     let activeCase = null;
     let requestedSlug = null;
@@ -2014,24 +2239,46 @@
       const loc = getCaseContent(activeCase);
       renderCaseHeaderAndNarrative(activeCase, loc);
       renderTldrAndPipeline(activeCase, loc);
+      renderBackgroundAndQuestions(activeCase, loc);
+      renderDataPrepSteps(loc);
       renderDatasetProfile(activeCase, loc);
+      renderKeyFindings(loc);
+      renderTechAppendixMeta(activeCase, loc);
       renderSqlViewer(activeCase, explorerState, loc);
       renderRecommendationsAndFooter(loadedData, activeCase, loc);
+      initJumpBarObserver();
 
       if (C) C.destroyAllCharts();
-      if (activeCase.slug === "ecommerce-cohort-survival") {
-        redrawActiveCharts = setupCase1(activeCase, explorerState, loc);
-      } else if (activeCase.slug === "ab-testing-bayesian-cuped") {
-        redrawActiveCharts = setupCase2(activeCase, explorerState, loc);
-      } else if (activeCase.slug === "fintech-credit-risk-cutoff") {
-        redrawActiveCharts = setupCase3(activeCase, explorerState, loc);
-      } else if (activeCase.slug === "idx-markowitz-portfolio-risk") {
-        redrawActiveCharts = setupCase4(activeCase, explorerState, loc);
+      dashboardHandle = null;
+      redrawActiveCharts = null;
+
+      const biMount = document.getElementById("bi-dashboard-mount");
+      if (biMount && global.PortfolioDashboard && activeCase.dashboard) {
+        L.clearEl(document.getElementById("explorer-container"));
+        L.clearEl(document.getElementById("case-charts-grid"));
+        L.clearEl(document.getElementById("case-tables-stack"));
+        dashboardHandle = global.PortfolioDashboard.mount(biMount, activeCase, loc, {
+          state: explorerState.dashboard
+        });
+        explorerState.dashboard = global.PortfolioDashboard.getState(activeCase.slug);
+      } else {
+        if (biMount) L.clearEl(biMount);
+        if (activeCase.slug === "ecommerce-cohort-survival") {
+          redrawActiveCharts = setupCase1(activeCase, explorerState, loc);
+        } else if (activeCase.slug === "ab-testing-bayesian-cuped") {
+          redrawActiveCharts = setupCase2(activeCase, explorerState, loc);
+        } else if (activeCase.slug === "fintech-credit-risk-cutoff") {
+          redrawActiveCharts = setupCase3(activeCase, explorerState, loc);
+        } else if (activeCase.slug === "idx-markowitz-portfolio-risk") {
+          redrawActiveCharts = setupCase4(activeCase, explorerState, loc);
+        }
       }
     }
 
     L.initThemeToggle(document.getElementById("theme-toggle"), function () {
-      if (typeof redrawActiveCharts === "function") {
+      if (dashboardHandle && typeof dashboardHandle.redraw === "function") {
+        dashboardHandle.redraw({ noAnim: true });
+      } else if (typeof redrawActiveCharts === "function") {
         if (C) C.destroyAllCharts();
         redrawActiveCharts();
       }

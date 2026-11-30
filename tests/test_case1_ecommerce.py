@@ -209,3 +209,94 @@ def test_sql_snippets_and_unit_economics_tables(tmp_path: Path) -> None:
     assert len(monthly["orders"]) == 12
     assert all(val > 0 for val in monthly["revenue_idr"])
     assert all(val > 0 for val in monthly["orders"])
+
+
+def test_case1_dashboard_cross_filter_reconciliation(tmp_path: Path) -> None:
+    db_path = tmp_path / "case1.sqlite"
+    out_json = tmp_path / "case1.json"
+    db_counts = build_ecommerce_db(db_path, seed=202601)
+    payload = run_case1(db_path, out_json)
+
+    dash = payload["dashboard"]
+    assert {
+        "total_records",
+        "channels",
+        "quarters",
+        "categories",
+        "fact_channel_quarter_cat",
+        "monthly_by_channel",
+        "rfm_by_channel",
+        "region_summary",
+        "benchmarks",
+    }.issubset(dash.keys())
+
+    assert dash["total_records"]["customers"] == db_counts["customers"]
+    assert dash["total_records"]["orders"] == db_counts["orders"]
+    assert dash["total_records"]["line_items"] == db_counts["order_items"]
+    assert dash["channels"] == list(EXPECTED_CHANNELS)
+    assert dash["quarters"] == ["Q1", "Q2", "Q3", "Q4"]
+    assert len(dash["categories"]) == 5
+    assert dash["categories"] == sorted(dash["categories"])
+
+    monthly = payload["charts"]["monthly_revenue"]
+    total_completed_net_rev = sum(monthly["revenue_idr"])
+    total_completed_orders = sum(monthly["orders"])
+
+    # Fact cube reconciles cleanly with completed order net revenue.
+    facts = dash["fact_channel_quarter_cat"]
+    assert len(facts) == 4 * 4 * 5
+    required_fact_keys = {
+        "channel",
+        "quarter",
+        "category",
+        "orders",
+        "net_revenue_idr",
+        "gross_revenue_idr",
+        "discount_idr",
+        "units",
+    }
+    for row in facts:
+        assert required_fact_keys.issubset(row.keys())
+        assert row["orders"] > 0
+        assert row["units"] >= row["orders"]
+        assert row["gross_revenue_idr"] == pytest.approx(
+            row["net_revenue_idr"] + row["discount_idr"],
+            abs=0.05,
+        )
+    assert sum(row["net_revenue_idr"] for row in facts) == pytest.approx(
+        total_completed_net_rev,
+        abs=1.0,
+    )
+
+    # Monthly-by-channel reconciles month-by-month with charts.monthly_revenue.
+    mbc = dash["monthly_by_channel"]
+    assert len(mbc) == 12 * 4
+    for m_idx, month_str in enumerate(monthly["months"]):
+        m_rows = [r for r in mbc if r["month"] == month_str]
+        assert len(m_rows) == 4
+        assert sum(r["orders"] for r in m_rows) == monthly["orders"][m_idx]
+        assert sum(r["net_revenue_idr"] for r in m_rows) == pytest.approx(
+            monthly["revenue_idr"][m_idx],
+            abs=0.5,
+        )
+
+    # RFM by channel reconciles segment totals with tables.rfm_summary and total net revenue.
+    rfm_ch = dash["rfm_by_channel"]
+    assert len(rfm_ch) == 4 * 4
+    rfm_summary_map = {r["segment"]: r for r in payload["tables"]["rfm_summary"]}
+    for seg, ref_row in rfm_summary_map.items():
+        seg_rows = [r for r in rfm_ch if r["segment"] == seg]
+        assert sum(r["customers"] for r in seg_rows) == ref_row["customers"]
+    assert sum(r["revenue_idr"] for r in rfm_ch) == pytest.approx(total_completed_net_rev, abs=1.0)
+
+    # Region summary reconciles total customers, completed orders, and net revenue.
+    regions = dash["region_summary"]
+    assert len(regions) == 5 * 4
+    assert sum(r["customers"] for r in regions) == db_counts["customers"]
+    assert sum(r["orders"] for r in regions) == total_completed_orders
+    assert sum(r["net_revenue_idr"] for r in regions) == pytest.approx(total_completed_net_rev, abs=1.0)
+
+    benchmarks = dash["benchmarks"]
+    assert benchmarks["revenue_target_idr"] == 4_000_000_000.0
+    assert benchmarks["discount_cap_pct"] == 12.0
+    assert benchmarks["m6_survival_target_pct"] == 30.0

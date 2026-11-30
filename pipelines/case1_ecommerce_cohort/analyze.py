@@ -22,7 +22,11 @@ CHANNEL_CAC_IDR: dict[str, float] = {
     "Paid Social": 420_000.0,
 }
 RFM_SEGMENT_ORDER: tuple[str, ...] = ("Champions", "Loyal", "At Risk", "Hibernating")
+QUARTER_ORDER: tuple[str, ...] = ("Q1", "Q2", "Q3", "Q4")
 MONTHLY_DISCOUNT_RATE: float = 0.01
+BENCHMARK_REVENUE_TARGET_IDR: float = 4_000_000_000.0
+BENCHMARK_DISCOUNT_CAP_PCT: float = 12.0
+BENCHMARK_M6_SURVIVAL_TARGET_PCT: float = 30.0
 
 SNIPPET_TITLES: dict[str, str] = {
     "cohort_retention": "Monthly Cohort Retention Matrix (CTE + FIRST_VALUE)",
@@ -234,6 +238,266 @@ def _compute_kaplan_meier_by_channel(
     return survival_chart, ltv_by_channel
 
 
+def _build_dashboard(
+    conn: sqlite3.Connection,
+    total_customers: int,
+    total_orders: int,
+    total_completed_orders: int,
+) -> dict[str, Any]:
+    """Compute cross-filterable BI dashboard cubes strictly from SQLite tables."""
+    total_line_items = int(conn.execute("SELECT COUNT(*) FROM order_items").fetchone()[0])
+    categories = [
+        str(row[0])
+        for row in conn.execute(
+            "SELECT DISTINCT category FROM order_items ORDER BY category"
+        ).fetchall()
+    ]
+
+    channel_rank = {ch: idx for idx, ch in enumerate(CHANNEL_ORDER)}
+    quarter_rank = {q: idx for idx, q in enumerate(QUARTER_ORDER)}
+    rfm_rank = {seg: idx for idx, seg in enumerate(RFM_SEGMENT_ORDER)}
+
+    fact_raw = _fetch_dicts(
+        conn,
+        """
+        WITH order_gross AS (
+            SELECT
+                oi.order_id,
+                SUM(oi.qty * oi.unit_price_idr) AS item_gross_total
+            FROM order_items oi
+            JOIN orders o ON o.order_id = oi.order_id
+            WHERE o.status = 'completed'
+            GROUP BY oi.order_id
+        ),
+        prorated_items AS (
+            SELECT
+                c.channel,
+                CASE
+                    WHEN CAST(SUBSTR(o.order_month, 6, 2) AS INTEGER) <= 3 THEN 'Q1'
+                    WHEN CAST(SUBSTR(o.order_month, 6, 2) AS INTEGER) <= 6 THEN 'Q2'
+                    WHEN CAST(SUBSTR(o.order_month, 6, 2) AS INTEGER) <= 9 THEN 'Q3'
+                    ELSE 'Q4'
+                END AS quarter,
+                oi.category,
+                o.order_id,
+                oi.qty,
+                (oi.qty * oi.unit_price_idr) AS gross_idr,
+                o.revenue_idr * ((oi.qty * oi.unit_price_idr) / og.item_gross_total) AS net_idr,
+                o.discount_idr * ((oi.qty * oi.unit_price_idr) / og.item_gross_total) AS disc_idr
+            FROM order_items oi
+            JOIN orders o ON o.order_id = oi.order_id
+            JOIN order_gross og ON og.order_id = oi.order_id
+            JOIN customers c ON c.customer_id = o.customer_id
+            WHERE o.status = 'completed' AND og.item_gross_total > 0
+        )
+        SELECT
+            channel,
+            quarter,
+            category,
+            COUNT(DISTINCT order_id) AS orders,
+            ROUND(SUM(net_idr), 2) AS net_revenue_idr,
+            ROUND(SUM(gross_idr), 2) AS gross_revenue_idr,
+            ROUND(SUM(disc_idr), 2) AS discount_idr,
+            SUM(qty) AS units
+        FROM prorated_items
+        GROUP BY channel, quarter, category
+        """,
+    )
+    fact_channel_quarter_cat = [
+        {
+            "channel": str(row["channel"]),
+            "quarter": str(row["quarter"]),
+            "category": str(row["category"]),
+            "orders": int(row["orders"]),
+            "net_revenue_idr": float(row["net_revenue_idr"]),
+            "gross_revenue_idr": float(row["gross_revenue_idr"]),
+            "discount_idr": float(row["discount_idr"]),
+            "units": int(row["units"]),
+        }
+        for row in sorted(
+            fact_raw,
+            key=lambda r: (
+                channel_rank.get(str(r["channel"]), 99),
+                quarter_rank.get(str(r["quarter"]), 99),
+                str(r["category"]),
+            ),
+        )
+    ]
+
+    monthly_raw = _fetch_dicts(
+        conn,
+        """
+        SELECT
+            o.order_month AS month,
+            CASE
+                WHEN CAST(SUBSTR(o.order_month, 6, 2) AS INTEGER) <= 3 THEN 'Q1'
+                WHEN CAST(SUBSTR(o.order_month, 6, 2) AS INTEGER) <= 6 THEN 'Q2'
+                WHEN CAST(SUBSTR(o.order_month, 6, 2) AS INTEGER) <= 9 THEN 'Q3'
+                ELSE 'Q4'
+            END AS quarter,
+            c.channel AS channel,
+            COUNT(*) AS orders,
+            ROUND(SUM(o.revenue_idr), 2) AS net_revenue_idr,
+            ROUND(SUM(o.discount_idr), 2) AS discount_idr,
+            COUNT(DISTINCT o.customer_id) AS active_customers
+        FROM orders o
+        JOIN customers c ON c.customer_id = o.customer_id
+        WHERE o.status = 'completed'
+        GROUP BY o.order_month, c.channel
+        """,
+    )
+    monthly_by_channel = [
+        {
+            "month": str(row["month"]),
+            "quarter": str(row["quarter"]),
+            "channel": str(row["channel"]),
+            "orders": int(row["orders"]),
+            "net_revenue_idr": float(row["net_revenue_idr"]),
+            "discount_idr": float(row["discount_idr"]),
+            "active_customers": int(row["active_customers"]),
+        }
+        for row in sorted(
+            monthly_raw,
+            key=lambda r: (str(r["month"]), channel_rank.get(str(r["channel"]), 99)),
+        )
+    ]
+
+    rfm_raw = _fetch_dicts(
+        conn,
+        """
+        WITH reference_date AS (
+            SELECT MAX(order_date) AS snapshot_date
+            FROM orders
+            WHERE status = 'completed'
+        ),
+        customer_rfm AS (
+            SELECT
+                c.customer_id,
+                c.channel,
+                CAST(JULIANDAY(r.snapshot_date) - JULIANDAY(MAX(o.order_date)) AS INTEGER) AS recency_days,
+                COUNT(o.order_id) AS frequency_orders,
+                SUM(o.revenue_idr) AS monetary_idr
+            FROM customers c
+            JOIN orders o
+                ON o.customer_id = c.customer_id
+                AND o.status = 'completed'
+            CROSS JOIN reference_date r
+            GROUP BY c.customer_id, c.channel, r.snapshot_date
+        ),
+        rfm_scored AS (
+            SELECT
+                customer_id,
+                channel,
+                recency_days,
+                frequency_orders,
+                monetary_idr,
+                NTILE(4) OVER (ORDER BY recency_days DESC, customer_id ASC) AS r_score,
+                NTILE(4) OVER (ORDER BY frequency_orders ASC, monetary_idr ASC, customer_id ASC) AS f_score,
+                NTILE(4) OVER (ORDER BY monetary_idr ASC, customer_id ASC) AS m_score
+            FROM customer_rfm
+        ),
+        rfm_labeled AS (
+            SELECT
+                customer_id,
+                channel,
+                frequency_orders,
+                monetary_idr,
+                CASE
+                    WHEN r_score = 4 AND f_score >= 3 AND m_score >= 3 THEN 'Champions'
+                    WHEN r_score >= 3 AND (f_score >= 2 OR m_score >= 2) THEN 'Loyal'
+                    WHEN r_score <= 2 AND (f_score >= 3 OR m_score >= 3) THEN 'At Risk'
+                    ELSE 'Hibernating'
+                END AS segment
+            FROM rfm_scored
+        )
+        SELECT
+            channel,
+            segment,
+            COUNT(*) AS customers,
+            ROUND(SUM(monetary_idr), 2) AS revenue_idr,
+            ROUND(AVG(frequency_orders), 2) AS avg_orders,
+            ROUND(AVG(monetary_idr), 2) AS avg_spend_idr
+        FROM rfm_labeled
+        GROUP BY channel, segment
+        """,
+    )
+    rfm_by_channel = [
+        {
+            "channel": str(row["channel"]),
+            "segment": str(row["segment"]),
+            "customers": int(row["customers"]),
+            "revenue_idr": float(row["revenue_idr"]),
+            "avg_orders": float(row["avg_orders"]),
+            "avg_spend_idr": float(row["avg_spend_idr"]),
+        }
+        for row in sorted(
+            rfm_raw,
+            key=lambda r: (
+                channel_rank.get(str(r["channel"]), 99),
+                rfm_rank.get(str(r["segment"]), 99),
+            ),
+        )
+    ]
+
+    region_raw = _fetch_dicts(
+        conn,
+        """
+        WITH completed_cust AS (
+            SELECT
+                customer_id,
+                COUNT(*) AS orders,
+                SUM(revenue_idr) AS net_revenue_idr
+            FROM orders
+            WHERE status = 'completed'
+            GROUP BY customer_id
+        )
+        SELECT
+            c.region,
+            c.channel,
+            COUNT(*) AS customers,
+            COALESCE(SUM(cc.orders), 0) AS orders,
+            ROUND(COALESCE(SUM(cc.net_revenue_idr), 0.0), 2) AS net_revenue_idr
+        FROM customers c
+        LEFT JOIN completed_cust cc ON cc.customer_id = c.customer_id
+        GROUP BY c.region, c.channel
+        """,
+    )
+    region_summary = [
+        {
+            "region": str(row["region"]),
+            "channel": str(row["channel"]),
+            "customers": int(row["customers"]),
+            "orders": int(row["orders"]),
+            "net_revenue_idr": float(row["net_revenue_idr"]),
+        }
+        for row in sorted(
+            region_raw,
+            key=lambda r: (str(r["region"]), channel_rank.get(str(r["channel"]), 99)),
+        )
+    ]
+
+    return {
+        "total_records": {
+            "customers": total_customers,
+            "orders": total_orders,
+            "completed_orders": total_completed_orders,
+            "line_items": total_line_items,
+        },
+        "channels": list(CHANNEL_ORDER),
+        "quarters": list(QUARTER_ORDER),
+        "categories": categories,
+        "fact_channel_quarter_cat": fact_channel_quarter_cat,
+        "monthly_by_channel": monthly_by_channel,
+        "rfm_by_channel": rfm_by_channel,
+        "region_summary": region_summary,
+        "benchmarks": {
+            "revenue_target_idr": BENCHMARK_REVENUE_TARGET_IDR,
+            "discount_cap_pct": BENCHMARK_DISCOUNT_CAP_PCT,
+            "m6_survival_target_pct": BENCHMARK_M6_SURVIVAL_TARGET_PCT,
+        },
+    }
+
+
 def run_case1(db_path: Path, out_json: Path) -> dict[str, Any]:
     """Execute Case Study 1 SQL & Survival Analysis pipeline and write strict JSON."""
     db_file = Path(db_path)
@@ -269,6 +533,12 @@ def run_case1(db_path: Path, out_json: Path) -> dict[str, Any]:
         total_customers = int(conn.execute("SELECT COUNT(*) FROM customers").fetchone()[0])
 
         survival_chart, ltv_by_channel = _compute_kaplan_meier_by_channel(conn)
+        dashboard = _build_dashboard(
+            conn=conn,
+            total_customers=total_customers,
+            total_orders=int(order_audit[0]),
+            total_completed_orders=int(order_audit[1]),
+        )
 
     cohort_heatmap = _build_cohort_heatmap(cohort_rows)
 
@@ -479,6 +749,7 @@ def run_case1(db_path: Path, out_json: Path) -> dict[str, Any]:
             "channel_economics": channel_economics,
             "rfm_summary": rfm_summary,
         },
+        "dashboard": dashboard,
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 

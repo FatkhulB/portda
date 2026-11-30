@@ -235,12 +235,19 @@
       inkMuted: getCssVar("--ink-muted", "#6B7280"),
       bgSurface: getCssVar("--bg-surface", "#FFFFFF"),
       bgCanvas: getCssVar("--bg-canvas", "#FFFFFF"),
+      bgSubtle: getCssVar("--bg-subtle", "#F7F9FC"),
+      borderHairline: getCssVar("--border-hairline", "#E5E9F0"),
       borderStrong: getCssVar("--border-strong", "#CBD5E1"),
+      accentPrimary: getCssVar("--accent-primary", "#015FCC"),
       grid: getCssVar("--chart-grid", "rgba(17, 24, 39, 0.07)"),
       chart1: getCssVar("--chart-1", "#015FCC"),
       chart2: getCssVar("--chart-2", "#4B83D8"),
       chart3: getCssVar("--chart-3", "#B4690E"),
       chart4: getCssVar("--chart-4", "#B91C1C"),
+      chart5: getCssVar("--chart-5", "#0D9488"),
+      chart6: getCssVar("--chart-6", "#4F46E5"),
+      posInk: getCssVar("--bi-delta-pos-ink", "#15803D"),
+      negInk: getCssVar("--bi-delta-neg-ink", "#B91C1C"),
       fontSans: getCssVar("--font-sans", "'IBM Plex Sans', system-ui, sans-serif"),
       fontMono: getCssVar("--font-mono", "'IBM Plex Mono', Consolas, monospace")
     };
@@ -1297,13 +1304,473 @@
     });
   }
 
+  /* ------------------------------------------------------------------------ */
+  /* Reusable BI Studio Chart Helpers (Light/Dark + Bilingual)                */
+  /* ------------------------------------------------------------------------ */
+
+  function getSeriesColors(palette) {
+    return [
+      palette.chart1,
+      palette.chart2,
+      palette.chart5,
+      palette.chart3,
+      palette.chart6,
+      palette.chart4
+    ];
+  }
+
+  /**
+   * Render a combo bar + line chart (supports optional dual Y-axis).
+   */
+  function renderBiComboChart(canvasId, cfg) {
+    const palette = getChartPalette();
+    const opts = cfg || {};
+    const barColor = opts.barColor || palette.chart1;
+    const lineColor = opts.lineColor || palette.chart3;
+    const hasLine = Array.isArray(opts.lineData) && opts.lineData.length > 0;
+    const dualAxis = hasLine && opts.dualAxis !== false;
+
+    const datasets = [
+      {
+        type: "bar",
+        label: opts.barLabel || "",
+        data: opts.barData || [],
+        backgroundColor: Array.isArray(opts.barColors) ? opts.barColors : withAlpha(barColor, 0.84),
+        borderRadius: 4,
+        maxBarThickness: 38,
+        yAxisID: "y",
+        order: 2
+      }
+    ];
+    if (hasLine) {
+      datasets.push({
+        type: "line",
+        label: opts.lineLabel || "",
+        data: opts.lineData,
+        borderColor: lineColor,
+        backgroundColor: lineColor,
+        borderWidth: 2.3,
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        tension: 0.25,
+        yAxisID: dualAxis ? "y1" : "y",
+        order: 1
+      });
+    }
+
+    const scaleExtra = {
+      x: { ticks: { maxTicksLimit: opts.maxXTicks || 12 } },
+      y: { beginAtZero: opts.beginAtZero !== false }
+    };
+    if (typeof opts.yTickFormat === "function") {
+      scaleExtra.y.ticks = { callback: opts.yTickFormat };
+    }
+    if (dualAxis) {
+      scaleExtra.extraAxes = {
+        y1: {
+          type: "linear",
+          position: "right",
+          beginAtZero: opts.y1BeginAtZero !== false,
+          grid: { drawOnChartArea: false },
+          ticks: {
+            color: palette.inkMuted,
+            font: { family: palette.fontMono, size: 10 },
+            callback: typeof opts.y1TickFormat === "function" ? opts.y1TickFormat : undefined
+          },
+          title: opts.y1Title
+            ? {
+                display: true,
+                text: opts.y1Title,
+                color: palette.inkSecondary,
+                font: { family: palette.fontSans, size: 11, weight: "600" }
+              }
+            : { display: false }
+        }
+      };
+    }
+
+    const pluginOverrides = {};
+    if (opts.tooltipCallbacks) {
+      pluginOverrides.tooltip = { callbacks: opts.tooltipCallbacks };
+    }
+    if (opts.showLegend === false) {
+      pluginOverrides.legend = { display: false };
+    }
+
+    return createChart(canvasId, {
+      type: "bar",
+      data: { labels: opts.labels || [], datasets: datasets },
+      options: baseOptions(palette, {
+        animation: opts.animation === false ? false : undefined,
+        plugins: pluginOverrides,
+        scales: baseScales(palette, opts.xTitle || "", opts.yTitle || "", scaleExtra)
+      })
+    });
+  }
+
+  /**
+   * Render a crisp horizontal bar chart with optional per-bar colors or active focus highlighting.
+   */
+  function renderBiHorizontalBar(canvasId, cfg) {
+    const palette = getChartPalette();
+    const opts = cfg || {};
+    const labels = opts.labels || [];
+    const data = opts.data || [];
+    const colors = Array.isArray(opts.colors)
+      ? opts.colors
+      : labels.map(function (lbl, idx) {
+          if (opts.highlightLabel && lbl === opts.highlightLabel) {
+            return palette.chart1;
+          }
+          if (opts.highlightLabel) {
+            return withAlpha(palette.chart2, 0.42);
+          }
+          return idx === 0 ? palette.chart1 : withAlpha(palette.chart2, 0.82);
+        });
+
+    const xAxis = { beginAtZero: true };
+    if (typeof opts.xTickFormat === "function") {
+      xAxis.ticks = { callback: opts.xTickFormat };
+    }
+    if (typeof opts.xMax === "number") {
+      xAxis.max = opts.xMax;
+    }
+
+    const pluginOverrides = {
+      legend: { display: Boolean(opts.showLegend) }
+    };
+    if (opts.tooltipCallbacks) {
+      pluginOverrides.tooltip = { callbacks: opts.tooltipCallbacks };
+    }
+
+    return createChart(canvasId, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: opts.datasetLabel || "",
+            data: data,
+            backgroundColor: colors,
+            borderRadius: 4,
+            maxBarThickness: 26
+          }
+        ]
+      },
+      options: baseOptions(palette, {
+        indexAxis: "y",
+        animation: opts.animation === false ? false : undefined,
+        plugins: pluginOverrides,
+        scales: baseScales(palette, opts.xTitle || "", opts.yTitle || "", {
+          x: xAxis,
+          y: { grid: { display: false } }
+        })
+      })
+    });
+  }
+
+  /**
+   * Render a doughnut chart with a crisp center KPI readout (theme-aware Light/Dark).
+   */
+  function renderBiDonutChart(canvasId, cfg) {
+    const palette = getChartPalette();
+    const series = getSeriesColors(palette);
+    const opts = cfg || {};
+    const labels = opts.labels || [];
+    const data = opts.data || [];
+    const colors = Array.isArray(opts.colors)
+      ? opts.colors
+      : labels.map(function (lbl, idx) {
+          const base = series[idx % series.length];
+          if (opts.highlightLabel && lbl !== opts.highlightLabel) {
+            return withAlpha(base, 0.28);
+          }
+          return base;
+        });
+
+    const centerTextPlugin = {
+      id: "biDonutCenter",
+      afterDraw: function (chart) {
+        if (!opts.centerValue && !opts.centerLabel) return;
+        const area = chart.chartArea;
+        if (!area) return;
+        const cx = (area.left + area.right) / 2;
+        const cy = (area.top + area.bottom) / 2;
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        if (opts.centerLabel) {
+          ctx.fillStyle = palette.inkMuted;
+          ctx.font = "500 10px " + palette.fontMono;
+          ctx.fillText(String(opts.centerLabel), cx, cy - 11);
+        }
+        if (opts.centerValue) {
+          ctx.fillStyle = palette.inkPrimary;
+          ctx.font = "600 13px " + palette.fontMono;
+          ctx.fillText(String(opts.centerValue), cx, opts.centerLabel ? cy + 8 : cy);
+        }
+        ctx.restore();
+      }
+    };
+
+    const pluginOverrides = {
+      legend: {
+        position: "bottom",
+        labels: { boxWidth: 10, padding: 10, font: { size: 11 } }
+      }
+    };
+    if (opts.tooltipCallbacks) {
+      pluginOverrides.tooltip = { callbacks: opts.tooltipCallbacks };
+    }
+
+    return createChart(canvasId, {
+      type: "doughnut",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            data: data,
+            backgroundColor: colors,
+            borderColor: palette.bgSurface,
+            borderWidth: 2,
+            hoverOffset: 4
+          }
+        ]
+      },
+      options: baseOptions(palette, {
+        cutout: opts.cutout || "64%",
+        interaction: { mode: "nearest", intersect: true },
+        plugins: pluginOverrides
+      }),
+      plugins: [centerTextPlugin]
+    });
+  }
+
+  /**
+   * Render a vertical grouped or stacked bar chart.
+   */
+  function renderBiGroupedBar(canvasId, cfg) {
+    const palette = getChartPalette();
+    const series = getSeriesColors(palette);
+    const opts = cfg || {};
+    const datasets = (opts.datasets || []).map(function (ds, idx) {
+      const col = ds.color || series[idx % series.length];
+      return {
+        label: ds.label || "",
+        data: ds.data || [],
+        backgroundColor: Array.isArray(ds.colors) ? ds.colors : withAlpha(col, ds.alpha || 0.86),
+        borderRadius: 4,
+        maxBarThickness: opts.maxBarThickness || 36
+      };
+    });
+
+    const yAxis = {
+      beginAtZero: opts.beginAtZero !== false,
+      stacked: Boolean(opts.stacked)
+    };
+    if (typeof opts.yTickFormat === "function") {
+      yAxis.ticks = { callback: opts.yTickFormat };
+    }
+    if (typeof opts.yMax === "number") {
+      yAxis.max = opts.yMax;
+    }
+
+    const pluginOverrides = {
+      legend: { display: opts.showLegend !== false && datasets.length > 1 }
+    };
+    if (opts.tooltipCallbacks) {
+      pluginOverrides.tooltip = { callbacks: opts.tooltipCallbacks };
+    }
+
+    return createChart(canvasId, {
+      type: "bar",
+      data: { labels: opts.labels || [], datasets: datasets },
+      options: baseOptions(palette, {
+        animation: opts.animation === false ? false : undefined,
+        plugins: pluginOverrides,
+        scales: baseScales(palette, opts.xTitle || "", opts.yTitle || "", {
+          x: { stacked: Boolean(opts.stacked) },
+          y: yAxis
+        })
+      })
+    });
+  }
+
+  /**
+   * Render a positive/negative diverging bar chart with clear semantic polarity colors.
+   */
+  function renderBiDivergingBar(canvasId, cfg) {
+    const palette = getChartPalette();
+    const opts = cfg || {};
+    const data = opts.data || [];
+    const posCol = opts.posColor || palette.posInk;
+    const negCol = opts.negColor || palette.negInk;
+    const colors = data.map(function (val) {
+      return Number(val) >= 0 ? withAlpha(posCol, 0.82) : withAlpha(negCol, 0.82);
+    });
+
+    const yAxis = {};
+    if (typeof opts.yTickFormat === "function") {
+      yAxis.ticks = { callback: opts.yTickFormat };
+    }
+
+    const pluginOverrides = {
+      legend: { display: false }
+    };
+    if (opts.tooltipCallbacks) {
+      pluginOverrides.tooltip = { callbacks: opts.tooltipCallbacks };
+    }
+
+    return createChart(canvasId, {
+      type: "bar",
+      data: {
+        labels: opts.labels || [],
+        datasets: [
+          {
+            label: opts.datasetLabel || "",
+            data: data,
+            backgroundColor: colors,
+            borderRadius: 3,
+            maxBarThickness: 28
+          }
+        ]
+      },
+      options: baseOptions(palette, {
+        animation: opts.animation === false ? false : undefined,
+        plugins: pluginOverrides,
+        scales: baseScales(palette, opts.xTitle || "", opts.yTitle || "", {
+          x: { ticks: { maxTicksLimit: opts.maxXTicks || 10 } },
+          y: yAxis
+        })
+      })
+    });
+  }
+
+  /**
+   * Render a multi-series BI line chart with optional active vertical marker pill.
+   */
+  function renderBiLineChart(canvasId, cfg) {
+    const palette = getChartPalette();
+    const series = getSeriesColors(palette);
+    const opts = cfg || {};
+    const datasets = (opts.datasets || []).map(function (ds, idx) {
+      const col = ds.color || series[idx % series.length];
+      return {
+        label: ds.label || "",
+        data: ds.data || [],
+        borderColor: ds.muted ? withAlpha(col, 0.38) : col,
+        backgroundColor: ds.fill ? withAlpha(col, ds.fillAlpha || 0.14) : "transparent",
+        fill: Boolean(ds.fill),
+        borderDash: ds.dash || [],
+        borderWidth: typeof ds.borderWidth === "number" ? ds.borderWidth : (ds.muted ? 1.6 : 2.5),
+        pointRadius: ds.pointRadius !== undefined ? ds.pointRadius : 0,
+        pointBackgroundColor: ds.pointBackgroundColor || col,
+        tension: typeof ds.tension === "number" ? ds.tension : 0.22
+      };
+    });
+
+    const plugins = [];
+    if (typeof opts.markerIndex === "number" && opts.markerIndex >= 0 && opts.markerLabel) {
+      const mIdx = opts.markerIndex;
+      const mText = String(opts.markerLabel);
+      plugins.push({
+        id: "biVerticalMarker",
+        afterDatasetsDraw: function (chart) {
+          const meta = chart.getDatasetMeta(0);
+          if (!meta || !meta.data || !meta.data[mIdx]) return;
+          const pt = meta.data[mIdx];
+          const ctx = chart.ctx;
+          const area = chart.chartArea;
+          if (!area) return;
+
+          const pillH = 18;
+          const pillY = area.top + 4;
+          const lineTopY = area.top + 22;
+          const padX = 7;
+
+          ctx.save();
+          ctx.font = "600 10.5px " + palette.fontMono;
+          const textW = ctx.measureText(mText).width;
+          const pillW = Math.ceil(textW + padX * 2);
+          const minX = area.left + 4;
+          const maxX = Math.max(minX, area.right - pillW - 4);
+          const pillX = Math.max(minX, Math.min(maxX, Math.round(pt.x - pillW / 2)));
+
+          ctx.beginPath();
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = palette.chart3;
+          ctx.lineWidth = 1.7;
+          ctx.moveTo(pt.x, lineTopY);
+          ctx.lineTo(pt.x, area.bottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = withAlpha(palette.bgSurface, 0.94);
+          ctx.strokeStyle = palette.chart3;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(pillX, pillY, pillW, pillH, 4);
+          } else {
+            ctx.rect(pillX, pillY, pillW, pillH);
+          }
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = palette.chart3;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(mText, pillX + pillW / 2, pillY + pillH / 2 + 0.5);
+          ctx.restore();
+        }
+      });
+    }
+
+    const yAxis = {};
+    if (opts.yGrace) yAxis.grace = opts.yGrace;
+    if (typeof opts.yMin === "number") yAxis.min = opts.yMin;
+    if (typeof opts.yMax === "number") yAxis.max = opts.yMax;
+    if (typeof opts.yTickFormat === "function") yAxis.ticks = { callback: opts.yTickFormat };
+
+    const pluginOverrides = {};
+    if (opts.tooltipCallbacks) {
+      pluginOverrides.tooltip = { callbacks: opts.tooltipCallbacks };
+    }
+    if (opts.showLegend === false) {
+      pluginOverrides.legend = { display: false };
+    }
+
+    return createChart(canvasId, {
+      type: "line",
+      data: { labels: opts.labels || [], datasets: datasets },
+      options: baseOptions(palette, {
+        animation: opts.animation === false ? false : undefined,
+        plugins: pluginOverrides,
+        scales: baseScales(palette, opts.xTitle || "", opts.yTitle || "", {
+          x: { ticks: { maxTicksLimit: opts.maxXTicks || 8 } },
+          y: yAxis
+        })
+      }),
+      plugins: plugins
+    });
+  }
+
   global.PortfolioCharts = {
     getChartPalette: getChartPalette,
+    withAlpha: withAlpha,
     baseOptions: baseOptions,
     baseScales: baseScales,
+    createChart: createChart,
     destroyChart: destroyChart,
     destroyAllCharts: destroyAllCharts,
     renderMiniCaseChart: renderMiniCaseChart,
+    renderBiComboChart: renderBiComboChart,
+    renderBiHorizontalBar: renderBiHorizontalBar,
+    renderBiDonutChart: renderBiDonutChart,
+    renderBiGroupedBar: renderBiGroupedBar,
+    renderBiDivergingBar: renderBiDivergingBar,
+    renderBiLineChart: renderBiLineChart,
     renderCase1Survival: renderCase1Survival,
     renderCase1RfmPareto: renderCase1RfmPareto,
     renderCase1MonthlyRevenue: renderCase1MonthlyRevenue,

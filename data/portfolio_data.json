@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T10:36:22Z",
+  "generated_at": "2026-11-30T15:11:11Z",
   "profile": {
     "name": "Fatkhul Barri",
     "title": "Mathematics Student · ITS — Data Analyst & Quantitative Problem Solver",
@@ -871,7 +871,1547 @@
           }
         ]
       },
-      "generated_at": "2026-11-29T10:36:21Z"
+      "dashboard": {
+        "total_records": {
+          "customers": 2500,
+          "orders": 11774,
+          "completed_orders": 11086,
+          "line_items": 19140
+        },
+        "channels": [
+          "Referral",
+          "Organic",
+          "Paid Search",
+          "Paid Social"
+        ],
+        "quarters": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4"
+        ],
+        "categories": [
+          "Electronics & Accessories",
+          "Fashion & Apparel",
+          "Health & Wellness",
+          "Home & Living",
+          "Skincare & Beauty"
+        ],
+        "fact_channel_quarter_cat": [
+          {
+            "channel": "Referral",
+            "quarter": "Q1",
+            "category": "Electronics & Accessories",
+            "orders": 76,
+            "net_revenue_idr": 17864898.34,
+            "gross_revenue_idr": 18976700.0,
+            "discount_idr": 1111801.66,
+            "units": 113
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q1",
+            "category": "Fashion & Apparel",
+            "orders": 74,
+            "net_revenue_idr": 18627794.65,
+            "gross_revenue_idr": 19652000.0,
+            "discount_idr": 1024205.35,
+            "units": 109
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q1",
+            "category": "Health & Wellness",
+            "orders": 58,
+            "net_revenue_idr": 14139832.36,
+            "gross_revenue_idr": 15091300.0,
+            "discount_idr": 951467.64,
+            "units": 78
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q1",
+            "category": "Home & Living",
+            "orders": 64,
+            "net_revenue_idr": 15791678.91,
+            "gross_revenue_idr": 16650500.0,
+            "discount_idr": 858821.09,
+            "units": 97
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q1",
+            "category": "Skincare & Beauty",
+            "orders": 100,
+            "net_revenue_idr": 26080095.74,
+            "gross_revenue_idr": 27645500.0,
+            "discount_idr": 1565404.26,
+            "units": 152
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q2",
+            "category": "Electronics & Accessories",
+            "orders": 160,
+            "net_revenue_idr": 42193528.34,
+            "gross_revenue_idr": 44531900.0,
+            "discount_idr": 2338371.66,
+            "units": 232
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q2",
+            "category": "Fashion & Apparel",
+            "orders": 181,
+            "net_revenue_idr": 47311001.55,
+            "gross_revenue_idr": 50139300.0,
+            "discount_idr": 2828298.45,
+            "units": 262
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q2",
+            "category": "Health & Wellness",
+            "orders": 101,
+            "net_revenue_idr": 21489251.67,
+            "gross_revenue_idr": 22729200.0,
+            "discount_idr": 1239948.33,
+            "units": 139
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q2",
+            "category": "Home & Living",
+            "orders": 185,
+            "net_revenue_idr": 48533828.87,
+            "gross_revenue_idr": 51623900.0,
+            "discount_idr": 3090071.13,
+            "units": 273
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q2",
+            "category": "Skincare & Beauty",
+            "orders": 204,
+            "net_revenue_idr": 54825789.57,
+            "gross_revenue_idr": 58007800.0,
+            "discount_idr": 3182010.43,
+            "units": 318
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q3",
+            "category": "Electronics & Accessories",
+            "orders": 213,
+            "net_revenue_idr": 52980871.16,
+            "gross_revenue_idr": 56133000.0,
+            "discount_idr": 3152128.84,
+            "units": 335
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q3",
+            "category": "Fashion & Apparel",
+            "orders": 249,
+            "net_revenue_idr": 65126459.4,
+            "gross_revenue_idr": 68621700.0,
+            "discount_idr": 3495240.6,
+            "units": 374
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q3",
+            "category": "Health & Wellness",
+            "orders": 160,
+            "net_revenue_idr": 41432081.98,
+            "gross_revenue_idr": 44091800.0,
+            "discount_idr": 2659718.02,
+            "units": 220
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q3",
+            "category": "Home & Living",
+            "orders": 234,
+            "net_revenue_idr": 63360647.4,
+            "gross_revenue_idr": 66976400.0,
+            "discount_idr": 3615752.6,
+            "units": 351
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q3",
+            "category": "Skincare & Beauty",
+            "orders": 289,
+            "net_revenue_idr": 76943340.06,
+            "gross_revenue_idr": 81396100.0,
+            "discount_idr": 4452759.94,
+            "units": 437
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q4",
+            "category": "Electronics & Accessories",
+            "orders": 269,
+            "net_revenue_idr": 62444571.02,
+            "gross_revenue_idr": 66056800.0,
+            "discount_idr": 3612228.98,
+            "units": 396
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q4",
+            "category": "Fashion & Apparel",
+            "orders": 354,
+            "net_revenue_idr": 89319577.03,
+            "gross_revenue_idr": 94459600.0,
+            "discount_idr": 5140022.97,
+            "units": 544
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q4",
+            "category": "Health & Wellness",
+            "orders": 229,
+            "net_revenue_idr": 57388387.78,
+            "gross_revenue_idr": 60649700.0,
+            "discount_idr": 3261312.22,
+            "units": 322
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q4",
+            "category": "Home & Living",
+            "orders": 313,
+            "net_revenue_idr": 78333293.4,
+            "gross_revenue_idr": 82730900.0,
+            "discount_idr": 4397606.6,
+            "units": 454
+          },
+          {
+            "channel": "Referral",
+            "quarter": "Q4",
+            "category": "Skincare & Beauty",
+            "orders": 387,
+            "net_revenue_idr": 95305670.78,
+            "gross_revenue_idr": 100846900.0,
+            "discount_idr": 5541229.22,
+            "units": 553
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q1",
+            "category": "Electronics & Accessories",
+            "orders": 98,
+            "net_revenue_idr": 23292245.23,
+            "gross_revenue_idr": 25018000.0,
+            "discount_idr": 1725754.77,
+            "units": 139
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q1",
+            "category": "Fashion & Apparel",
+            "orders": 122,
+            "net_revenue_idr": 29272766.31,
+            "gross_revenue_idr": 31422700.0,
+            "discount_idr": 2149933.69,
+            "units": 181
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q1",
+            "category": "Health & Wellness",
+            "orders": 75,
+            "net_revenue_idr": 19306208.08,
+            "gross_revenue_idr": 20808300.0,
+            "discount_idr": 1502091.92,
+            "units": 121
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q1",
+            "category": "Home & Living",
+            "orders": 107,
+            "net_revenue_idr": 26609413.52,
+            "gross_revenue_idr": 28624600.0,
+            "discount_idr": 2015186.48,
+            "units": 163
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q1",
+            "category": "Skincare & Beauty",
+            "orders": 137,
+            "net_revenue_idr": 31885666.85,
+            "gross_revenue_idr": 34297600.0,
+            "discount_idr": 2411933.15,
+            "units": 186
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q2",
+            "category": "Electronics & Accessories",
+            "orders": 225,
+            "net_revenue_idr": 53936824.11,
+            "gross_revenue_idr": 58161100.0,
+            "discount_idr": 4224275.89,
+            "units": 303
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q2",
+            "category": "Fashion & Apparel",
+            "orders": 300,
+            "net_revenue_idr": 72430071.02,
+            "gross_revenue_idr": 77868600.0,
+            "discount_idr": 5438528.98,
+            "units": 451
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q2",
+            "category": "Health & Wellness",
+            "orders": 192,
+            "net_revenue_idr": 44181979.52,
+            "gross_revenue_idr": 47358500.0,
+            "discount_idr": 3176520.48,
+            "units": 277
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q2",
+            "category": "Home & Living",
+            "orders": 266,
+            "net_revenue_idr": 60959010.27,
+            "gross_revenue_idr": 65533900.0,
+            "discount_idr": 4574889.73,
+            "units": 381
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q2",
+            "category": "Skincare & Beauty",
+            "orders": 318,
+            "net_revenue_idr": 79519615.08,
+            "gross_revenue_idr": 85319100.0,
+            "discount_idr": 5799484.92,
+            "units": 469
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q3",
+            "category": "Electronics & Accessories",
+            "orders": 337,
+            "net_revenue_idr": 74292084.79,
+            "gross_revenue_idr": 79791400.0,
+            "discount_idr": 5499315.21,
+            "units": 486
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q3",
+            "category": "Fashion & Apparel",
+            "orders": 433,
+            "net_revenue_idr": 102193691.77,
+            "gross_revenue_idr": 110212800.0,
+            "discount_idr": 8019108.23,
+            "units": 640
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q3",
+            "category": "Health & Wellness",
+            "orders": 261,
+            "net_revenue_idr": 57335664.11,
+            "gross_revenue_idr": 61649300.0,
+            "discount_idr": 4313635.89,
+            "units": 379
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q3",
+            "category": "Home & Living",
+            "orders": 374,
+            "net_revenue_idr": 89958983.39,
+            "gross_revenue_idr": 96897100.0,
+            "discount_idr": 6938116.61,
+            "units": 571
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q3",
+            "category": "Skincare & Beauty",
+            "orders": 494,
+            "net_revenue_idr": 117277675.94,
+            "gross_revenue_idr": 126135400.0,
+            "discount_idr": 8857724.06,
+            "units": 773
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q4",
+            "category": "Electronics & Accessories",
+            "orders": 435,
+            "net_revenue_idr": 96802645.56,
+            "gross_revenue_idr": 103763500.0,
+            "discount_idr": 6960854.44,
+            "units": 624
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q4",
+            "category": "Fashion & Apparel",
+            "orders": 511,
+            "net_revenue_idr": 118457637.16,
+            "gross_revenue_idr": 127612000.0,
+            "discount_idr": 9154362.84,
+            "units": 762
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q4",
+            "category": "Health & Wellness",
+            "orders": 370,
+            "net_revenue_idr": 83573775.31,
+            "gross_revenue_idr": 89601200.0,
+            "discount_idr": 6027424.69,
+            "units": 512
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q4",
+            "category": "Home & Living",
+            "orders": 454,
+            "net_revenue_idr": 104223190.57,
+            "gross_revenue_idr": 111974000.0,
+            "discount_idr": 7750809.43,
+            "units": 641
+          },
+          {
+            "channel": "Organic",
+            "quarter": "Q4",
+            "category": "Skincare & Beauty",
+            "orders": 565,
+            "net_revenue_idr": 137920351.39,
+            "gross_revenue_idr": 148391600.0,
+            "discount_idr": 10471248.61,
+            "units": 839
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q1",
+            "category": "Electronics & Accessories",
+            "orders": 94,
+            "net_revenue_idr": 18442049.08,
+            "gross_revenue_idr": 20446000.0,
+            "discount_idr": 2003950.92,
+            "units": 130
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q1",
+            "category": "Fashion & Apparel",
+            "orders": 82,
+            "net_revenue_idr": 17091203.38,
+            "gross_revenue_idr": 19133500.0,
+            "discount_idr": 2042296.62,
+            "units": 117
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q1",
+            "category": "Health & Wellness",
+            "orders": 73,
+            "net_revenue_idr": 15434324.6,
+            "gross_revenue_idr": 17283100.0,
+            "discount_idr": 1848775.4,
+            "units": 104
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q1",
+            "category": "Home & Living",
+            "orders": 72,
+            "net_revenue_idr": 13363214.09,
+            "gross_revenue_idr": 14840100.0,
+            "discount_idr": 1476885.91,
+            "units": 97
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q1",
+            "category": "Skincare & Beauty",
+            "orders": 122,
+            "net_revenue_idr": 25510408.85,
+            "gross_revenue_idr": 28444400.0,
+            "discount_idr": 2933991.15,
+            "units": 173
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q2",
+            "category": "Electronics & Accessories",
+            "orders": 153,
+            "net_revenue_idr": 31875898.17,
+            "gross_revenue_idr": 35464700.0,
+            "discount_idr": 3588801.83,
+            "units": 213
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q2",
+            "category": "Fashion & Apparel",
+            "orders": 169,
+            "net_revenue_idr": 36588723.02,
+            "gross_revenue_idr": 40946900.0,
+            "discount_idr": 4358176.98,
+            "units": 252
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q2",
+            "category": "Health & Wellness",
+            "orders": 134,
+            "net_revenue_idr": 26568143.95,
+            "gross_revenue_idr": 29584200.0,
+            "discount_idr": 3016056.05,
+            "units": 184
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q2",
+            "category": "Home & Living",
+            "orders": 147,
+            "net_revenue_idr": 28257621.47,
+            "gross_revenue_idr": 31501200.0,
+            "discount_idr": 3243578.53,
+            "units": 208
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q2",
+            "category": "Skincare & Beauty",
+            "orders": 223,
+            "net_revenue_idr": 48917413.39,
+            "gross_revenue_idr": 54611900.0,
+            "discount_idr": 5694486.61,
+            "units": 301
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q3",
+            "category": "Electronics & Accessories",
+            "orders": 202,
+            "net_revenue_idr": 43965812.52,
+            "gross_revenue_idr": 48986900.0,
+            "discount_idr": 5021087.48,
+            "units": 288
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q3",
+            "category": "Fashion & Apparel",
+            "orders": 201,
+            "net_revenue_idr": 43346761.31,
+            "gross_revenue_idr": 48478300.0,
+            "discount_idr": 5131538.69,
+            "units": 305
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q3",
+            "category": "Health & Wellness",
+            "orders": 149,
+            "net_revenue_idr": 30555495.28,
+            "gross_revenue_idr": 34140900.0,
+            "discount_idr": 3585404.72,
+            "units": 208
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q3",
+            "category": "Home & Living",
+            "orders": 163,
+            "net_revenue_idr": 33395804.97,
+            "gross_revenue_idr": 37308900.0,
+            "discount_idr": 3913095.03,
+            "units": 239
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q3",
+            "category": "Skincare & Beauty",
+            "orders": 262,
+            "net_revenue_idr": 57188625.92,
+            "gross_revenue_idr": 63863300.0,
+            "discount_idr": 6674674.08,
+            "units": 404
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q4",
+            "category": "Electronics & Accessories",
+            "orders": 253,
+            "net_revenue_idr": 54232597.93,
+            "gross_revenue_idr": 60591500.0,
+            "discount_idr": 6358902.07,
+            "units": 361
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q4",
+            "category": "Fashion & Apparel",
+            "orders": 272,
+            "net_revenue_idr": 57849126.18,
+            "gross_revenue_idr": 64861500.0,
+            "discount_idr": 7012373.82,
+            "units": 389
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q4",
+            "category": "Health & Wellness",
+            "orders": 197,
+            "net_revenue_idr": 41615250.67,
+            "gross_revenue_idr": 46445900.0,
+            "discount_idr": 4830649.33,
+            "units": 279
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q4",
+            "category": "Home & Living",
+            "orders": 240,
+            "net_revenue_idr": 52557228.4,
+            "gross_revenue_idr": 58902900.0,
+            "discount_idr": 6345671.6,
+            "units": 352
+          },
+          {
+            "channel": "Paid Search",
+            "quarter": "Q4",
+            "category": "Skincare & Beauty",
+            "orders": 320,
+            "net_revenue_idr": 67843796.82,
+            "gross_revenue_idr": 75833300.0,
+            "discount_idr": 7989503.18,
+            "units": 471
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q1",
+            "category": "Electronics & Accessories",
+            "orders": 58,
+            "net_revenue_idr": 8346401.76,
+            "gross_revenue_idr": 9973700.0,
+            "discount_idr": 1627298.24,
+            "units": 86
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q1",
+            "category": "Fashion & Apparel",
+            "orders": 62,
+            "net_revenue_idr": 12837930.8,
+            "gross_revenue_idr": 15370100.0,
+            "discount_idr": 2532169.2,
+            "units": 94
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q1",
+            "category": "Health & Wellness",
+            "orders": 54,
+            "net_revenue_idr": 11165171.58,
+            "gross_revenue_idr": 13292400.0,
+            "discount_idr": 2127228.42,
+            "units": 84
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q1",
+            "category": "Home & Living",
+            "orders": 75,
+            "net_revenue_idr": 13186033.33,
+            "gross_revenue_idr": 15770300.0,
+            "discount_idr": 2584266.67,
+            "units": 116
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q1",
+            "category": "Skincare & Beauty",
+            "orders": 70,
+            "net_revenue_idr": 11588962.53,
+            "gross_revenue_idr": 14040500.0,
+            "discount_idr": 2451537.47,
+            "units": 95
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q2",
+            "category": "Electronics & Accessories",
+            "orders": 138,
+            "net_revenue_idr": 23100410.2,
+            "gross_revenue_idr": 27483100.0,
+            "discount_idr": 4382689.8,
+            "units": 179
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q2",
+            "category": "Fashion & Apparel",
+            "orders": 137,
+            "net_revenue_idr": 22520502.19,
+            "gross_revenue_idr": 27025400.0,
+            "discount_idr": 4504897.81,
+            "units": 188
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q2",
+            "category": "Health & Wellness",
+            "orders": 104,
+            "net_revenue_idr": 18380673.96,
+            "gross_revenue_idr": 22091500.0,
+            "discount_idr": 3710826.04,
+            "units": 135
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q2",
+            "category": "Home & Living",
+            "orders": 150,
+            "net_revenue_idr": 23863733.06,
+            "gross_revenue_idr": 28715200.0,
+            "discount_idr": 4851466.94,
+            "units": 220
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q2",
+            "category": "Skincare & Beauty",
+            "orders": 164,
+            "net_revenue_idr": 32231980.59,
+            "gross_revenue_idr": 38665700.0,
+            "discount_idr": 6433719.41,
+            "units": 258
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q3",
+            "category": "Electronics & Accessories",
+            "orders": 149,
+            "net_revenue_idr": 25143380.39,
+            "gross_revenue_idr": 30049700.0,
+            "discount_idr": 4906319.61,
+            "units": 198
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q3",
+            "category": "Fashion & Apparel",
+            "orders": 181,
+            "net_revenue_idr": 31015062.18,
+            "gross_revenue_idr": 37066000.0,
+            "discount_idr": 6050937.82,
+            "units": 256
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q3",
+            "category": "Health & Wellness",
+            "orders": 121,
+            "net_revenue_idr": 19979688.46,
+            "gross_revenue_idr": 23967500.0,
+            "discount_idr": 3987811.54,
+            "units": 163
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q3",
+            "category": "Home & Living",
+            "orders": 195,
+            "net_revenue_idr": 35792677.48,
+            "gross_revenue_idr": 42943500.0,
+            "discount_idr": 7150822.52,
+            "units": 284
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q3",
+            "category": "Skincare & Beauty",
+            "orders": 210,
+            "net_revenue_idr": 39903091.49,
+            "gross_revenue_idr": 47833900.0,
+            "discount_idr": 7930808.51,
+            "units": 302
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q4",
+            "category": "Electronics & Accessories",
+            "orders": 160,
+            "net_revenue_idr": 25060818.96,
+            "gross_revenue_idr": 30160300.0,
+            "discount_idr": 5099481.04,
+            "units": 228
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q4",
+            "category": "Fashion & Apparel",
+            "orders": 211,
+            "net_revenue_idr": 35931244.04,
+            "gross_revenue_idr": 43067800.0,
+            "discount_idr": 7136555.96,
+            "units": 308
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q4",
+            "category": "Health & Wellness",
+            "orders": 155,
+            "net_revenue_idr": 26573066.1,
+            "gross_revenue_idr": 31825200.0,
+            "discount_idr": 5252133.9,
+            "units": 224
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q4",
+            "category": "Home & Living",
+            "orders": 197,
+            "net_revenue_idr": 35472194.16,
+            "gross_revenue_idr": 42490300.0,
+            "discount_idr": 7018105.84,
+            "units": 300
+          },
+          {
+            "channel": "Paid Social",
+            "quarter": "Q4",
+            "category": "Skincare & Beauty",
+            "orders": 233,
+            "net_revenue_idr": 40000076.74,
+            "gross_revenue_idr": 47796900.0,
+            "discount_idr": 7796823.26,
+            "units": 338
+          }
+        ],
+        "monthly_by_channel": [
+          {
+            "month": "2025-01",
+            "quarter": "Q1",
+            "channel": "Referral",
+            "orders": 47,
+            "net_revenue_idr": 16586300.0,
+            "discount_idr": 966000.0,
+            "active_customers": 34
+          },
+          {
+            "month": "2025-01",
+            "quarter": "Q1",
+            "channel": "Organic",
+            "orders": 66,
+            "net_revenue_idr": 21760300.0,
+            "discount_idr": 1653200.0,
+            "active_customers": 50
+          },
+          {
+            "month": "2025-01",
+            "quarter": "Q1",
+            "channel": "Paid Search",
+            "orders": 69,
+            "net_revenue_idr": 21569300.0,
+            "discount_idr": 2498800.0,
+            "active_customers": 56
+          },
+          {
+            "month": "2025-01",
+            "quarter": "Q1",
+            "channel": "Paid Social",
+            "orders": 51,
+            "net_revenue_idr": 14753200.0,
+            "discount_idr": 2874900.0,
+            "active_customers": 46
+          },
+          {
+            "month": "2025-02",
+            "quarter": "Q1",
+            "channel": "Referral",
+            "orders": 79,
+            "net_revenue_idr": 29998500.0,
+            "discount_idr": 1779000.0,
+            "active_customers": 52
+          },
+          {
+            "month": "2025-02",
+            "quarter": "Q1",
+            "channel": "Organic",
+            "orders": 125,
+            "net_revenue_idr": 45520300.0,
+            "discount_idr": 3486500.0,
+            "active_customers": 87
+          },
+          {
+            "month": "2025-02",
+            "quarter": "Q1",
+            "channel": "Paid Search",
+            "orders": 105,
+            "net_revenue_idr": 31959400.0,
+            "discount_idr": 3710100.0,
+            "active_customers": 81
+          },
+          {
+            "month": "2025-02",
+            "quarter": "Q1",
+            "channel": "Paid Social",
+            "orders": 72,
+            "net_revenue_idr": 18872500.0,
+            "discount_idr": 3626200.0,
+            "active_customers": 63
+          },
+          {
+            "month": "2025-03",
+            "quarter": "Q1",
+            "channel": "Referral",
+            "orders": 119,
+            "net_revenue_idr": 45919500.0,
+            "discount_idr": 2766700.0,
+            "active_customers": 73
+          },
+          {
+            "month": "2025-03",
+            "quarter": "Q1",
+            "channel": "Organic",
+            "orders": 186,
+            "net_revenue_idr": 63085700.0,
+            "discount_idr": 4665200.0,
+            "active_customers": 128
+          },
+          {
+            "month": "2025-03",
+            "quarter": "Q1",
+            "channel": "Paid Search",
+            "orders": 120,
+            "net_revenue_idr": 36312500.0,
+            "discount_idr": 4097000.0,
+            "active_customers": 95
+          },
+          {
+            "month": "2025-03",
+            "quarter": "Q1",
+            "channel": "Paid Social",
+            "orders": 93,
+            "net_revenue_idr": 23498800.0,
+            "discount_idr": 4821400.0,
+            "active_customers": 79
+          },
+          {
+            "month": "2025-04",
+            "quarter": "Q2",
+            "channel": "Referral",
+            "orders": 167,
+            "net_revenue_idr": 65286100.0,
+            "discount_idr": 3805600.0,
+            "active_customers": 105
+          },
+          {
+            "month": "2025-04",
+            "quarter": "Q2",
+            "channel": "Organic",
+            "orders": 244,
+            "net_revenue_idr": 84615500.0,
+            "discount_idr": 6238600.0,
+            "active_customers": 168
+          },
+          {
+            "month": "2025-04",
+            "quarter": "Q2",
+            "channel": "Paid Search",
+            "orders": 161,
+            "net_revenue_idr": 47771500.0,
+            "discount_idr": 5441100.0,
+            "active_customers": 120
+          },
+          {
+            "month": "2025-04",
+            "quarter": "Q2",
+            "channel": "Paid Social",
+            "orders": 134,
+            "net_revenue_idr": 34011200.0,
+            "discount_idr": 6763300.0,
+            "active_customers": 108
+          },
+          {
+            "month": "2025-05",
+            "quarter": "Q2",
+            "channel": "Referral",
+            "orders": 178,
+            "net_revenue_idr": 69105400.0,
+            "discount_idr": 4062300.0,
+            "active_customers": 109
+          },
+          {
+            "month": "2025-05",
+            "quarter": "Q2",
+            "channel": "Organic",
+            "orders": 302,
+            "net_revenue_idr": 106746100.0,
+            "discount_idr": 7848800.0,
+            "active_customers": 216
+          },
+          {
+            "month": "2025-05",
+            "quarter": "Q2",
+            "channel": "Paid Search",
+            "orders": 198,
+            "net_revenue_idr": 60189100.0,
+            "discount_idr": 7086000.0,
+            "active_customers": 148
+          },
+          {
+            "month": "2025-05",
+            "quarter": "Q2",
+            "channel": "Paid Social",
+            "orders": 150,
+            "net_revenue_idr": 39444700.0,
+            "discount_idr": 7879900.0,
+            "active_customers": 125
+          },
+          {
+            "month": "2025-06",
+            "quarter": "Q2",
+            "channel": "Referral",
+            "orders": 208,
+            "net_revenue_idr": 79961900.0,
+            "discount_idr": 4810800.0,
+            "active_customers": 136
+          },
+          {
+            "month": "2025-06",
+            "quarter": "Q2",
+            "channel": "Organic",
+            "orders": 346,
+            "net_revenue_idr": 119665900.0,
+            "discount_idr": 9126300.0,
+            "active_customers": 234
+          },
+          {
+            "month": "2025-06",
+            "quarter": "Q2",
+            "channel": "Paid Search",
+            "orders": 201,
+            "net_revenue_idr": 64247200.0,
+            "discount_idr": 7374000.0,
+            "active_customers": 141
+          },
+          {
+            "month": "2025-06",
+            "quarter": "Q2",
+            "channel": "Paid Social",
+            "orders": 186,
+            "net_revenue_idr": 46641400.0,
+            "discount_idr": 9240400.0,
+            "active_customers": 140
+          },
+          {
+            "month": "2025-07",
+            "quarter": "Q3",
+            "channel": "Referral",
+            "orders": 237,
+            "net_revenue_idr": 89672400.0,
+            "discount_idr": 5329600.0,
+            "active_customers": 148
+          },
+          {
+            "month": "2025-07",
+            "quarter": "Q3",
+            "channel": "Organic",
+            "orders": 352,
+            "net_revenue_idr": 123368600.0,
+            "discount_idr": 9163100.0,
+            "active_customers": 237
+          },
+          {
+            "month": "2025-07",
+            "quarter": "Q3",
+            "channel": "Paid Search",
+            "orders": 214,
+            "net_revenue_idr": 66830500.0,
+            "discount_idr": 7723100.0,
+            "active_customers": 155
+          },
+          {
+            "month": "2025-07",
+            "quarter": "Q3",
+            "channel": "Paid Social",
+            "orders": 193,
+            "net_revenue_idr": 46598600.0,
+            "discount_idr": 9317200.0,
+            "active_customers": 144
+          },
+          {
+            "month": "2025-08",
+            "quarter": "Q3",
+            "channel": "Referral",
+            "orders": 261,
+            "net_revenue_idr": 101595200.0,
+            "discount_idr": 5813000.0,
+            "active_customers": 166
+          },
+          {
+            "month": "2025-08",
+            "quarter": "Q3",
+            "channel": "Organic",
+            "orders": 464,
+            "net_revenue_idr": 162867900.0,
+            "discount_idr": 12670100.0,
+            "active_customers": 290
+          },
+          {
+            "month": "2025-08",
+            "quarter": "Q3",
+            "channel": "Paid Search",
+            "orders": 228,
+            "net_revenue_idr": 70429500.0,
+            "discount_idr": 8068500.0,
+            "active_customers": 163
+          },
+          {
+            "month": "2025-08",
+            "quarter": "Q3",
+            "channel": "Paid Social",
+            "orders": 195,
+            "net_revenue_idr": 50099400.0,
+            "discount_idr": 10110600.0,
+            "active_customers": 153
+          },
+          {
+            "month": "2025-09",
+            "quarter": "Q3",
+            "channel": "Referral",
+            "orders": 281,
+            "net_revenue_idr": 108575800.0,
+            "discount_idr": 6233000.0,
+            "active_customers": 176
+          },
+          {
+            "month": "2025-09",
+            "quarter": "Q3",
+            "channel": "Organic",
+            "orders": 463,
+            "net_revenue_idr": 154821600.0,
+            "discount_idr": 11794700.0,
+            "active_customers": 311
+          },
+          {
+            "month": "2025-09",
+            "quarter": "Q3",
+            "channel": "Paid Search",
+            "orders": 238,
+            "net_revenue_idr": 71192500.0,
+            "discount_idr": 8534200.0,
+            "active_customers": 173
+          },
+          {
+            "month": "2025-09",
+            "quarter": "Q3",
+            "channel": "Paid Social",
+            "orders": 215,
+            "net_revenue_idr": 55135900.0,
+            "discount_idr": 10598900.0,
+            "active_customers": 168
+          },
+          {
+            "month": "2025-10",
+            "quarter": "Q4",
+            "channel": "Referral",
+            "orders": 318,
+            "net_revenue_idr": 113256300.0,
+            "discount_idr": 6568400.0,
+            "active_customers": 203
+          },
+          {
+            "month": "2025-10",
+            "quarter": "Q4",
+            "channel": "Organic",
+            "orders": 513,
+            "net_revenue_idr": 175238000.0,
+            "discount_idr": 13193700.0,
+            "active_customers": 341
+          },
+          {
+            "month": "2025-10",
+            "quarter": "Q4",
+            "channel": "Paid Search",
+            "orders": 264,
+            "net_revenue_idr": 78582600.0,
+            "discount_idr": 9280100.0,
+            "active_customers": 190
+          },
+          {
+            "month": "2025-10",
+            "quarter": "Q4",
+            "channel": "Paid Social",
+            "orders": 209,
+            "net_revenue_idr": 53410500.0,
+            "discount_idr": 10636700.0,
+            "active_customers": 159
+          },
+          {
+            "month": "2025-11",
+            "quarter": "Q4",
+            "channel": "Referral",
+            "orders": 344,
+            "net_revenue_idr": 127937200.0,
+            "discount_idr": 7285800.0,
+            "active_customers": 216
+          },
+          {
+            "month": "2025-11",
+            "quarter": "Q4",
+            "channel": "Organic",
+            "orders": 508,
+            "net_revenue_idr": 171033000.0,
+            "discount_idr": 12609600.0,
+            "active_customers": 340
+          },
+          {
+            "month": "2025-11",
+            "quarter": "Q4",
+            "channel": "Paid Search",
+            "orders": 302,
+            "net_revenue_idr": 95310900.0,
+            "discount_idr": 11374800.0,
+            "active_customers": 210
+          },
+          {
+            "month": "2025-11",
+            "quarter": "Q4",
+            "channel": "Paid Social",
+            "orders": 211,
+            "net_revenue_idr": 50939500.0,
+            "discount_idr": 10108400.0,
+            "active_customers": 171
+          },
+          {
+            "month": "2025-12",
+            "quarter": "Q4",
+            "channel": "Referral",
+            "orders": 377,
+            "net_revenue_idr": 141598000.0,
+            "discount_idr": 8098200.0,
+            "active_customers": 224
+          },
+          {
+            "month": "2025-12",
+            "quarter": "Q4",
+            "channel": "Organic",
+            "orders": 557,
+            "net_revenue_idr": 194706600.0,
+            "discount_idr": 14561400.0,
+            "active_customers": 381
+          },
+          {
+            "month": "2025-12",
+            "quarter": "Q4",
+            "channel": "Paid Search",
+            "orders": 308,
+            "net_revenue_idr": 100204500.0,
+            "discount_idr": 11882200.0,
+            "active_customers": 213
+          },
+          {
+            "month": "2025-12",
+            "quarter": "Q4",
+            "channel": "Paid Social",
+            "orders": 227,
+            "net_revenue_idr": 58687400.0,
+            "discount_idr": 11558000.0,
+            "active_customers": 161
+          }
+        ],
+        "rfm_by_channel": [
+          {
+            "channel": "Referral",
+            "segment": "Champions",
+            "customers": 124,
+            "revenue_idr": 421729600.0,
+            "avg_orders": 8.85,
+            "avg_spend_idr": 3401045.16
+          },
+          {
+            "channel": "Referral",
+            "segment": "Loyal",
+            "customers": 122,
+            "revenue_idr": 276594400.0,
+            "avg_orders": 6.06,
+            "avg_spend_idr": 2267167.21
+          },
+          {
+            "channel": "Referral",
+            "segment": "At Risk",
+            "customers": 103,
+            "revenue_idr": 262216800.0,
+            "avg_orders": 6.68,
+            "avg_spend_idr": 2545794.17
+          },
+          {
+            "channel": "Referral",
+            "segment": "Hibernating",
+            "customers": 67,
+            "revenue_idr": 28951800.0,
+            "avg_orders": 1.37,
+            "avg_spend_idr": 432116.42
+          },
+          {
+            "channel": "Organic",
+            "segment": "Champions",
+            "customers": 170,
+            "revenue_idr": 505220000.0,
+            "avg_orders": 8.56,
+            "avg_spend_idr": 2971882.35
+          },
+          {
+            "channel": "Organic",
+            "segment": "Loyal",
+            "customers": 234,
+            "revenue_idr": 450954300.0,
+            "avg_orders": 5.64,
+            "avg_spend_idr": 1927155.13
+          },
+          {
+            "channel": "Organic",
+            "segment": "At Risk",
+            "customers": 168,
+            "revenue_idr": 378653300.0,
+            "avg_orders": 6.31,
+            "avg_spend_idr": 2253888.69
+          },
+          {
+            "channel": "Organic",
+            "segment": "Hibernating",
+            "customers": 203,
+            "revenue_idr": 88601900.0,
+            "avg_orders": 1.43,
+            "avg_spend_idr": 436462.56
+          },
+          {
+            "channel": "Paid Search",
+            "segment": "Champions",
+            "customers": 85,
+            "revenue_idr": 208293900.0,
+            "avg_orders": 7.69,
+            "avg_spend_idr": 2450516.47
+          },
+          {
+            "channel": "Paid Search",
+            "segment": "Loyal",
+            "customers": 148,
+            "revenue_idr": 203272800.0,
+            "avg_orders": 4.5,
+            "avg_spend_idr": 1373464.86
+          },
+          {
+            "channel": "Paid Search",
+            "segment": "At Risk",
+            "customers": 129,
+            "revenue_idr": 222922800.0,
+            "avg_orders": 5.43,
+            "avg_spend_idr": 1728083.72
+          },
+          {
+            "channel": "Paid Search",
+            "segment": "Hibernating",
+            "customers": 261,
+            "revenue_idr": 110110000.0,
+            "avg_orders": 1.49,
+            "avg_spend_idr": 421877.39
+          },
+          {
+            "channel": "Paid Social",
+            "segment": "Champions",
+            "customers": 52,
+            "revenue_idr": 91345800.0,
+            "avg_orders": 6.92,
+            "avg_spend_idr": 1756650.0
+          },
+          {
+            "channel": "Paid Social",
+            "segment": "Loyal",
+            "customers": 116,
+            "revenue_idr": 116642800.0,
+            "avg_orders": 3.99,
+            "avg_spend_idr": 1005541.38
+          },
+          {
+            "channel": "Paid Social",
+            "segment": "At Risk",
+            "customers": 99,
+            "revenue_idr": 139230500.0,
+            "avg_orders": 5.27,
+            "avg_spend_idr": 1406368.69
+          },
+          {
+            "channel": "Paid Social",
+            "segment": "Hibernating",
+            "customers": 419,
+            "revenue_idr": 144874000.0,
+            "avg_orders": 1.41,
+            "avg_spend_idr": 345761.34
+          }
+        ],
+        "region_summary": [
+          {
+            "region": "Bandung & West Java",
+            "channel": "Referral",
+            "customers": 62,
+            "orders": 422,
+            "net_revenue_idr": 160849800.0
+          },
+          {
+            "region": "Bandung & West Java",
+            "channel": "Organic",
+            "customers": 143,
+            "orders": 776,
+            "net_revenue_idr": 262908500.0
+          },
+          {
+            "region": "Bandung & West Java",
+            "channel": "Paid Search",
+            "customers": 96,
+            "orders": 378,
+            "net_revenue_idr": 118398000.0
+          },
+          {
+            "region": "Bandung & West Java",
+            "channel": "Paid Social",
+            "customers": 97,
+            "orders": 279,
+            "net_revenue_idr": 70583400.0
+          },
+          {
+            "region": "Jabodetabek",
+            "channel": "Referral",
+            "customers": 199,
+            "orders": 1215,
+            "net_revenue_idr": 457727200.0
+          },
+          {
+            "region": "Jabodetabek",
+            "channel": "Organic",
+            "customers": 331,
+            "orders": 1747,
+            "net_revenue_idr": 602491100.0
+          },
+          {
+            "region": "Jabodetabek",
+            "channel": "Paid Search",
+            "customers": 292,
+            "orders": 1075,
+            "net_revenue_idr": 326434500.0
+          },
+          {
+            "region": "Jabodetabek",
+            "channel": "Paid Social",
+            "customers": 331,
+            "orders": 919,
+            "net_revenue_idr": 235436400.0
+          },
+          {
+            "region": "Medan & Sumatra",
+            "channel": "Referral",
+            "customers": 33,
+            "orders": 226,
+            "net_revenue_idr": 84811200.0
+          },
+          {
+            "region": "Medan & Sumatra",
+            "channel": "Organic",
+            "customers": 84,
+            "orders": 480,
+            "net_revenue_idr": 163642500.0
+          },
+          {
+            "region": "Medan & Sumatra",
+            "channel": "Paid Search",
+            "customers": 69,
+            "orders": 299,
+            "net_revenue_idr": 91364000.0
+          },
+          {
+            "region": "Medan & Sumatra",
+            "channel": "Paid Social",
+            "customers": 76,
+            "orders": 225,
+            "net_revenue_idr": 57451500.0
+          },
+          {
+            "region": "Other",
+            "channel": "Referral",
+            "customers": 35,
+            "orders": 244,
+            "net_revenue_idr": 94062100.0
+          },
+          {
+            "region": "Other",
+            "channel": "Organic",
+            "customers": 65,
+            "orders": 310,
+            "net_revenue_idr": 105402200.0
+          },
+          {
+            "region": "Other",
+            "channel": "Paid Search",
+            "customers": 52,
+            "orders": 239,
+            "net_revenue_idr": 73786000.0
+          },
+          {
+            "region": "Other",
+            "channel": "Paid Social",
+            "customers": 52,
+            "orders": 166,
+            "net_revenue_idr": 40962700.0
+          },
+          {
+            "region": "Surabaya & East Java",
+            "channel": "Referral",
+            "customers": 87,
+            "orders": 509,
+            "net_revenue_idr": 192042300.0
+          },
+          {
+            "region": "Surabaya & East Java",
+            "channel": "Organic",
+            "customers": 152,
+            "orders": 813,
+            "net_revenue_idr": 288985200.0
+          },
+          {
+            "region": "Surabaya & East Java",
+            "channel": "Paid Search",
+            "customers": 114,
+            "orders": 417,
+            "net_revenue_idr": 134617000.0
+          },
+          {
+            "region": "Surabaya & East Java",
+            "channel": "Paid Social",
+            "customers": 130,
+            "orders": 347,
+            "net_revenue_idr": 87659100.0
+          }
+        ],
+        "benchmarks": {
+          "revenue_target_idr": 4000000000.0,
+          "discount_cap_pct": 12.0,
+          "m6_survival_target_pct": 30.0
+        }
+      },
+      "generated_at": "2026-11-30T15:11:10Z"
     },
     {
       "id": "case-2",
@@ -1289,7 +2829,194 @@
           "decision": "SHIP"
         }
       },
-      "generated_at": "2026-11-29T10:36:22Z"
+      "dashboard": {
+        "total_records": {
+          "sessions": 24000,
+          "users": 24000
+        },
+        "devices": [
+          "Mobile",
+          "Desktop"
+        ],
+        "spend_tiers": [
+          "low",
+          "mid",
+          "high"
+        ],
+        "spend_tier_bounds": {
+          "low": "<= Rp 228,000",
+          "mid": "Rp 228,000 - Rp 425,000",
+          "high": "> Rp 425,000"
+        },
+        "fact_device_tier_variant": [
+          {
+            "device": "Mobile",
+            "spend_tier": "low",
+            "variant": "Control",
+            "n": 2989,
+            "conversions": 105,
+            "conversion_rate_pct": 3.513,
+            "revenue_total_idr": 19173500.0,
+            "rev_per_session_idr": 6414.69,
+            "mean_pre_spend_idr": 136837.35,
+            "mean_latency_ms": 309.58,
+            "p95_latency_ms": 379.26
+          },
+          {
+            "device": "Mobile",
+            "spend_tier": "low",
+            "variant": "Treatment",
+            "n": 2836,
+            "conversions": 107,
+            "conversion_rate_pct": 3.773,
+            "revenue_total_idr": 20150400.0,
+            "rev_per_session_idr": 7105.22,
+            "mean_pre_spend_idr": 136687.69,
+            "mean_latency_ms": 311.98,
+            "p95_latency_ms": 381.37
+          },
+          {
+            "device": "Mobile",
+            "spend_tier": "mid",
+            "variant": "Control",
+            "n": 2673,
+            "conversions": 145,
+            "conversion_rate_pct": 5.425,
+            "revenue_total_idr": 36533500.0,
+            "rev_per_session_idr": 13667.6,
+            "mean_pre_spend_idr": 318562.49,
+            "mean_latency_ms": 310.33,
+            "p95_latency_ms": 376.42
+          },
+          {
+            "device": "Mobile",
+            "spend_tier": "mid",
+            "variant": "Treatment",
+            "n": 2679,
+            "conversions": 184,
+            "conversion_rate_pct": 6.868,
+            "revenue_total_idr": 47914900.0,
+            "rev_per_session_idr": 17885.37,
+            "mean_pre_spend_idr": 318645.38,
+            "mean_latency_ms": 310.42,
+            "p95_latency_ms": 380.88
+          },
+          {
+            "device": "Mobile",
+            "spend_tier": "high",
+            "variant": "Control",
+            "n": 2231,
+            "conversions": 419,
+            "conversion_rate_pct": 18.781,
+            "revenue_total_idr": 178439600.0,
+            "rev_per_session_idr": 79981.89,
+            "mean_pre_spend_idr": 632759.95,
+            "mean_latency_ms": 309.56,
+            "p95_latency_ms": 378.34
+          },
+          {
+            "device": "Mobile",
+            "spend_tier": "high",
+            "variant": "Treatment",
+            "n": 2216,
+            "conversions": 468,
+            "conversion_rate_pct": 21.119,
+            "revenue_total_idr": 208326200.0,
+            "rev_per_session_idr": 94010.02,
+            "mean_pre_spend_idr": 630338.83,
+            "mean_latency_ms": 310.32,
+            "p95_latency_ms": 379.26
+          },
+          {
+            "device": "Desktop",
+            "spend_tier": "low",
+            "variant": "Control",
+            "n": 1123,
+            "conversions": 67,
+            "conversion_rate_pct": 5.966,
+            "revenue_total_idr": 15481900.0,
+            "rev_per_session_idr": 13786.2,
+            "mean_pre_spend_idr": 141934.46,
+            "mean_latency_ms": 234.23,
+            "p95_latency_ms": 286.26
+          },
+          {
+            "device": "Desktop",
+            "spend_tier": "low",
+            "variant": "Treatment",
+            "n": 1044,
+            "conversions": 64,
+            "conversion_rate_pct": 6.13,
+            "revenue_total_idr": 14725200.0,
+            "rev_per_session_idr": 14104.6,
+            "mean_pre_spend_idr": 141776.67,
+            "mean_latency_ms": 235.74,
+            "p95_latency_ms": 285.58
+          },
+          {
+            "device": "Desktop",
+            "spend_tier": "mid",
+            "variant": "Control",
+            "n": 1337,
+            "conversions": 114,
+            "conversion_rate_pct": 8.527,
+            "revenue_total_idr": 33438800.0,
+            "rev_per_session_idr": 25010.32,
+            "mean_pre_spend_idr": 321891.27,
+            "mean_latency_ms": 233.77,
+            "p95_latency_ms": 288.2
+          },
+          {
+            "device": "Desktop",
+            "spend_tier": "mid",
+            "variant": "Treatment",
+            "n": 1317,
+            "conversions": 156,
+            "conversion_rate_pct": 11.845,
+            "revenue_total_idr": 47592500.0,
+            "rev_per_session_idr": 36137.05,
+            "mean_pre_spend_idr": 319060.84,
+            "mean_latency_ms": 235.76,
+            "p95_latency_ms": 289.7
+          },
+          {
+            "device": "Desktop",
+            "spend_tier": "high",
+            "variant": "Control",
+            "n": 1754,
+            "conversions": 525,
+            "conversion_rate_pct": 29.932,
+            "revenue_total_idr": 270570300.0,
+            "rev_per_session_idr": 154259.01,
+            "mean_pre_spend_idr": 716033.62,
+            "mean_latency_ms": 235.16,
+            "p95_latency_ms": 288.08
+          },
+          {
+            "device": "Desktop",
+            "spend_tier": "high",
+            "variant": "Treatment",
+            "n": 1801,
+            "conversions": 608,
+            "conversion_rate_pct": 33.759,
+            "revenue_total_idr": 310253600.0,
+            "rev_per_session_idr": 172267.41,
+            "mean_pre_spend_idr": 707758.98,
+            "mean_latency_ms": 236.09,
+            "p95_latency_ms": 289.25
+          }
+        ],
+        "guardrails": {
+          "srm_p_value": 0.167167,
+          "srm_pass": true,
+          "latency_delta_ms": 1.096,
+          "latency_limit_ms": 5.0,
+          "latency_pass": true,
+          "cuped_variance_reduction_pct": 27.77,
+          "prob_b_beats_a_pct": 100.0
+        }
+      },
+      "generated_at": "2026-11-30T15:11:10Z"
     },
     {
       "id": "case-3",
@@ -1744,6 +3471,1521 @@
           }
         ]
       },
+      "dashboard": {
+        "total_records": {
+          "total_apps": 8000,
+          "train_apps": 6000,
+          "holdout_apps": 2000
+        },
+        "past_due_groups": [
+          "0",
+          "1",
+          "2+"
+        ],
+        "risk_bands": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "holdout_cells": [
+          {
+            "past_due_group": "0",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 31.0,
+            "loans": 4,
+            "defaults": 2,
+            "principal_idr": 28600000.0,
+            "expected_profit_idr": -2618974.04,
+            "realized_profit_idr": -7436000.0,
+            "sum_pd": 1.234421
+          },
+          {
+            "past_due_group": "0",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 31.67,
+            "loans": 3,
+            "defaults": 1,
+            "principal_idr": 47700000.0,
+            "expected_profit_idr": -4536367.46,
+            "realized_profit_idr": 4450000.0,
+            "sum_pd": 0.943458
+          },
+          {
+            "past_due_group": "0",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 32.0,
+            "loans": 10,
+            "defaults": 3,
+            "principal_idr": 137800000.0,
+            "expected_profit_idr": -13657434.2,
+            "realized_profit_idr": -21748000.0,
+            "sum_pd": 3.171627
+          },
+          {
+            "past_due_group": "0",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 33.0,
+            "loans": 8,
+            "defaults": 2,
+            "principal_idr": 51200000.0,
+            "expected_profit_idr": -5337400.12,
+            "realized_profit_idr": -2400000.0,
+            "sum_pd": 2.584055
+          },
+          {
+            "past_due_group": "0",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 35.0,
+            "loans": 2,
+            "defaults": 1,
+            "principal_idr": 28500000.0,
+            "expected_profit_idr": -3510770.81,
+            "realized_profit_idr": -11238000.0,
+            "sum_pd": 0.690831
+          },
+          {
+            "past_due_group": "0",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 36.0,
+            "loans": 12,
+            "defaults": 5,
+            "principal_idr": 142800000.0,
+            "expected_profit_idr": -18726819.0,
+            "realized_profit_idr": -43288000.0,
+            "sum_pd": 4.239014
+          },
+          {
+            "past_due_group": "0",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 37.0,
+            "loans": 5,
+            "defaults": 4,
+            "principal_idr": 45500000.0,
+            "expected_profit_idr": -6594328.35,
+            "realized_profit_idr": -25866000.0,
+            "sum_pd": 1.846195
+          },
+          {
+            "past_due_group": "0",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 38.0,
+            "loans": 10,
+            "defaults": 6,
+            "principal_idr": 94800000.0,
+            "expected_profit_idr": -14393003.12,
+            "realized_profit_idr": -40136000.0,
+            "sum_pd": 3.75366
+          },
+          {
+            "past_due_group": "0",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 38.33,
+            "loans": 2,
+            "defaults": 1,
+            "principal_idr": 22000000.0,
+            "expected_profit_idr": -3403954.77,
+            "realized_profit_idr": -8360000.0,
+            "sum_pd": 0.760739
+          },
+          {
+            "past_due_group": "0",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 39.0,
+            "loans": 3,
+            "defaults": 2,
+            "principal_idr": 22200000.0,
+            "expected_profit_idr": -3615928.46,
+            "realized_profit_idr": -9908000.0,
+            "sum_pd": 1.168908
+          },
+          {
+            "past_due_group": "0",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 40.0,
+            "loans": 8,
+            "defaults": 4,
+            "principal_idr": 101300000.0,
+            "expected_profit_idr": -17084483.88,
+            "realized_profit_idr": -33598000.0,
+            "sum_pd": 3.175071
+          },
+          {
+            "past_due_group": "0",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 41.67,
+            "loans": 1,
+            "defaults": 1,
+            "principal_idr": 9000000.0,
+            "expected_profit_idr": -1643985.67,
+            "realized_profit_idr": -6300000.0,
+            "sum_pd": 0.412119
+          },
+          {
+            "past_due_group": "0",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 42.0,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 9400000.0,
+            "expected_profit_idr": -1778684.09,
+            "realized_profit_idr": 1692000.0,
+            "sum_pd": 0.41957
+          },
+          {
+            "past_due_group": "0",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 43.33,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 11100000.0,
+            "expected_profit_idr": -2218624.49,
+            "realized_profit_idr": 1998000.0,
+            "sum_pd": 0.431677
+          },
+          {
+            "past_due_group": "0",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 100.0,
+            "loans": 20,
+            "defaults": 10,
+            "principal_idr": 225700000.0,
+            "expected_profit_idr": -65220416.22,
+            "realized_profit_idr": -58638000.0,
+            "sum_pd": 10.677073
+          },
+          {
+            "past_due_group": "0",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 21.0,
+            "loans": 28,
+            "defaults": 4,
+            "principal_idr": 377400000.0,
+            "expected_profit_idr": 93382.68,
+            "realized_profit_idr": 21908000.0,
+            "sum_pd": 5.736578
+          },
+          {
+            "past_due_group": "0",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 21.67,
+            "loans": 13,
+            "defaults": 4,
+            "principal_idr": 143900000.0,
+            "expected_profit_idr": -1181754.11,
+            "realized_profit_idr": -17746000.0,
+            "sum_pd": 2.777364
+          },
+          {
+            "past_due_group": "0",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 22.0,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 20900000.0,
+            "expected_profit_idr": -274998.42,
+            "realized_profit_idr": 3762000.0,
+            "sum_pd": 0.219498
+          },
+          {
+            "past_due_group": "0",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 23.0,
+            "loans": 18,
+            "defaults": 0,
+            "principal_idr": 227600000.0,
+            "expected_profit_idr": -4067247.79,
+            "realized_profit_idr": 40968000.0,
+            "sum_pd": 4.050499
+          },
+          {
+            "past_due_group": "0",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 24.0,
+            "loans": 12,
+            "defaults": 1,
+            "principal_idr": 166800000.0,
+            "expected_profit_idr": -4726591.55,
+            "realized_profit_idr": 24128000.0,
+            "sum_pd": 2.8537
+          },
+          {
+            "past_due_group": "0",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 25.0,
+            "loans": 27,
+            "defaults": 9,
+            "principal_idr": 346000000.0,
+            "expected_profit_idr": -12350550.23,
+            "realized_profit_idr": -56960000.0,
+            "sum_pd": 6.619222
+          },
+          {
+            "past_due_group": "0",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 26.67,
+            "loans": 15,
+            "defaults": 5,
+            "principal_idr": 252400000.0,
+            "expected_profit_idr": -12783754.59,
+            "realized_profit_idr": -33856000.0,
+            "sum_pd": 3.936822
+          },
+          {
+            "past_due_group": "0",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 28.0,
+            "loans": 16,
+            "defaults": 1,
+            "principal_idr": 171500000.0,
+            "expected_profit_idr": -10571725.53,
+            "realized_profit_idr": 24534000.0,
+            "sum_pd": 4.395119
+          },
+          {
+            "past_due_group": "0",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 28.33,
+            "loans": 3,
+            "defaults": 1,
+            "principal_idr": 34000000.0,
+            "expected_profit_idr": -2278484.01,
+            "realized_profit_idr": -5584000.0,
+            "sum_pd": 0.842094
+          },
+          {
+            "past_due_group": "0",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 29.0,
+            "loans": 3,
+            "defaults": 1,
+            "principal_idr": 48200000.0,
+            "expected_profit_idr": -3510184.47,
+            "realized_profit_idr": 52000.0,
+            "sum_pd": 0.862222
+          },
+          {
+            "past_due_group": "0",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 30.0,
+            "loans": 2,
+            "defaults": 0,
+            "principal_idr": 27700000.0,
+            "expected_profit_idr": -2326430.3,
+            "realized_profit_idr": 4986000.0,
+            "sum_pd": 0.59997
+          },
+          {
+            "past_due_group": "0",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 31.0,
+            "loans": 9,
+            "defaults": 4,
+            "principal_idr": 138800000.0,
+            "expected_profit_idr": -12295817.65,
+            "realized_profit_idr": -27992000.0,
+            "sum_pd": 2.740698
+          },
+          {
+            "past_due_group": "0",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 15.0,
+            "loans": 35,
+            "defaults": 3,
+            "principal_idr": 560300000.0,
+            "expected_profit_idr": 29559260.06,
+            "realized_profit_idr": 73750000.0,
+            "sum_pd": 5.052879
+          },
+          {
+            "past_due_group": "0",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 16.0,
+            "loans": 33,
+            "defaults": 10,
+            "principal_idr": 547400000.0,
+            "expected_profit_idr": 23913974.34,
+            "realized_profit_idr": -10764000.0,
+            "sum_pd": 5.06435
+          },
+          {
+            "past_due_group": "0",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 16.67,
+            "loans": 35,
+            "defaults": 2,
+            "principal_idr": 470500000.0,
+            "expected_profit_idr": 17441711.73,
+            "realized_profit_idr": 42626000.0,
+            "sum_pd": 5.6778
+          },
+          {
+            "past_due_group": "0",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 17.0,
+            "loans": 14,
+            "defaults": 2,
+            "principal_idr": 220100000.0,
+            "expected_profit_idr": 7168652.33,
+            "realized_profit_idr": 13130000.0,
+            "sum_pd": 2.34587
+          },
+          {
+            "past_due_group": "0",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 18.0,
+            "loans": 10,
+            "defaults": 1,
+            "principal_idr": 205700000.0,
+            "expected_profit_idr": 5790241.98,
+            "realized_profit_idr": 22946000.0,
+            "sum_pd": 1.730823
+          },
+          {
+            "past_due_group": "0",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 18.33,
+            "loans": 7,
+            "defaults": 1,
+            "principal_idr": 91300000.0,
+            "expected_profit_idr": 1906278.85,
+            "realized_profit_idr": 8690000.0,
+            "sum_pd": 1.265941
+          },
+          {
+            "past_due_group": "0",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 19.0,
+            "loans": 8,
+            "defaults": 1,
+            "principal_idr": 101700000.0,
+            "expected_profit_idr": 1624156.81,
+            "realized_profit_idr": 6514000.0,
+            "sum_pd": 1.49361
+          },
+          {
+            "past_due_group": "0",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 20.0,
+            "loans": 21,
+            "defaults": 4,
+            "principal_idr": 422900000.0,
+            "expected_profit_idr": 3656325.65,
+            "realized_profit_idr": 2114000.0,
+            "sum_pd": 4.084879
+          },
+          {
+            "past_due_group": "0",
+            "decile": 4,
+            "risk_band": "medium",
+            "pd_max_pct": 11.0,
+            "loans": 71,
+            "defaults": 11,
+            "principal_idr": 1125000000.0,
+            "expected_profit_idr": 97075113.46,
+            "realized_profit_idr": 54924000.0,
+            "sum_pd": 7.569989
+          },
+          {
+            "past_due_group": "0",
+            "decile": 4,
+            "risk_band": "medium",
+            "pd_max_pct": 11.67,
+            "loans": 5,
+            "defaults": 2,
+            "principal_idr": 124500000.0,
+            "expected_profit_idr": 10182050.8,
+            "realized_profit_idr": 6658000.0,
+            "sum_pd": 0.561845
+          },
+          {
+            "past_due_group": "0",
+            "decile": 4,
+            "risk_band": "medium",
+            "pd_max_pct": 12.0,
+            "loans": 7,
+            "defaults": 2,
+            "principal_idr": 137300000.0,
+            "expected_profit_idr": 10296334.52,
+            "realized_profit_idr": -10486000.0,
+            "sum_pd": 0.835532
+          },
+          {
+            "past_due_group": "0",
+            "decile": 4,
+            "risk_band": "medium",
+            "pd_max_pct": 13.0,
+            "loans": 49,
+            "defaults": 4,
+            "principal_idr": 787300000.0,
+            "expected_profit_idr": 54759080.87,
+            "realized_profit_idr": 86714000.0,
+            "sum_pd": 6.156014
+          },
+          {
+            "past_due_group": "0",
+            "decile": 4,
+            "risk_band": "medium",
+            "pd_max_pct": 13.33,
+            "loans": 16,
+            "defaults": 2,
+            "principal_idr": 254900000.0,
+            "expected_profit_idr": 16128789.83,
+            "realized_profit_idr": 17194000.0,
+            "sum_pd": 2.120562
+          },
+          {
+            "past_due_group": "0",
+            "decile": 4,
+            "risk_band": "medium",
+            "pd_max_pct": 14.0,
+            "loans": 19,
+            "defaults": 3,
+            "principal_idr": 250800000.0,
+            "expected_profit_idr": 15122868.57,
+            "realized_profit_idr": 18920000.0,
+            "sum_pd": 2.580777
+          },
+          {
+            "past_due_group": "0",
+            "decile": 4,
+            "risk_band": "medium",
+            "pd_max_pct": 15.0,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 10600000.0,
+            "expected_profit_idr": 602029.17,
+            "realized_profit_idr": 1908000.0,
+            "sum_pd": 0.140005
+          },
+          {
+            "past_due_group": "0",
+            "decile": 5,
+            "risk_band": "medium",
+            "pd_max_pct": 8.0,
+            "loans": 45,
+            "defaults": 4,
+            "principal_idr": 810700000.0,
+            "expected_profit_idr": 90012951.23,
+            "realized_profit_idr": 77022000.0,
+            "sum_pd": 3.531471
+          },
+          {
+            "past_due_group": "0",
+            "decile": 5,
+            "risk_band": "medium",
+            "pd_max_pct": 8.33,
+            "loans": 31,
+            "defaults": 3,
+            "principal_idr": 430100000.0,
+            "expected_profit_idr": 46520171.53,
+            "realized_profit_idr": 25058000.0,
+            "sum_pd": 2.534918
+          },
+          {
+            "past_due_group": "0",
+            "decile": 5,
+            "risk_band": "medium",
+            "pd_max_pct": 9.0,
+            "loans": 40,
+            "defaults": 4,
+            "principal_idr": 653600000.0,
+            "expected_profit_idr": 67502989.46,
+            "realized_profit_idr": 56312000.0,
+            "sum_pd": 3.489475
+          },
+          {
+            "past_due_group": "0",
+            "decile": 5,
+            "risk_band": "medium",
+            "pd_max_pct": 10.0,
+            "loans": 51,
+            "defaults": 10,
+            "principal_idr": 933500000.0,
+            "expected_profit_idr": 90268649.85,
+            "realized_profit_idr": -25218000.0,
+            "sum_pd": 4.840717
+          },
+          {
+            "past_due_group": "0",
+            "decile": 5,
+            "risk_band": "medium",
+            "pd_max_pct": 11.0,
+            "loans": 8,
+            "defaults": 0,
+            "principal_idr": 98800000.0,
+            "expected_profit_idr": 8943102.14,
+            "realized_profit_idr": 17784000.0,
+            "sum_pd": 0.815216
+          },
+          {
+            "past_due_group": "0",
+            "decile": 6,
+            "risk_band": "medium",
+            "pd_max_pct": 6.0,
+            "loans": 45,
+            "defaults": 2,
+            "principal_idr": 861000000.0,
+            "expected_profit_idr": 111213904.36,
+            "realized_profit_idr": 130164000.0,
+            "sum_pd": 2.596108
+          },
+          {
+            "past_due_group": "0",
+            "decile": 6,
+            "risk_band": "medium",
+            "pd_max_pct": 6.67,
+            "loans": 50,
+            "defaults": 5,
+            "principal_idr": 794100000.0,
+            "expected_profit_idr": 98902953.52,
+            "realized_profit_idr": 86794000.0,
+            "sum_pd": 3.152638
+          },
+          {
+            "past_due_group": "0",
+            "decile": 6,
+            "risk_band": "medium",
+            "pd_max_pct": 7.0,
+            "loans": 42,
+            "defaults": 1,
+            "principal_idr": 842200000.0,
+            "expected_profit_idr": 100911193.5,
+            "realized_profit_idr": 145524000.0,
+            "sum_pd": 2.868049
+          },
+          {
+            "past_due_group": "0",
+            "decile": 6,
+            "risk_band": "medium",
+            "pd_max_pct": 8.0,
+            "loans": 38,
+            "defaults": 0,
+            "principal_idr": 734200000.0,
+            "expected_profit_idr": 85315555.45,
+            "realized_profit_idr": 132156000.0,
+            "sum_pd": 2.739674
+          },
+          {
+            "past_due_group": "0",
+            "decile": 7,
+            "risk_band": "low",
+            "pd_max_pct": 5.0,
+            "loans": 108,
+            "defaults": 3,
+            "principal_idr": 2070900000.0,
+            "expected_profit_idr": 291861136.16,
+            "realized_profit_idr": 341962000.0,
+            "sum_pd": 4.750332
+          },
+          {
+            "past_due_group": "0",
+            "decile": 7,
+            "risk_band": "low",
+            "pd_max_pct": 6.0,
+            "loans": 79,
+            "defaults": 2,
+            "principal_idr": 1480900000.0,
+            "expected_profit_idr": 198485007.99,
+            "realized_profit_idr": 238578000.0,
+            "sum_pd": 4.11343
+          },
+          {
+            "past_due_group": "0",
+            "decile": 8,
+            "risk_band": "low",
+            "pd_max_pct": 5.0,
+            "loans": 192,
+            "defaults": 8,
+            "principal_idr": 4214000000.0,
+            "expected_profit_idr": 636651792.04,
+            "realized_profit_idr": 595720000.0,
+            "sum_pd": 6.334757
+          },
+          {
+            "past_due_group": "0",
+            "decile": 9,
+            "risk_band": "low",
+            "pd_max_pct": 5.0,
+            "loans": 194,
+            "defaults": 3,
+            "principal_idr": 4059500000.0,
+            "expected_profit_idr": 654606524.13,
+            "realized_profit_idr": 648606000.0,
+            "sum_pd": 4.156652
+          },
+          {
+            "past_due_group": "0",
+            "decile": 10,
+            "risk_band": "low",
+            "pd_max_pct": 5.0,
+            "loans": 198,
+            "defaults": 2,
+            "principal_idr": 4892900000.0,
+            "expected_profit_idr": 838416833.4,
+            "realized_profit_idr": 841298000.0,
+            "sum_pd": 2.041042
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 31.67,
+            "loans": 2,
+            "defaults": 1,
+            "principal_idr": 30400000.0,
+            "expected_profit_idr": -2920516.5,
+            "realized_profit_idr": -11424000.0,
+            "sum_pd": 0.627891
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 32.0,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 13400000.0,
+            "expected_profit_idr": -1332011.19,
+            "realized_profit_idr": 2412000.0,
+            "sum_pd": 0.317504
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 33.0,
+            "loans": 4,
+            "defaults": 0,
+            "principal_idr": 81200000.0,
+            "expected_profit_idr": -8692881.35,
+            "realized_profit_idr": 14616000.0,
+            "sum_pd": 1.302374
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 34.0,
+            "loans": 3,
+            "defaults": 0,
+            "principal_idr": 74100000.0,
+            "expected_profit_idr": -8637558.58,
+            "realized_profit_idr": 13338000.0,
+            "sum_pd": 1.011618
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 36.0,
+            "loans": 2,
+            "defaults": 1,
+            "principal_idr": 24300000.0,
+            "expected_profit_idr": -3196942.28,
+            "realized_profit_idr": -7858000.0,
+            "sum_pd": 0.707848
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 36.67,
+            "loans": 3,
+            "defaults": 2,
+            "principal_idr": 56000000.0,
+            "expected_profit_idr": -7748949.91,
+            "realized_profit_idr": -25384000.0,
+            "sum_pd": 1.085713
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 37.0,
+            "loans": 2,
+            "defaults": 0,
+            "principal_idr": 50000000.0,
+            "expected_profit_idr": -7219217.45,
+            "realized_profit_idr": 9000000.0,
+            "sum_pd": 0.737266
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 38.0,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 15400000.0,
+            "expected_profit_idr": -2327797.5,
+            "realized_profit_idr": 2772000.0,
+            "sum_pd": 0.376313
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 39.0,
+            "loans": 2,
+            "defaults": 0,
+            "principal_idr": 27200000.0,
+            "expected_profit_idr": -4365716.11,
+            "realized_profit_idr": 4896000.0,
+            "sum_pd": 0.774032
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 40.0,
+            "loans": 3,
+            "defaults": 0,
+            "principal_idr": 40000000.0,
+            "expected_profit_idr": -6688511.15,
+            "realized_profit_idr": 7200000.0,
+            "sum_pd": 1.182822
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 41.0,
+            "loans": 2,
+            "defaults": 2,
+            "principal_idr": 28900000.0,
+            "expected_profit_idr": -5088172.54,
+            "realized_profit_idr": -20230000.0,
+            "sum_pd": 0.80923
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 41.67,
+            "loans": 3,
+            "defaults": 3,
+            "principal_idr": 49000000.0,
+            "expected_profit_idr": -9005624.9,
+            "realized_profit_idr": -34300000.0,
+            "sum_pd": 1.239581
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 43.0,
+            "loans": 4,
+            "defaults": 1,
+            "principal_idr": 44700000.0,
+            "expected_profit_idr": -8709798.38,
+            "realized_profit_idr": 3998000.0,
+            "sum_pd": 1.706917
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 43.33,
+            "loans": 7,
+            "defaults": 4,
+            "principal_idr": 53000000.0,
+            "expected_profit_idr": -10556441.66,
+            "realized_profit_idr": -13780000.0,
+            "sum_pd": 3.017522
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 44.0,
+            "loans": 6,
+            "defaults": 2,
+            "principal_idr": 85700000.0,
+            "expected_profit_idr": -17526394.28,
+            "realized_profit_idr": -25230000.0,
+            "sum_pd": 2.626316
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 45.0,
+            "loans": 4,
+            "defaults": 1,
+            "principal_idr": 56900000.0,
+            "expected_profit_idr": -11902346.34,
+            "realized_profit_idr": -1990000.0,
+            "sum_pd": 1.76926
+          },
+          {
+            "past_due_group": "1",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 100.0,
+            "loans": 38,
+            "defaults": 24,
+            "principal_idr": 509100000.0,
+            "expected_profit_idr": -171234272.17,
+            "realized_profit_idr": -201402000.0,
+            "sum_pd": 22.780836
+          },
+          {
+            "past_due_group": "1",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 21.0,
+            "loans": 6,
+            "defaults": 0,
+            "principal_idr": 87000000.0,
+            "expected_profit_idr": -48061.76,
+            "realized_profit_idr": 15660000.0,
+            "sum_pd": 1.22942
+          },
+          {
+            "past_due_group": "1",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 21.67,
+            "loans": 1,
+            "defaults": 1,
+            "principal_idr": 7000000.0,
+            "expected_profit_idr": -64574.35,
+            "realized_profit_idr": -4900000.0,
+            "sum_pd": 0.215028
+          },
+          {
+            "past_due_group": "1",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 22.0,
+            "loans": 4,
+            "defaults": 2,
+            "principal_idr": 108500000.0,
+            "expected_profit_idr": -1210695.99,
+            "realized_profit_idr": -44006000.0,
+            "sum_pd": 0.869179
+          },
+          {
+            "past_due_group": "1",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 23.0,
+            "loans": 5,
+            "defaults": 1,
+            "principal_idr": 77400000.0,
+            "expected_profit_idr": -1335371.53,
+            "realized_profit_idr": -12468000.0,
+            "sum_pd": 1.122403
+          },
+          {
+            "past_due_group": "1",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 23.33,
+            "loans": 2,
+            "defaults": 0,
+            "principal_idr": 40600000.0,
+            "expected_profit_idr": -950141.36,
+            "realized_profit_idr": 7308000.0,
+            "sum_pd": 0.462278
+          },
+          {
+            "past_due_group": "1",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 24.0,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 9600000.0,
+            "expected_profit_idr": -272075.01,
+            "realized_profit_idr": 1728000.0,
+            "sum_pd": 0.236751
+          },
+          {
+            "past_due_group": "1",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 25.0,
+            "loans": 2,
+            "defaults": 1,
+            "principal_idr": 29700000.0,
+            "expected_profit_idr": -1059045.17,
+            "realized_profit_idr": -7150000.0,
+            "sum_pd": 0.490074
+          },
+          {
+            "past_due_group": "1",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 26.0,
+            "loans": 6,
+            "defaults": 1,
+            "principal_idr": 97700000.0,
+            "expected_profit_idr": -4416064.6,
+            "realized_profit_idr": 7906000.0,
+            "sum_pd": 1.535504
+          },
+          {
+            "past_due_group": "1",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 26.67,
+            "loans": 4,
+            "defaults": 0,
+            "principal_idr": 74800000.0,
+            "expected_profit_idr": -3849013.63,
+            "realized_profit_idr": 13464000.0,
+            "sum_pd": 1.052649
+          },
+          {
+            "past_due_group": "1",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 27.0,
+            "loans": 1,
+            "defaults": 1,
+            "principal_idr": 17000000.0,
+            "expected_profit_idr": -935760.17,
+            "realized_profit_idr": -11900000.0,
+            "sum_pd": 0.267096
+          },
+          {
+            "past_due_group": "1",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 28.0,
+            "loans": 7,
+            "defaults": 2,
+            "principal_idr": 80100000.0,
+            "expected_profit_idr": -4960046.34,
+            "realized_profit_idr": -4942000.0,
+            "sum_pd": 1.9243
+          },
+          {
+            "past_due_group": "1",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 28.33,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 10700000.0,
+            "expected_profit_idr": -710507.07,
+            "realized_profit_idr": 1926000.0,
+            "sum_pd": 0.280003
+          },
+          {
+            "past_due_group": "1",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 29.0,
+            "loans": 9,
+            "defaults": 3,
+            "principal_idr": 105900000.0,
+            "expected_profit_idr": -7473412.33,
+            "realized_profit_idr": -7426000.0,
+            "sum_pd": 2.564324
+          },
+          {
+            "past_due_group": "1",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 31.0,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 21700000.0,
+            "expected_profit_idr": -1834587.84,
+            "realized_profit_idr": 3906000.0,
+            "sum_pd": 0.300617
+          },
+          {
+            "past_due_group": "1",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 15.0,
+            "loans": 5,
+            "defaults": 2,
+            "principal_idr": 76200000.0,
+            "expected_profit_idr": 4065822.96,
+            "realized_profit_idr": -24476000.0,
+            "sum_pd": 0.719278
+          },
+          {
+            "past_due_group": "1",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 16.0,
+            "loans": 4,
+            "defaults": 0,
+            "principal_idr": 58100000.0,
+            "expected_profit_idr": 2612421.67,
+            "realized_profit_idr": 10458000.0,
+            "sum_pd": 0.613398
+          },
+          {
+            "past_due_group": "1",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 16.67,
+            "loans": 6,
+            "defaults": 1,
+            "principal_idr": 169200000.0,
+            "expected_profit_idr": 6014624.74,
+            "realized_profit_idr": 13120000.0,
+            "sum_pd": 0.984952
+          },
+          {
+            "past_due_group": "1",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 17.0,
+            "loans": 3,
+            "defaults": 1,
+            "principal_idr": 76500000.0,
+            "expected_profit_idr": 2428234.64,
+            "realized_profit_idr": -16942000.0,
+            "sum_pd": 0.505968
+          },
+          {
+            "past_due_group": "1",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 18.0,
+            "loans": 10,
+            "defaults": 2,
+            "principal_idr": 161700000.0,
+            "expected_profit_idr": 4497323.6,
+            "realized_profit_idr": 3674000.0,
+            "sum_pd": 1.737172
+          },
+          {
+            "past_due_group": "1",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 18.33,
+            "loans": 2,
+            "defaults": 1,
+            "principal_idr": 51000000.0,
+            "expected_profit_idr": 1008387.76,
+            "realized_profit_idr": -12556000.0,
+            "sum_pd": 0.364225
+          },
+          {
+            "past_due_group": "1",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 19.0,
+            "loans": 3,
+            "defaults": 0,
+            "principal_idr": 36500000.0,
+            "expected_profit_idr": 599694.97,
+            "realized_profit_idr": 6570000.0,
+            "sum_pd": 0.55783
+          },
+          {
+            "past_due_group": "1",
+            "decile": 3,
+            "risk_band": "high",
+            "pd_max_pct": 20.0,
+            "loans": 4,
+            "defaults": 0,
+            "principal_idr": 78000000.0,
+            "expected_profit_idr": 667739.79,
+            "realized_profit_idr": 14040000.0,
+            "sum_pd": 0.781051
+          },
+          {
+            "past_due_group": "1",
+            "decile": 4,
+            "risk_band": "medium",
+            "pd_max_pct": 11.0,
+            "loans": 2,
+            "defaults": 0,
+            "principal_idr": 63400000.0,
+            "expected_profit_idr": 5420873.64,
+            "realized_profit_idr": 11412000.0,
+            "sum_pd": 0.214887
+          },
+          {
+            "past_due_group": "1",
+            "decile": 4,
+            "risk_band": "medium",
+            "pd_max_pct": 11.67,
+            "loans": 15,
+            "defaults": 2,
+            "principal_idr": 286100000.0,
+            "expected_profit_idr": 22676518.04,
+            "realized_profit_idr": 13834000.0,
+            "sum_pd": 1.722481
+          },
+          {
+            "past_due_group": "1",
+            "decile": 4,
+            "risk_band": "medium",
+            "pd_max_pct": 12.0,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 30300000.0,
+            "expected_profit_idr": 2299821.0,
+            "realized_profit_idr": 5454000.0,
+            "sum_pd": 0.118294
+          },
+          {
+            "past_due_group": "1",
+            "decile": 4,
+            "risk_band": "medium",
+            "pd_max_pct": 13.0,
+            "loans": 10,
+            "defaults": 1,
+            "principal_idr": 253500000.0,
+            "expected_profit_idr": 18299634.12,
+            "realized_profit_idr": 16942000.0,
+            "sum_pd": 1.231708
+          },
+          {
+            "past_due_group": "1",
+            "decile": 4,
+            "risk_band": "medium",
+            "pd_max_pct": 14.0,
+            "loans": 3,
+            "defaults": 0,
+            "principal_idr": 50800000.0,
+            "expected_profit_idr": 2999350.47,
+            "realized_profit_idr": 9144000.0,
+            "sum_pd": 0.410844
+          },
+          {
+            "past_due_group": "1",
+            "decile": 5,
+            "risk_band": "medium",
+            "pd_max_pct": 8.0,
+            "loans": 3,
+            "defaults": 0,
+            "principal_idr": 82600000.0,
+            "expected_profit_idr": 9267290.14,
+            "realized_profit_idr": 14868000.0,
+            "sum_pd": 0.23125
+          },
+          {
+            "past_due_group": "1",
+            "decile": 5,
+            "risk_band": "medium",
+            "pd_max_pct": 8.33,
+            "loans": 2,
+            "defaults": 1,
+            "principal_idr": 27000000.0,
+            "expected_profit_idr": 2922733.69,
+            "realized_profit_idr": -7372000.0,
+            "sum_pd": 0.16307
+          },
+          {
+            "past_due_group": "1",
+            "decile": 5,
+            "risk_band": "medium",
+            "pd_max_pct": 9.0,
+            "loans": 8,
+            "defaults": 2,
+            "principal_idr": 146100000.0,
+            "expected_profit_idr": 15333732.07,
+            "realized_profit_idr": -5910000.0,
+            "sum_pd": 0.685156
+          },
+          {
+            "past_due_group": "1",
+            "decile": 5,
+            "risk_band": "medium",
+            "pd_max_pct": 10.0,
+            "loans": 5,
+            "defaults": 0,
+            "principal_idr": 95500000.0,
+            "expected_profit_idr": 9132594.1,
+            "realized_profit_idr": 17190000.0,
+            "sum_pd": 0.476044
+          },
+          {
+            "past_due_group": "1",
+            "decile": 5,
+            "risk_band": "medium",
+            "pd_max_pct": 11.0,
+            "loans": 6,
+            "defaults": 0,
+            "principal_idr": 124500000.0,
+            "expected_profit_idr": 11287227.28,
+            "realized_profit_idr": 22410000.0,
+            "sum_pd": 0.610782
+          },
+          {
+            "past_due_group": "1",
+            "decile": 6,
+            "risk_band": "medium",
+            "pd_max_pct": 6.0,
+            "loans": 9,
+            "defaults": 0,
+            "principal_idr": 227400000.0,
+            "expected_profit_idr": 29430790.46,
+            "realized_profit_idr": 40932000.0,
+            "sum_pd": 0.514391
+          },
+          {
+            "past_due_group": "1",
+            "decile": 6,
+            "risk_band": "medium",
+            "pd_max_pct": 6.67,
+            "loans": 4,
+            "defaults": 0,
+            "principal_idr": 119200000.0,
+            "expected_profit_idr": 14744304.99,
+            "realized_profit_idr": 21456000.0,
+            "sum_pd": 0.257355
+          },
+          {
+            "past_due_group": "1",
+            "decile": 6,
+            "risk_band": "medium",
+            "pd_max_pct": 7.0,
+            "loans": 6,
+            "defaults": 1,
+            "principal_idr": 101200000.0,
+            "expected_profit_idr": 12113002.72,
+            "realized_profit_idr": 8888000.0,
+            "sum_pd": 0.412877
+          },
+          {
+            "past_due_group": "1",
+            "decile": 6,
+            "risk_band": "medium",
+            "pd_max_pct": 8.0,
+            "loans": 6,
+            "defaults": 0,
+            "principal_idr": 110100000.0,
+            "expected_profit_idr": 12772548.2,
+            "realized_profit_idr": 19818000.0,
+            "sum_pd": 0.434365
+          },
+          {
+            "past_due_group": "1",
+            "decile": 7,
+            "risk_band": "low",
+            "pd_max_pct": 5.0,
+            "loans": 7,
+            "defaults": 1,
+            "principal_idr": 106300000.0,
+            "expected_profit_idr": 14996099.16,
+            "realized_profit_idr": 7870000.0,
+            "sum_pd": 0.31334
+          },
+          {
+            "past_due_group": "1",
+            "decile": 7,
+            "risk_band": "low",
+            "pd_max_pct": 6.0,
+            "loans": 6,
+            "defaults": 0,
+            "principal_idr": 159100000.0,
+            "expected_profit_idr": 21345347.38,
+            "realized_profit_idr": 28638000.0,
+            "sum_pd": 0.311404
+          },
+          {
+            "past_due_group": "1",
+            "decile": 8,
+            "risk_band": "low",
+            "pd_max_pct": 5.0,
+            "loans": 8,
+            "defaults": 0,
+            "principal_idr": 204900000.0,
+            "expected_profit_idr": 30916398.45,
+            "realized_profit_idr": 36882000.0,
+            "sum_pd": 0.2638
+          },
+          {
+            "past_due_group": "1",
+            "decile": 9,
+            "risk_band": "low",
+            "pd_max_pct": 5.0,
+            "loans": 6,
+            "defaults": 0,
+            "principal_idr": 131800000.0,
+            "expected_profit_idr": 21278631.6,
+            "realized_profit_idr": 23724000.0,
+            "sum_pd": 0.125971
+          },
+          {
+            "past_due_group": "1",
+            "decile": 10,
+            "risk_band": "low",
+            "pd_max_pct": 5.0,
+            "loans": 2,
+            "defaults": 0,
+            "principal_idr": 41900000.0,
+            "expected_profit_idr": 7189487.27,
+            "realized_profit_idr": 7542000.0,
+            "sum_pd": 0.020421
+          },
+          {
+            "past_due_group": "2+",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 33.0,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 30900000.0,
+            "expected_profit_idr": -3163035.21,
+            "realized_profit_idr": 5562000.0,
+            "sum_pd": 0.320868
+          },
+          {
+            "past_due_group": "2+",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 38.33,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 26200000.0,
+            "expected_profit_idr": -4106689.74,
+            "realized_profit_idr": 4716000.0,
+            "sum_pd": 0.382664
+          },
+          {
+            "past_due_group": "2+",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 40.0,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 25500000.0,
+            "expected_profit_idr": -4217728.68,
+            "realized_profit_idr": 4590000.0,
+            "sum_pd": 0.392501
+          },
+          {
+            "past_due_group": "2+",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 43.0,
+            "loans": 1,
+            "defaults": 1,
+            "principal_idr": 4800000.0,
+            "expected_profit_idr": -942268.49,
+            "realized_profit_idr": -3360000.0,
+            "sum_pd": 0.42762
+          },
+          {
+            "past_due_group": "2+",
+            "decile": 1,
+            "risk_band": "high",
+            "pd_max_pct": 100.0,
+            "loans": 19,
+            "defaults": 15,
+            "principal_idr": 241800000.0,
+            "expected_profit_idr": -96084175.49,
+            "realized_profit_idr": -122444000.0,
+            "sum_pd": 12.646797
+          },
+          {
+            "past_due_group": "2+",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 23.0,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 7200000.0,
+            "expected_profit_idr": -141575.04,
+            "realized_profit_idr": 1296000.0,
+            "sum_pd": 0.22689
+          },
+          {
+            "past_due_group": "2+",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 26.0,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 22900000.0,
+            "expected_profit_idr": -1116154.77,
+            "realized_profit_idr": 4122000.0,
+            "sum_pd": 0.259932
+          },
+          {
+            "past_due_group": "2+",
+            "decile": 2,
+            "risk_band": "high",
+            "pd_max_pct": 30.0,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 17200000.0,
+            "expected_profit_idr": -1409301.88,
+            "realized_profit_idr": 3096000.0,
+            "sum_pd": 0.297655
+          },
+          {
+            "past_due_group": "2+",
+            "decile": 4,
+            "risk_band": "medium",
+            "pd_max_pct": 11.67,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 65000000.0,
+            "expected_profit_idr": 5353617.13,
+            "realized_profit_idr": 11700000.0,
+            "sum_pd": 0.110951
+          },
+          {
+            "past_due_group": "2+",
+            "decile": 5,
+            "risk_band": "medium",
+            "pd_max_pct": 8.0,
+            "loans": 1,
+            "defaults": 0,
+            "principal_idr": 61500000.0,
+            "expected_profit_idr": 6893319.64,
+            "realized_profit_idr": 11070000.0,
+            "sum_pd": 0.077174
+          }
+        ],
+        "unit_economics": {
+          "interest_margin_pct": 18.0,
+          "lgd_pct": 70.0,
+          "breakeven_pd_pct": 20.45,
+          "optimal_cutoff_pct": 20.0,
+          "approve_all_expected_profit_idr": 3255338436.0,
+          "approve_all_realized_profit_idr": 3247720000.0
+        }
+      },
       "metadata": {
         "woe_fitted_on": "train_only",
         "metrics_evaluated_on": "holdout_test",
@@ -1759,7 +5001,7 @@
           "lgd": 0.7
         }
       },
-      "generated_at": "2026-11-29T10:36:22Z"
+      "generated_at": "2026-11-30T15:11:11Z"
     },
     {
       "id": "case-4",
@@ -2591,6 +5833,753 @@
           }
         ]
       },
+      "dashboard": {
+        "total_records": {
+          "trading_days": 714,
+          "tickers": 6,
+          "mc_paths": 10000
+        },
+        "years": [
+          "all",
+          "2024",
+          "2025",
+          "2026"
+        ],
+        "capital_presets_idr": [
+          100000000,
+          500000000,
+          1000000000,
+          5000000000
+        ],
+        "yearly_strategy_metrics": {
+          "all": {
+            "min_variance": {
+              "trading_days": 714,
+              "cum_return_pct": -10.29,
+              "ann_return_pct": -6.56,
+              "ann_vol_pct": 23.37,
+              "max_drawdown_pct": 38.06,
+              "sharpe_ratio": -0.538
+            },
+            "max_sharpe": {
+              "trading_days": 714,
+              "cum_return_pct": 32.37,
+              "ann_return_pct": 9.91,
+              "ann_vol_pct": 34.74,
+              "max_drawdown_pct": 40.15,
+              "sharpe_ratio": 0.113
+            },
+            "equal_weight": {
+              "trading_days": 714,
+              "cum_return_pct": -10.07,
+              "ann_return_pct": -6.56,
+              "ann_vol_pct": 24.79,
+              "max_drawdown_pct": 36.48,
+              "sharpe_ratio": -0.507
+            }
+          },
+          "2024": {
+            "min_variance": {
+              "trading_days": 237,
+              "cum_return_pct": 0.76,
+              "ann_return_pct": -1.12,
+              "ann_vol_pct": 17.57,
+              "max_drawdown_pct": 14.29,
+              "sharpe_ratio": -0.405
+            },
+            "max_sharpe": {
+              "trading_days": 237,
+              "cum_return_pct": -3.57,
+              "ann_return_pct": -3.86,
+              "ann_vol_pct": 25.9,
+              "max_drawdown_pct": 17.93,
+              "sharpe_ratio": -0.381
+            },
+            "equal_weight": {
+              "trading_days": 237,
+              "cum_return_pct": -5.65,
+              "ann_return_pct": -8.3,
+              "ann_vol_pct": 18.1,
+              "max_drawdown_pct": 17.16,
+              "sharpe_ratio": -0.79
+            }
+          },
+          "2025": {
+            "min_variance": {
+              "trading_days": 236,
+              "cum_return_pct": -1.33,
+              "ann_return_pct": -4.27,
+              "ann_vol_pct": 19.97,
+              "max_drawdown_pct": 14.07,
+              "sharpe_ratio": -0.514
+            },
+            "max_sharpe": {
+              "trading_days": 236,
+              "cum_return_pct": 48.5,
+              "ann_return_pct": 42.22,
+              "ann_vol_pct": 29.85,
+              "max_drawdown_pct": 9.68,
+              "sharpe_ratio": 1.213
+            },
+            "equal_weight": {
+              "trading_days": 236,
+              "cum_return_pct": 7.11,
+              "ann_return_pct": 4.33,
+              "ann_vol_pct": 22.68,
+              "max_drawdown_pct": 15.46,
+              "sharpe_ratio": -0.074
+            }
+          },
+          "2026": {
+            "min_variance": {
+              "trading_days": 218,
+              "cum_return_pct": -12.23,
+              "ann_return_pct": -18.36,
+              "ann_vol_pct": 31.51,
+              "max_drawdown_pct": 31.69,
+              "sharpe_ratio": -0.773
+            },
+            "max_sharpe": {
+              "trading_days": 218,
+              "cum_return_pct": -7.97,
+              "ann_return_pct": -9.6,
+              "ann_vol_pct": 46.82,
+              "max_drawdown_pct": 40.15,
+              "sharpe_ratio": -0.333
+            },
+            "equal_weight": {
+              "trading_days": 218,
+              "cum_return_pct": -14.51,
+              "ann_return_pct": -21.42,
+              "ann_vol_pct": 32.97,
+              "max_drawdown_pct": 33.16,
+              "sharpe_ratio": -0.832
+            }
+          }
+        },
+        "yearly_ticker_metrics": {
+          "all": [
+            {
+              "ticker": "BBCA.JK",
+              "cum_return_pct": -23.83,
+              "ann_return_pct": -9.62,
+              "ann_vol_pct": 31.18,
+              "max_drawdown_pct": 51.79,
+              "weight_min_var_pct": 19.7668,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6665
+            },
+            {
+              "ticker": "BBRI.JK",
+              "cum_return_pct": -26.28,
+              "ann_return_pct": -10.77,
+              "ann_vol_pct": 34.39,
+              "max_drawdown_pct": 51.31,
+              "weight_min_var_pct": 8.8661,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "BMRI.JK",
+              "cum_return_pct": -11.1,
+              "ann_return_pct": -4.16,
+              "ann_vol_pct": 34.61,
+              "max_drawdown_pct": 44.02,
+              "weight_min_var_pct": 4.3284,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "TLKM.JK",
+              "cum_return_pct": -31.37,
+              "ann_return_pct": -13.31,
+              "ann_vol_pct": 39.26,
+              "max_drawdown_pct": 51.41,
+              "weight_min_var_pct": 8.4888,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "ASII.JK",
+              "cum_return_pct": 32.37,
+              "ann_return_pct": 9.91,
+              "ann_vol_pct": 34.74,
+              "max_drawdown_pct": 40.15,
+              "weight_min_var_pct": 20.1087,
+              "weight_max_sharpe_pct": 100.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "ICBP.JK",
+              "cum_return_pct": -27.62,
+              "ann_return_pct": -11.42,
+              "ann_vol_pct": 30.99,
+              "max_drawdown_pct": 54.45,
+              "weight_min_var_pct": 38.4412,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            }
+          ],
+          "2024": [
+            {
+              "ticker": "BBCA.JK",
+              "cum_return_pct": 5.82,
+              "ann_return_pct": 6.02,
+              "ann_vol_pct": 22.19,
+              "max_drawdown_pct": 11.43,
+              "weight_min_var_pct": 19.7668,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6665
+            },
+            {
+              "ticker": "BBRI.JK",
+              "cum_return_pct": -22.42,
+              "ann_return_pct": -27.0,
+              "ann_vol_pct": 28.9,
+              "max_drawdown_pct": 35.56,
+              "weight_min_var_pct": 8.8661,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "BMRI.JK",
+              "cum_return_pct": -0.97,
+              "ann_return_pct": -1.03,
+              "ann_vol_pct": 30.54,
+              "max_drawdown_pct": 23.83,
+              "weight_min_var_pct": 4.3284,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "TLKM.JK",
+              "cum_return_pct": -27.2,
+              "ann_return_pct": -33.76,
+              "ann_vol_pct": 29.58,
+              "max_drawdown_pct": 36.23,
+              "weight_min_var_pct": 8.4888,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "ASII.JK",
+              "cum_return_pct": -3.57,
+              "ann_return_pct": -3.86,
+              "ann_vol_pct": 25.9,
+              "max_drawdown_pct": 17.93,
+              "weight_min_var_pct": 20.1087,
+              "weight_max_sharpe_pct": 100.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "ICBP.JK",
+              "cum_return_pct": 9.67,
+              "ann_return_pct": 9.82,
+              "ann_vol_pct": 26.68,
+              "max_drawdown_pct": 17.41,
+              "weight_min_var_pct": 38.4412,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            }
+          ],
+          "2025": [
+            {
+              "ticker": "BBCA.JK",
+              "cum_return_pct": -13.4,
+              "ann_return_pct": -15.36,
+              "ann_vol_pct": 28.93,
+              "max_drawdown_pct": 25.26,
+              "weight_min_var_pct": 19.7668,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6665
+            },
+            {
+              "ticker": "BBRI.JK",
+              "cum_return_pct": -1.52,
+              "ann_return_pct": -1.64,
+              "ann_vol_pct": 36.82,
+              "max_drawdown_pct": 21.86,
+              "weight_min_var_pct": 8.8661,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "BMRI.JK",
+              "cum_return_pct": -1.52,
+              "ann_return_pct": -1.64,
+              "ann_vol_pct": 36.92,
+              "max_drawdown_pct": 28.58,
+              "weight_min_var_pct": 4.3284,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "TLKM.JK",
+              "cum_return_pct": 38.53,
+              "ann_return_pct": 34.8,
+              "ann_vol_pct": 37.53,
+              "max_drawdown_pct": 16.73,
+              "weight_min_var_pct": 8.4888,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "ASII.JK",
+              "cum_return_pct": 48.5,
+              "ann_return_pct": 42.22,
+              "ann_vol_pct": 29.85,
+              "max_drawdown_pct": 9.68,
+              "weight_min_var_pct": 20.1087,
+              "weight_max_sharpe_pct": 100.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "ICBP.JK",
+              "cum_return_pct": -26.18,
+              "ann_return_pct": -32.4,
+              "ann_vol_pct": 28.92,
+              "max_drawdown_pct": 31.01,
+              "weight_min_var_pct": 38.4412,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            }
+          ],
+          "2026": [
+            {
+              "ticker": "BBCA.JK",
+              "cum_return_pct": -21.89,
+              "ann_return_pct": -28.56,
+              "ann_vol_pct": 41.42,
+              "max_drawdown_pct": 38.08,
+              "weight_min_var_pct": 19.7668,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6665
+            },
+            {
+              "ticker": "BBRI.JK",
+              "cum_return_pct": -9.82,
+              "ann_return_pct": -11.95,
+              "ann_vol_pct": 38.0,
+              "max_drawdown_pct": 31.88,
+              "weight_min_var_pct": 8.8661,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "BMRI.JK",
+              "cum_return_pct": -11.1,
+              "ann_return_pct": -13.61,
+              "ann_vol_pct": 37.28,
+              "max_drawdown_pct": 30.9,
+              "weight_min_var_pct": 4.3284,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "TLKM.JK",
+              "cum_return_pct": -36.6,
+              "ann_return_pct": -52.68,
+              "ann_vol_pct": 50.35,
+              "max_drawdown_pct": 51.41,
+              "weight_min_var_pct": 8.4888,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "ASII.JK",
+              "cum_return_pct": -7.97,
+              "ann_return_pct": -9.6,
+              "ann_vol_pct": 46.82,
+              "max_drawdown_pct": 40.15,
+              "weight_min_var_pct": 20.1087,
+              "weight_max_sharpe_pct": 100.0,
+              "weight_equal_pct": 16.6667
+            },
+            {
+              "ticker": "ICBP.JK",
+              "cum_return_pct": -9.97,
+              "ann_return_pct": -12.14,
+              "ann_vol_pct": 34.89,
+              "max_drawdown_pct": 33.61,
+              "weight_min_var_pct": 38.4412,
+              "weight_max_sharpe_pct": 0.0,
+              "weight_equal_pct": 16.6667
+            }
+          ]
+        },
+        "monthly_nav_series": [
+          {
+            "month": "2023-11",
+            "year": "2023",
+            "min_variance_nav": 102.71,
+            "max_sharpe_nav": 96.0,
+            "equal_weight_nav": 100.92,
+            "min_variance_ret_pct": 2.71,
+            "max_sharpe_ret_pct": -4.0,
+            "equal_weight_ret_pct": 0.92
+          },
+          {
+            "month": "2023-12",
+            "year": "2023",
+            "min_variance_nav": 102.81,
+            "max_sharpe_nav": 100.44,
+            "equal_weight_nav": 104.09,
+            "min_variance_ret_pct": 0.1,
+            "max_sharpe_ret_pct": 4.63,
+            "equal_weight_ret_pct": 3.13
+          },
+          {
+            "month": "2024-01",
+            "year": "2024",
+            "min_variance_nav": 106.11,
+            "max_sharpe_nav": 91.11,
+            "equal_weight_nav": 106.57,
+            "min_variance_ret_pct": 3.22,
+            "max_sharpe_ret_pct": -9.29,
+            "equal_weight_ret_pct": 2.38
+          },
+          {
+            "month": "2024-02",
+            "year": "2024",
+            "min_variance_nav": 107.56,
+            "max_sharpe_nav": 92.89,
+            "equal_weight_nav": 109.69,
+            "min_variance_ret_pct": 1.36,
+            "max_sharpe_ret_pct": 1.95,
+            "equal_weight_ret_pct": 2.93
+          },
+          {
+            "month": "2024-03",
+            "year": "2024",
+            "min_variance_nav": 107.87,
+            "max_sharpe_nav": 91.56,
+            "equal_weight_nav": 109.89,
+            "min_variance_ret_pct": 0.29,
+            "max_sharpe_ret_pct": -1.44,
+            "equal_weight_ret_pct": 0.18
+          },
+          {
+            "month": "2024-04",
+            "year": "2024",
+            "min_variance_nav": 101.99,
+            "max_sharpe_nav": 91.56,
+            "equal_weight_nav": 102.43,
+            "min_variance_ret_pct": -5.45,
+            "max_sharpe_ret_pct": -0.0,
+            "equal_weight_ret_pct": -6.79
+          },
+          {
+            "month": "2024-05",
+            "year": "2024",
+            "min_variance_nav": 93.08,
+            "max_sharpe_nav": 83.17,
+            "equal_weight_nav": 93.23,
+            "min_variance_ret_pct": -8.74,
+            "max_sharpe_ret_pct": -9.16,
+            "equal_weight_ret_pct": -8.98
+          },
+          {
+            "month": "2024-06",
+            "year": "2024",
+            "min_variance_nav": 98.63,
+            "max_sharpe_nav": 86.46,
+            "equal_weight_nav": 98.86,
+            "min_variance_ret_pct": 5.97,
+            "max_sharpe_ret_pct": 3.96,
+            "equal_weight_ret_pct": 6.04
+          },
+          {
+            "month": "2024-07",
+            "year": "2024",
+            "min_variance_nav": 103.27,
+            "max_sharpe_nav": 91.5,
+            "equal_weight_nav": 101.42,
+            "min_variance_ret_pct": 4.7,
+            "max_sharpe_ret_pct": 5.83,
+            "equal_weight_ret_pct": 2.59
+          },
+          {
+            "month": "2024-08",
+            "year": "2024",
+            "min_variance_nav": 109.08,
+            "max_sharpe_nav": 98.87,
+            "equal_weight_nav": 108.48,
+            "min_variance_ret_pct": 5.63,
+            "max_sharpe_ret_pct": 8.05,
+            "equal_weight_ret_pct": 6.96
+          },
+          {
+            "month": "2024-09",
+            "year": "2024",
+            "min_variance_nav": 111.29,
+            "max_sharpe_nav": 97.9,
+            "equal_weight_nav": 108.09,
+            "min_variance_ret_pct": 2.02,
+            "max_sharpe_ret_pct": -0.98,
+            "equal_weight_ret_pct": -0.36
+          },
+          {
+            "month": "2024-10",
+            "year": "2024",
+            "min_variance_nav": 110.93,
+            "max_sharpe_nav": 100.82,
+            "equal_weight_nav": 106.46,
+            "min_variance_ret_pct": -0.32,
+            "max_sharpe_ret_pct": 2.98,
+            "equal_weight_ret_pct": -1.52
+          },
+          {
+            "month": "2024-11",
+            "year": "2024",
+            "min_variance_nav": 107.26,
+            "max_sharpe_nav": 100.82,
+            "equal_weight_nav": 101.45,
+            "min_variance_ret_pct": -3.3,
+            "max_sharpe_ret_pct": 0.0,
+            "equal_weight_ret_pct": -4.7
+          },
+          {
+            "month": "2024-12",
+            "year": "2024",
+            "min_variance_nav": 103.59,
+            "max_sharpe_nav": 96.86,
+            "equal_weight_nav": 98.21,
+            "min_variance_ret_pct": -3.42,
+            "max_sharpe_ret_pct": -3.92,
+            "equal_weight_ret_pct": -3.19
+          },
+          {
+            "month": "2025-01",
+            "year": "2025",
+            "min_variance_nav": 103.74,
+            "max_sharpe_nav": 94.88,
+            "equal_weight_nav": 99.05,
+            "min_variance_ret_pct": 0.14,
+            "max_sharpe_ret_pct": -2.04,
+            "equal_weight_ret_pct": 0.85
+          },
+          {
+            "month": "2025-02",
+            "year": "2025",
+            "min_variance_nav": 92.91,
+            "max_sharpe_nav": 89.55,
+            "equal_weight_nav": 85.7,
+            "min_variance_ret_pct": -10.44,
+            "max_sharpe_ret_pct": -5.63,
+            "equal_weight_ret_pct": -13.47
+          },
+          {
+            "month": "2025-03",
+            "year": "2025",
+            "min_variance_nav": 96.76,
+            "max_sharpe_nav": 97.26,
+            "equal_weight_nav": 92.33,
+            "min_variance_ret_pct": 4.15,
+            "max_sharpe_ret_pct": 8.61,
+            "equal_weight_ret_pct": 7.73
+          },
+          {
+            "month": "2025-04",
+            "year": "2025",
+            "min_variance_nav": 102.31,
+            "max_sharpe_nav": 94.88,
+            "equal_weight_nav": 96.46,
+            "min_variance_ret_pct": 5.74,
+            "max_sharpe_ret_pct": -2.44,
+            "equal_weight_ret_pct": 4.47
+          },
+          {
+            "month": "2025-05",
+            "year": "2025",
+            "min_variance_nav": 106.06,
+            "max_sharpe_nav": 102.36,
+            "equal_weight_nav": 103.15,
+            "min_variance_ret_pct": 3.67,
+            "max_sharpe_ret_pct": 7.88,
+            "equal_weight_ret_pct": 6.93
+          },
+          {
+            "month": "2025-06",
+            "year": "2025",
+            "min_variance_nav": 100.09,
+            "max_sharpe_nav": 94.97,
+            "equal_weight_nav": 96.83,
+            "min_variance_ret_pct": -5.63,
+            "max_sharpe_ret_pct": -7.22,
+            "equal_weight_ret_pct": -6.12
+          },
+          {
+            "month": "2025-07",
+            "year": "2025",
+            "min_variance_nav": 100.01,
+            "max_sharpe_nav": 107.64,
+            "equal_weight_nav": 96.73,
+            "min_variance_ret_pct": -0.08,
+            "max_sharpe_ret_pct": 13.33,
+            "equal_weight_ret_pct": -0.11
+          },
+          {
+            "month": "2025-08",
+            "year": "2025",
+            "min_variance_nav": 99.63,
+            "max_sharpe_nav": 116.08,
+            "equal_weight_nav": 99.97,
+            "min_variance_ret_pct": -0.38,
+            "max_sharpe_ret_pct": 7.84,
+            "equal_weight_ret_pct": 3.34
+          },
+          {
+            "month": "2025-09",
+            "year": "2025",
+            "min_variance_nav": 100.92,
+            "max_sharpe_nav": 121.88,
+            "equal_weight_nav": 98.72,
+            "min_variance_ret_pct": 1.3,
+            "max_sharpe_ret_pct": 5.0,
+            "equal_weight_ret_pct": -1.24
+          },
+          {
+            "month": "2025-10",
+            "year": "2025",
+            "min_variance_nav": 102.83,
+            "max_sharpe_nav": 132.03,
+            "equal_weight_nav": 103.29,
+            "min_variance_ret_pct": 1.89,
+            "max_sharpe_ret_pct": 8.32,
+            "equal_weight_ret_pct": 4.63
+          },
+          {
+            "month": "2025-11",
+            "year": "2025",
+            "min_variance_nav": 102.69,
+            "max_sharpe_nav": 140.62,
+            "equal_weight_nav": 104.12,
+            "min_variance_ret_pct": -0.13,
+            "max_sharpe_ret_pct": 6.5,
+            "equal_weight_ret_pct": 0.8
+          },
+          {
+            "month": "2025-12",
+            "year": "2025",
+            "min_variance_nav": 102.22,
+            "max_sharpe_nav": 143.84,
+            "equal_weight_nav": 105.2,
+            "min_variance_ret_pct": -0.45,
+            "max_sharpe_ret_pct": 2.29,
+            "equal_weight_ret_pct": 1.04
+          },
+          {
+            "month": "2026-01",
+            "year": "2026",
+            "min_variance_nav": 99.0,
+            "max_sharpe_nav": 136.32,
+            "equal_weight_nav": 103.2,
+            "min_variance_ret_pct": -3.15,
+            "max_sharpe_ret_pct": -5.22,
+            "equal_weight_ret_pct": -1.9
+          },
+          {
+            "month": "2026-02",
+            "year": "2026",
+            "min_variance_nav": 99.58,
+            "max_sharpe_nav": 143.3,
+            "equal_weight_nav": 105.29,
+            "min_variance_ret_pct": 0.59,
+            "max_sharpe_ret_pct": 5.12,
+            "equal_weight_ret_pct": 2.02
+          },
+          {
+            "month": "2026-03",
+            "year": "2026",
+            "min_variance_nav": 91.93,
+            "max_sharpe_nav": 134.17,
+            "equal_weight_nav": 95.3,
+            "min_variance_ret_pct": -7.69,
+            "max_sharpe_ret_pct": -6.37,
+            "equal_weight_ret_pct": -9.49
+          },
+          {
+            "month": "2026-04",
+            "year": "2026",
+            "min_variance_nav": 85.54,
+            "max_sharpe_nav": 128.27,
+            "equal_weight_nav": 88.92,
+            "min_variance_ret_pct": -6.96,
+            "max_sharpe_ret_pct": -4.4,
+            "equal_weight_ret_pct": -6.7
+          },
+          {
+            "month": "2026-05",
+            "year": "2026",
+            "min_variance_nav": 85.14,
+            "max_sharpe_nav": 112.76,
+            "equal_weight_nav": 88.65,
+            "min_variance_ret_pct": -0.46,
+            "max_sharpe_ret_pct": -12.09,
+            "equal_weight_ret_pct": -0.3
+          },
+          {
+            "month": "2026-06",
+            "year": "2026",
+            "min_variance_nav": 80.08,
+            "max_sharpe_nav": 101.93,
+            "equal_weight_nav": 82.25,
+            "min_variance_ret_pct": -5.94,
+            "max_sharpe_ret_pct": -9.6,
+            "equal_weight_ret_pct": -7.22
+          },
+          {
+            "month": "2026-07",
+            "year": "2026",
+            "min_variance_nav": 88.43,
+            "max_sharpe_nav": 115.01,
+            "equal_weight_nav": 91.39,
+            "min_variance_ret_pct": 10.43,
+            "max_sharpe_ret_pct": 12.83,
+            "equal_weight_ret_pct": 11.12
+          },
+          {
+            "month": "2026-08",
+            "year": "2026",
+            "min_variance_nav": 91.4,
+            "max_sharpe_nav": 108.25,
+            "equal_weight_nav": 93.31,
+            "min_variance_ret_pct": 3.35,
+            "max_sharpe_ret_pct": -5.88,
+            "equal_weight_ret_pct": 2.1
+          },
+          {
+            "month": "2026-09",
+            "year": "2026",
+            "min_variance_nav": 83.97,
+            "max_sharpe_nav": 103.74,
+            "equal_weight_nav": 86.91,
+            "min_variance_ret_pct": -8.13,
+            "max_sharpe_ret_pct": -4.17,
+            "equal_weight_ret_pct": -6.86
+          },
+          {
+            "month": "2026-10",
+            "year": "2026",
+            "min_variance_nav": 74.18,
+            "max_sharpe_nav": 110.5,
+            "equal_weight_nav": 78.08,
+            "min_variance_ret_pct": -11.66,
+            "max_sharpe_ret_pct": 6.52,
+            "equal_weight_ret_pct": -10.16
+          },
+          {
+            "month": "2026-11",
+            "year": "2026",
+            "min_variance_nav": 89.71,
+            "max_sharpe_nav": 132.37,
+            "equal_weight_nav": 89.93,
+            "min_variance_ret_pct": 20.94,
+            "max_sharpe_ret_pct": 19.79,
+            "equal_weight_ret_pct": 15.18
+          }
+        ]
+      },
       "metadata": {
         "tickers": [
           "BBCA.JK",
@@ -2611,7 +6600,7 @@
         "ewma_lambda": 0.94,
         "seed": 202604
       },
-      "generated_at": "2026-11-29T10:36:22Z"
+      "generated_at": "2026-11-30T15:11:11Z"
     }
   ]
 }

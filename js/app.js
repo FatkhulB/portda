@@ -27,7 +27,7 @@
       "hero.prov_cached": "{n} Saved IDX",
       "hero.prov_synth": "{n} Synthetic",
       "idx.cases_title": "Selected Projects",
-      "idx.cases_subtitle": "Four data analysis projects built with SQLite, Python, and applied statistics. Each includes plain-language summaries, interactive simulators, SQL code, and clear notes on where the data comes from.",
+      "idx.cases_subtitle": "Four data analysis projects built with SQLite, Python, and applied statistics. Each includes plain-language business storytelling, an interactive BI dashboard, SQL code, and clear notes on where the data comes from.",
       "idx.filter_all": "All",
       "idx.filter_ecommerce": "E-Commerce",
       "idx.filter_experimentation": "A/B Testing",
@@ -94,7 +94,7 @@
       "hero.prov_cached": "{n} Data IDX Tersimpan",
       "hero.prov_synth": "{n} Data Sintetis",
       "idx.cases_title": "Proyek Analisis Data",
-      "idx.cases_subtitle": "Empat proyek analisis data yang saya kerjakan dengan SQLite, Python, dan statistika terapan. Tiap proyek berisi ringkasan singkat, simulasi interaktif, kode SQL, dan keterangan jujur soal sumber datanya.",
+      "idx.cases_subtitle": "Empat proyek analisis data yang saya kerjakan dengan SQLite, Python, dan statistika terapan. Tiap proyek dilengkapi alur cerita bisnis yang mudah dipahami, dashboard BI interaktif, kode SQL, dan keterangan jujur soal asal datanya.",
       "idx.filter_all": "Semua",
       "idx.filter_ecommerce": "E-Commerce",
       "idx.filter_experimentation": "A/B Testing",
@@ -316,6 +316,8 @@
     return {
       title: (content && content.title) || cs.title,
       subtitle: (content && content.subtitle) || cs.subtitle,
+      card_hook: (content && content.card_hook) || null,
+      dashboard_badge: (content && content.dashboard_badge) || null,
       domain: (content && content.domain) || cs.domain,
       kpi_labels: (content && Array.isArray(content.kpi_labels)) ? content.kpi_labels : null
     };
@@ -397,10 +399,20 @@
           className: "case-read-link",
           attrs: { href: detailHref },
           children: [
-            L.createEl("span", { text: t("common.read_case") }),
+            L.createEl("span", { text: t("common.open_dashboard_case") }),
             L.createSvgIcon("arrow-right")
           ]
         });
+
+        const dashboardBadgeEl = loc.dashboard_badge
+          ? L.createEl("span", {
+              className: "case-dashboard-tag",
+              children: [
+                L.createSvgIcon("sliders"),
+                L.createEl("span", { text: loc.dashboard_badge })
+              ]
+            })
+          : null;
 
         const copyCol = L.createEl("div", {
           className: "case-card-copy",
@@ -426,7 +438,11 @@
               className: "case-card-title",
               children: [L.createEl("a", { attrs: { href: detailHref }, text: loc.title })]
             }),
-            L.createEl("p", { className: "case-card-subtitle", text: loc.subtitle }),
+            L.createEl("p", {
+              className: loc.card_hook ? "case-card-hook" : "case-card-subtitle",
+              text: loc.card_hook || loc.subtitle
+            }),
+            dashboardBadgeEl,
             L.createEl("div", {
               className: "case-methods-line",
               text: (cs.math_methods || []).slice(0, 3).map(function (m) {

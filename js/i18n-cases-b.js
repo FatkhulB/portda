@@ -1,7 +1,8 @@
-/* Localized (EN / ID) case-study content for Case 3 (credit risk) and Case 4 (IDX portfolio risk).
- * Shape: PortfolioI18nCases[slug][lang] = CaseContent (see .superpowers/sdd/ui-contract.md).
- * No analytical numbers are hardcoded here beyond text copied from data/portfolio_data.json;
- * KPI values/deltas stay data-driven and only labels/details are localized.
+/*
+ * Case study copy (EN / ID) for Case 3 (credit risk) and Case 4 (IDX portfolio risk).
+ * Grounded storytelling (/writing-shape + /teach): every technical concept is introduced
+ * in plain everyday language before later sections lean on it.
+ * Every numeric figure quoted here matches data/portfolio_data.json verbatim.
  */
 (function (global) {
   "use strict";
@@ -16,15 +17,196 @@
       title: "Fintech Credit Risk Scorecard & Expected Profit Cutoff Optimization",
       subtitle: "Zero-Leakage Laplace WoE/IV, BFGS Logistic PD & Economic Underwriting Thresholds",
       domain: "Fintech Credit Risk & Decision Science",
+      card_hook:
+        "Replacing rigid loan rejection rules with a transparent default score that raises portfolio profit by 20% while cutting bad loans nearly in half.",
+      dashboard_badge: "3 Dashboard Views · Live Cutoff Slider",
+
+      background_story: {
+        situation:
+          "A digital consumer lender reviewing 8,000 unsecured personal loan applications was still relying on rigid pass-or-fail checklists — rejecting anyone who triggered a single hard threshold while approving everyone else blindly. When bad loans climbed, the risk team tightened rules across the board, turning away creditworthy borrowers alongside genuinely risky ones.",
+        challenge:
+          "Building a statistical credit score is easy to get wrong in two costly ways. First, many scorecards accidentally peek at test data while grouping or scaling borrower traits (called data leakage), making the model look sharper on paper than it performs in real underwriting. Second, even a strong risk score is incomplete on its own: knowing who is riskier does not tell the credit committee where to draw the exact approval line in rupiah.",
+        business_impact:
+          "Loan economics are sharply asymmetric: every repaid loan earns an 18% net interest margin, whereas a defaulted loan loses roughly 70% of its principal (Loss Given Default, or LGD). That means a single bad loan erases the interest profit from almost four good borrowers. Approving everyone on the 2,000-loan holdout book leaves bad loans (Non-Performing Loans, or NPL) at 12.55% and leaves Rp 658.07M in preventable losses on the table.",
+        objective:
+          "This study locks away 25% of applications (2,000 loans) before any feature grouping or math begins, builds a transparent Probability of Default (PD) scorecard purely on the 6,000 training applications using Weight of Evidence and Information Value (WoE/IV), and sweeps 25 approval cutoffs on the untouched holdout loans to find the exact threshold that maximizes rupiah profit."
+      },
+
+      problem_questions: [
+        {
+          code: "Q1",
+          question: "Which borrower signals best separate reliable payers from applicants likely to default within 12 months?",
+          why_it_matters:
+            "Knowing which credit-bureau variables carry the strongest predictive power tells data engineering where to focus data verification and drift monitoring."
+        },
+        {
+          code: "Q2",
+          question: "Does the scorecard still separate risky from safe borrowers on 2,000 loans it never saw during training?",
+          why_it_matters:
+            "Honest out-of-sample testing proves the model ranks real future applicants cleanly rather than memorizing quirks of past loans."
+        },
+        {
+          code: "Q3",
+          question: "Where should the lender draw the exact PD approval line to maximize total rupiah profit?",
+          why_it_matters:
+            "Too strict a cutoff turns away profitable borrowers; too loose a cutoff admits defaults whose 70% principal loss wipes out 18% interest gains."
+        },
+        {
+          code: "Q4",
+          question: "How tightly are defaults concentrated inside the riskiest deciles of applicants?",
+          why_it_matters:
+            "If the riskiest 10%–20% of applicants drive over half of all defaults, routing just that slice away from unsecured loans transforms portfolio quality."
+        }
+      ],
+
+      data_prep_steps: [
+        {
+          title: "Lock a stratified 75/25 train-holdout split before any transformation",
+          detail:
+            "Split all 8,000 applications deterministically into 6,000 training loans and 2,000 untouched holdout loans — preserving the exact default rate in both halves — before computing a single bin edge, mean, or standard deviation."
+        },
+        {
+          title: "Fit train-only bins and Laplace-smoothed WoE with unseen fallback",
+          detail:
+            "Created 5 quantile bins for continuous traits and domain bins ('0', '1', '2+') for prior delinquencies using training rows only, computed Laplace (+0.5) Weight of Evidence to avoid divide-by-zero errors, and added a 'missing': 0.0 fallback for future unseen values."
+        },
+        {
+          title: "Train a regularized logistic scorecard using frozen train statistics",
+          detail:
+            "Standardized WoE inputs with training-only mean and standard deviation, then solved L2-regularized logistic regression (lambda = 1.0) via BFGS with exact analytical gradients so weights stay smooth and auditable."
+        },
+        {
+          title: "Score the 2,000 holdout loans and aggregate live cross-filter cells",
+          detail:
+            "Scored the untouched holdout book into 10 risk deciles (Decile 1 riskiest to Decile 10 safest) and pre-grouped cells by past-due history, risk band, and PD ceiling so the BI cutoff slider recomputes live profit and NPL accurately."
+        }
+      ],
+
+      key_findings: [
+        {
+          question_ref: "Q1",
+          title: "Debt burden and credit-limit usage dominate default prediction",
+          metric_badge: "dti_ratio IV = 0.533 · Utilization IV = 0.462",
+          explanation:
+            "Measuring each trait's Information Value on the 6,000 training loans shows monthly debt-to-income ratio (dti_ratio, IV = 0.533, Very Strong) and revolving credit utilization (IV = 0.462, Strong) far outrank past-due count (IV = 0.253), monthly income (IV = 0.189), and job tenure (IV = 0.125).",
+          business_meaning:
+            "How stretched an applicant already is matters much more than how much they earn on paper — credit-bureau debt and utilization feeds deserve strict verification."
+        },
+        {
+          question_ref: "Q2",
+          title: "Zero-leakage holdout testing confirms strong real-world risk ranking",
+          metric_badge: "ROC-AUC 0.809 · KS 46.0% · Gini 0.619",
+          explanation:
+            "On the 2,000 untouched holdout loans, the frozen scorecard reaches an ROC-AUC of 0.809, a Kolmogorov-Smirnov (KS) separation of 46.0%, and a Gini coefficient of 0.619 — confirming clear separation between payers and defaulters without any training leakage.",
+          business_meaning:
+            "Because the scorecard relies on five transparent WoE-binned signals rather than a black box, risk committees and regulators can audit every single decline reason."
+        },
+        {
+          question_ref: "Q3",
+          title: "Capping approvals at PD ≤ 20.00% raises expected profit by +20.2% while halving NPL",
+          metric_badge: "Rp 3.91B Profit (+Rp 658.07M) · NPL 6.88%",
+          explanation:
+            "Under an 18% margin and 70% LGD, the theoretical break-even point is PD = 20.45% (0.18 / (0.18 + 0.70)). Sweeping 25 candidate cutoffs on the 2,000 holdout loans confirms profit peaks right next to it at PD ≤ 20.00%: the lender still approves 80.0% of applicants (1,600 loans), slashes realized NPL from 12.55% to 6.88%, and lifts expected profit from Rp 3.26B (approve-all) to Rp 3.91B (+Rp 658.07M, +20.2%), with Rp 3.96B realized profit.",
+          business_meaning:
+            "Declining just the riskiest one-fifth of applicants protects the portfolio from value-destroying defaults while keeping loan volume healthy at 80.0%."
+        },
+        {
+          question_ref: "Q4",
+          title: "Just the riskiest 20% of applicants generate over half of all defaults",
+          metric_badge: "Top-2 Deciles Capture 56.2% of Defaults",
+          explanation:
+            "Ranking holdout loans into 10 equal buckets of 200 loans exposes dramatic concentration: Decile 1 (riskiest 10%) suffers a 49.5% default rate (99 defaults, 3.94x average lift), capturing 39.4% of all defaults alone. Deciles 1 and 2 combined account for 56.2% of every default, whereas the safest bucket (Decile 10) sees only 2 defaults (1.0%).",
+          business_meaning:
+            "Underwriting doesn't need blunt across-the-board tightening — isolating Decile 1 and 2 alone removes the majority of credit losses."
+        }
+      ],
+
+      action_plan: [
+        {
+          priority: "Priority 1",
+          title: "Deploy the automated PD ≤ 20.00% approval cutoff in underwriting",
+          action:
+            "Replace rigid single-rule rejections with the frozen WoE logistic scorecard and set automatic unsecured loan approval at predicted PD ≤ 20.00%.",
+          expected_impact:
+            "Raises expected profit on 2,000-loan scale from Rp 3.26B to Rp 3.91B (+Rp 658.07M, +20.2%) and cuts realized NPL from 12.55% to 6.88% while approving 80.0% of applicants.",
+          owner: "Head of Credit Risk & Underwriting"
+        },
+        {
+          priority: "Priority 2",
+          title: "Route Decile 1 applicants away from unsecured loans",
+          action:
+            "Auto-decline Decile 1 applications (49.5% default rate, 3.94x lift, capturing 39.4% of all defaults in 10% of volume) for standard unsecured credit, or offer collateralized micro-limits after manual income verification.",
+          expected_impact:
+            "Eliminates nearly four out of every ten portfolio defaults while preserving a safe secured-credit pathway for borderline applicants.",
+          owner: "Credit Policy & Operations"
+        },
+        {
+          priority: "Priority 3",
+          title: "Prioritize debt-ratio & credit-utilization feeds with monthly drift checks",
+          action:
+            "Enforce bureau completeness SLAs on dti_ratio (IV = 0.533) and credit_utilization (IV = 0.462) and track monthly PSI/IV population drift against the frozen training WoE dictionary.",
+          expected_impact:
+            "Catches data-feed breakage or economic shifts early before borrower behavior drifts away from model calibration.",
+          owner: "Risk Data Engineering"
+        },
+        {
+          priority: "Priority 4",
+          title: "Tie cutoff reviews directly to funding cost and recovery rate shifts",
+          action:
+            "Maintain strict pre-split WoE governance and automatically recalculate the break-even PD threshold (r / (r + LGD)) whenever funding costs shift the 18% net margin or collections alter the 70% LGD.",
+          expected_impact:
+            "Keeps underwriting aligned to real rupiah profitability across changing interest-rate cycles rather than static historical score cuts.",
+          owner: "Credit Risk & Treasury Finance"
+        }
+      ],
+
+      dashboard_copy: {
+        subtitle:
+          "Simulate loan approval rules on 2,000 untouched holdout applications by risk cutoff, past-due history, and risk band.",
+        tabs: [
+          {
+            id: "overview",
+            label: "Credit Portfolio Overview",
+            desc: "Live approval rate, bad-loan ratio (NPL), and profit by risk decile"
+          },
+          {
+            id: "factors",
+            label: "Risk Drivers (WoE & IV)",
+            desc: "Which borrower signals separate good payers from defaulters best"
+          },
+          {
+            id: "cutoff",
+            label: "Profit Cutoff Simulation",
+            desc: "Expected vs realized profit curve across 25 PD approval thresholds"
+          }
+        ],
+        filter_labels: {
+          pd_cutoff: "Max Approved Default Risk (PD Cutoff)",
+          past_due: "Past-Due History (12M)",
+          risk_band: "Risk Band",
+          all: "All",
+          all_past_due: "All Histories",
+          past_due_0: "0 Times (Clean)",
+          past_due_1: "1 Time",
+          past_due_2plus: "2+ Times",
+          all_risk_bands: "All Risk Bands",
+          risk_low: "Low Risk (Deciles 7–10)",
+          risk_medium: "Medium Risk (Deciles 4–6)",
+          risk_high: "High Risk (Deciles 1–3)",
+          reset: "Reset to Optimal (20%)",
+          records_label: "Holdout Loans"
+        }
+      },
+
       business_problem:
-        "A digital consumer lender needed to replace rigid rule-based rejections with an auditable Probability of Default (PD) scorecard and a profit-maximizing approval policy. Naive scorecards often leak information by binning or scaling before the train/test split, and they optimize AUC without tying decisions to loan-level interest margin and Loss Given Default (LGD). This pipeline fits WoE/IV on training data only and optimizes the economic cutoff on untouched holdout loans.",
+        "A digital consumer lender needed to replace rigid pass/fail rejections with an auditable Probability of Default (PD) scorecard and a profit-maximizing approval policy. Naive scorecards leak test information when binning or scaling before the train/test split, and optimize AUC without connecting decisions to loan-level interest margin (18%) and Loss Given Default (70%). This pipeline fits WoE/IV strictly on training data and optimizes the economic cutoff on untouched holdout loans.",
       executive_summary:
         "Using a strictly zero-leakage 75/25 stratified split on 8,000 synthetic fintech applications, a Laplace-smoothed WoE/IV Logistic Regression scorecard reaches a holdout ROC-AUC of 0.809 (KS 46.0%, Gini 0.619). Setting the approval cutoff at PD <= 20.00% under an 18% margin and 70% LGD lifts expected holdout profit from Rp 3.26B to Rp 3.91B (+20.2%) while cutting realized NPL to 6.88%.",
       methodology_steps: [
-        "Run a deterministic, seeded 75/25 stratified train/holdout split before any feature transformation, so no holdout information can leak into the model.",
-        "Fit 5-bin quantile edges on continuous predictors and domain bins ('0', '1', '2+') on past_due_count using training data only, then compute Laplace-smoothed (+0.5) Weight of Evidence with a 'missing' fallback of 0.0, plus Information Value.",
-        "Standardize the training WoE features with training-only mean/std and fit an L2-regularized Logistic Regression (lambda = 1.0) with SciPy BFGS and exact analytical gradients.",
-        "Score the frozen pipeline on the untouched holdout set to measure Mann-Whitney ROC-AUC, the KS statistic, and 10-decile default-capture lift.",
+        "Run a deterministic, seeded 75/25 stratified train/holdout split (6,000 train, 2,000 holdout) before any feature transformation so zero test information leaks into the model.",
+        "Fit 5-bin quantile edges on continuous predictors and domain bins ('0', '1', '2+') on past_due_count using training data only, then compute Laplace-smoothed (+0.5) Weight of Evidence with a 'missing': 0.0 fallback and Information Value.",
+        "Standardize training WoE features with train-only mean/std and fit an L2-regularized Logistic Regression (lambda = 1.0) via SciPy BFGS with exact analytical gradients.",
+        "Score the frozen pipeline on the untouched 2,000-loan holdout set to measure Mann-Whitney ROC-AUC, KS statistic, Gini, and 10-decile default capture lift.",
         "Sweep 25 PD cutoffs between 5% and 45% under unit economics (margin r = 18%, LGD = 70%) to maximize Expected Profit versus the approve-all baseline."
       ],
       business_recommendations: [
@@ -40,149 +222,149 @@
         "Top Information Value Feature"
       ],
       kpi_details: [
-        "Evaluated only on untouched holdout loans; the two riskiest deciles capture over half of all defaults.",
-        "Aligned with the unit-economics break-even PD; the cutoff sharply lowers the NPL ratio compared with approving everyone.",
-        "Profit gain versus the approve-all baseline, measured on the holdout set under fixed margin and LGD assumptions.",
-        "Laplace-smoothed WoE & IV fitted only on the training split, with a 0.0 fallback for unseen categories."
+        "Evaluated strictly on 2,000 untouched holdout loans; top-2 deciles capture 56.2% of all defaults.",
+        "Aligned with the 20.45% break-even PD (r=18%, LGD=70%); cuts realized NPL from 12.55% to 6.88%.",
+        "Approve-all yields Rp 3.26B expected (Rp 3.25B realized) vs Rp 3.91B expected (Rp 3.96B realized) at cutoff.",
+        "Laplace (+0.5) WoE & IV fitted strictly on 6,000 training loans, with 'missing': 0.0 unseen fallback."
       ],
       tldr: {
         problem:
-          "A digital lender was turning applicants away using rigid rules, without knowing which loans actually make money after defaults.",
+          "Rigid rejection rules turned away good borrowers while letting costly defaults slip through, without linking loan approvals to real rupiah profit and loss.",
         finding:
-          "A transparent risk score ranks borrowers well on loans it never saw during training, and the profit-maximizing approval line sits close to the theoretical break-even point.",
+          "A transparent 5-factor scorecard reaches 0.809 AUC on 2,000 unseen holdout loans, and capping approval at PD ≤ 20.00% raises expected profit by +20.2% (+Rp 658.07M) while cutting NPL from 12.55% to 6.88%.",
         action:
-          "Adopt the score-based approval cutoff, send the riskiest decile to manual or collateralized review, and recheck the cutoff whenever funding cost or loss assumptions change."
+          "Adopt the PD ≤ 20.00% automated cutoff, divert the riskiest decile (49.5% default rate) away from unsecured credit, and monitor debt-ratio and utilization feeds monthly."
       },
       pipeline_flow: [
         {
           step: "01",
-          title: "Data & Governance",
-          detail: "Generate seeded synthetic applications and split train/holdout before any modeling to prevent leakage.",
+          title: "Zero-leakage split",
+          detail: "Lock 6,000 train and 2,000 holdout applications deterministically before any binning or scaling.",
           icon: "database"
         },
         {
           step: "02",
-          title: "WoE/IV Scorecard",
-          detail: "Bin features, compute Weight of Evidence on train only, and fit a regularized logistic PD model.",
+          title: "WoE/IV scorecard",
+          detail: "Compute Laplace-smoothed Weight of Evidence on train rows only and fit a regularized logistic PD model.",
           icon: "sigma"
         },
         {
           step: "03",
-          title: "Holdout Validation",
-          detail: "Measure ROC-AUC, KS, Gini and decile default capture on loans the model has never seen.",
+          title: "Holdout validation",
+          detail: "Verify ROC-AUC (0.809), KS (46.0%), Gini (0.619), and 10-decile default capture on unseen loans.",
           icon: "chart"
         },
         {
           step: "04",
-          title: "Profit Cutoff",
-          detail: "Sweep PD cutoffs under margin and LGD to pick the approval line that maximizes expected profit.",
+          title: "Profit cutoff",
+          detail: "Sweep 25 PD thresholds under 18% margin and 70% LGD to find the exact profit-maximizing line (20.00%).",
           icon: "target"
         }
       ],
       dataset_profile: {
         summary:
-          "Statistically calibrated synthetic benchmark, not real lender data. Applications are generated deterministically with a fixed random seed from distributions and default log-odds calibrated to typical Indonesian consumer-fintech underwriting attributes, so the results are fully reproducible but illustrate method rather than any real portfolio.",
+          "8,000 consumer fintech loan applications split 75/25 into 6,000 training and 2,000 holdout rows. This is a statistically calibrated synthetic benchmark generated deterministically with a fixed seed — not real lender data — modeled after Indonesian consumer-credit attributes so the zero-leakage scorecard and economic cutoff can be verified end to end.",
         rows_label: "Synthetic loan applications",
         window_label: "Train / holdout split",
         source_note:
-          "Source: pipelines/case3_credit_risk/generate_data.py (NumPy, fixed seed). Train/holdout assignment is stratified on default_flag and fixed before any modeling.",
+          "Source: pipelines/case3_credit_risk/generate_data.py (NumPy, fixed seed). Stratified split on default_flag is locked before modeling.",
         columns: [
-          { name: "loan_id", type: "string", unit: "ID", meaning: "Unique synthetic application identifier." },
-          { name: "dti_ratio", type: "float", unit: "ratio", meaning: "Monthly debt-to-income ratio of the applicant." },
-          { name: "credit_utilization", type: "float", unit: "ratio", meaning: "Share of revolving credit limit currently in use." },
-          { name: "income_monthly_idr", type: "float", unit: "IDR", meaning: "Monthly net income, log-normally distributed." },
-          { name: "tenure_months", type: "integer", unit: "months", meaning: "Employment or platform tenure." },
-          { name: "past_due_count", type: "integer", unit: "count", meaning: "Prior 12-month delinquency count (binned 0, 1, 2+)." },
-          { name: "loan_amount_idr", type: "float", unit: "IDR", meaning: "Loan principal scaled to borrower income; used to weight profit." },
-          { name: "default_flag", type: "binary", unit: "0 / 1", meaning: "Target: 1 if the loan defaulted within 12 months." },
-          { name: "predicted_pd", type: "float", unit: "probability", meaning: "Model output on holdout loans: estimated Probability of Default." }
+          { name: "loan_id", type: "string", unit: "ID", meaning: "Unique application number, like a loan contract reference." },
+          { name: "dti_ratio", type: "float", unit: "ratio", meaning: "Share of monthly take-home pay already committed to debt payments — our strongest risk clue." },
+          { name: "credit_utilization", type: "float", unit: "ratio", meaning: "How much of the applicant's revolving credit limit is already maxed out." },
+          { name: "income_monthly_idr", type: "float", unit: "IDR", meaning: "Applicant's net monthly income in rupiah." },
+          { name: "tenure_months", type: "integer", unit: "months", meaning: "How many months the applicant has held their job or platform history." },
+          { name: "past_due_count", type: "integer", unit: "count", meaning: "How many times they paid late in the past 12 months (grouped as 0, 1, or 2+)." },
+          { name: "loan_amount_idr", type: "float", unit: "IDR", meaning: "Loan principal requested in rupiah — determines how much interest is earned or principal lost." },
+          { name: "default_flag", type: "binary", unit: "0 / 1", meaning: "Actual outcome: 1 if the borrower defaulted within 12 months, 0 if repaid." },
+          { name: "predicted_pd", type: "float", unit: "probability", meaning: "Scorecard output on unseen holdout loans: estimated chance of default within 12 months." }
         ]
       },
       chart_guides: {
         profit_curve: {
           title: "Expected Profit vs PD Cutoff",
-          caption: "Expected and realized holdout profit, approval rate and NPL across candidate PD approval cutoffs.",
+          caption: "Expected and realized holdout profit, approval rate, and NPL across 25 candidate PD thresholds.",
           how_to_read:
-            "Drag the PD cutoff slider to choose the maximum risk you accept. Loans with predicted PD at or below the cutoff are approved. Raising the cutoff approves more people but also admits riskier ones, so profit first climbs and then falls.",
+            "Slide the PD cutoff left to be stricter or right to approve more borrowers. Profit climbs as good loans enter, peaks near 20%, and drops once high-risk defaults outweigh interest earned.",
           takeaway:
-            "Profit peaks near the break-even idea: a loan is worth approving only while its expected interest income outweighs its expected loss given default. Beyond that point, extra approvals destroy value."
+            "Profit peaks at PD ≤ 20.00% (Rp 3.91B expected, Rp 3.96B realized) — right next to the 20.45% theoretical break-even point."
         },
         roc_curve: {
           title: "ROC Curve (Holdout)",
-          caption: "True-positive vs false-positive rate on the untouched holdout set, with AUC and KS summarizing separation.",
+          caption: "Default detection rate versus false-alarm rate on the 2,000 untouched holdout loans.",
           how_to_read:
-            "Each point is a possible PD threshold. A curve that bows toward the top-left corner means the model catches many defaulters while wrongly flagging few good borrowers. The diagonal represents random guessing.",
+            "The higher the curve arches toward the top-left corner above the random-guess diagonal, the cleaner the model ranks defaulters ahead of safe payers.",
           takeaway:
-            "The curve sits well above the diagonal on data the model never trained on, which shows the scorecard ranks risk meaningfully rather than memorizing the training set."
+            "Holdout AUC 0.809 and KS 46.0% confirm genuine ranking power on loans never seen during model training."
         },
         feature_iv: {
           title: "Information Value by Feature",
-          caption: "Train-only Information Value (IV) showing how strongly each predictor separates good from bad borrowers.",
+          caption: "Train-only Information Value (IV) ranking each applicant trait's ability to separate payers from defaulters.",
           how_to_read:
-            "Longer bars mean the feature separates defaulters from non-defaulters better. Higher IV indicates a stronger predictor, which is why leverage and utilization features are prioritized.",
+            "Longer bars mean stronger separation power (above 0.30 is strong; above 0.50 is very strong).",
           takeaway:
-            "Debt burden and credit usage dominate the ranking, so data-quality monitoring and bureau ingestion should focus on them first."
+            "Debt-to-income ratio (0.533) and credit utilization (0.462) carry the heaviest signal and deserve top bureau-data priority."
         }
       },
       equation_guides: [
         {
           name: "Weight of Evidence & Information Value",
           intuition:
-            "In business terms: WoE shows how much better or worse a group of borrowers repays than average, and IV adds this up to say how useful a feature is for ranking risk."
+            "Think of a report card for risk clues: WoE measures whether one bucket (say, borrowers using over 80% of their credit limit) repays better or worse than average, and IV totals those gaps to grade how useful the whole variable is."
         },
         {
           name: "Regularized Logistic PD Model",
           intuition:
-            "In business terms: the model converts a borrower's scored features into a default probability, with a penalty that keeps the scorecard stable and avoids overfitting."
+            "Like balancing weights on a kitchen scale, logistic regression combines the five scored clues into a clean 0%–100% default probability, while an L2 penalty acts as a steady hand so no single noisy bucket dominates."
         },
         {
           name: "AUC, KS & Gini",
           intuition:
-            "In business terms: these metrics tell us how reliably the score puts risky borrowers above safe ones, independent of any single approval threshold."
+            "Imagine lining up all 2,000 holdout applicants from riskiest to safest: these three gauges measure how cleanly actual defaulters crowd at the front of the line rather than mixing randomly with good payers."
         },
         {
           name: "Expected Profit & Break-Even PD",
           intuition:
-            "In business terms: each approved loan earns interest if it repays and loses a share of principal if it defaults, so approval only makes sense while the default probability stays below the break-even point."
+            "Every good loan earns 18% margin while every default loses 70% of principal — so one bad loan wipes out nearly four good ones. Once default odds cross 20.45% (0.18 / 0.88), approving that loan loses money on average."
         }
       ],
       sql_guides: [
         {
           title: "Split Balance Audit",
-          purpose: "Confirms train and holdout have similar default rates and sizes, proving the stratified split is fair."
+          purpose: "Verifies train (6,000) and holdout (2,000) share matching default rates and loan sizes, proving the stratified split is unbiased."
         },
         {
           title: "Past-Due Bin Counts (WoE Inputs)",
-          purpose: "Counts events and non-events per past-due bin on the train split only, the raw ingredients of WoE and IV."
+          purpose: "Counts defaults and non-defaults across 0, 1, and 2+ delinquency buckets strictly inside the training split."
         },
         {
           title: "Decile Default Capture",
-          purpose: "Ranks holdout loans by predicted PD into ten buckets and shows how many defaults each bucket captures."
+          purpose: "Buckets the 2,000 holdout loans into 10 equal risk tiers via NTILE(10) and calculates cumulative default capture and lift."
         }
       ],
       glossary: [
-        { term: "PD (Probability of Default)", definition: "The model's estimate of how likely a borrower is to stop repaying within 12 months." },
-        { term: "LGD (Loss Given Default)", definition: "The share of a loan that the lender loses when a borrower defaults." },
-        { term: "WoE / IV", definition: "WoE measures how risky a group of borrowers is compared with average; IV sums this up to rate how useful a feature is." },
-        { term: "ROC-AUC / KS / Gini", definition: "Scores of how well the model separates good from bad borrowers; higher means better ranking." },
-        { term: "NPL (Non-Performing Loan)", definition: "The share of approved loans that end up in default." }
+        { term: "PD (Probability of Default)", definition: "The scorecard's estimated chance (0%–100%) that a borrower will fail to repay within 12 months." },
+        { term: "LGD (Loss Given Default)", definition: "The fraction of loan principal lost after a default (here 70%) once collection recovery is accounted for." },
+        { term: "WoE / IV", definition: "Weight of Evidence scores how risky a specific bucket is versus average; Information Value sums those buckets to rank a feature's predictive power." },
+        { term: "ROC-AUC / KS / Gini", definition: "Three ways to score how cleanly a model separates defaulters from reliable payers across all possible cutoffs — higher means sharper ranking." },
+        { term: "NPL (Non-Performing Loan)", definition: "The percentage of approved loans that end up in default (bad-loan ratio)." }
       ],
       limitations: [
         {
-          title: "Synthetic calibration",
-          detail: "Data is a seeded, statistically calibrated benchmark. Metrics demonstrate the method and do not describe any real lender's portfolio."
+          title: "Synthetic calibrated benchmark",
+          detail: "Applications are generated deterministically with a fixed seed to mirror Indonesian fintech underwriting; metrics demonstrate methodology rather than a live lender's portfolio."
         },
         {
-          title: "Static unit economics",
-          detail: "Interest margin and LGD are fixed assumptions, and profit ignores funding cost shifts, fees, prepayment and recovery timing."
+          title: "Fixed margin & recovery assumptions",
+          detail: "The 18% net margin and 70% LGD are constant inputs; live profit models should layer in funding-cost tiers, origination fees, and collection timing."
         },
         {
-          title: "Single holdout snapshot",
-          detail: "Results come from one stratified split without out-of-time validation, so stability across vintages is not yet demonstrated."
+          title: "Single stratified holdout snapshot",
+          detail: "Validation uses one clean 75/25 holdout without out-of-time vintages, so stability across economic downturns still needs multi-quarter testing."
         },
         {
-          title: "Production next steps",
-          detail: "Add out-of-time testing, calibration checks, PSI drift monitoring, fairness review and challenger models before any live deployment."
+          title: "Recommended production rollout",
+          detail: "Add out-of-time vintage tests, calibration plots, monthly PSI drift alerts, fairness audits, and challenger models before full automation."
         }
       ]
     },
@@ -191,16 +373,197 @@
       title: "Scorecard Risiko Kredit Fintech & Optimasi Cutoff Profit Ekspektasi",
       subtitle: "Laplace WoE/IV Tanpa Kebocoran Data, PD Logistik BFGS & Ambang Underwriting Berbasis Ekonomi",
       domain: "Risiko Kredit Fintech & Ilmu Keputusan",
+      card_hook:
+        "Mengganti aturan tolak kredit yang kaku dengan skor risiko transparan yang menaikkan laba portofolio 20% sekaligus memangkas kredit macet hampir separuhnya.",
+      dashboard_badge: "3 Tampilan Dashboard · Slider Cutoff Aktif",
+
+      background_story: {
+        situation:
+          "Sebuah fintech pinjaman konsumer yang menangani 8.000 pengajuan kredit tanpa agunan masih mengandalkan daftar syarat kaku — otomatis menolak pemohon yang menyentuh satu batas tertentu, lalu meloloskan sisanya tanpa membedakan tingkat risiko. Saat kredit macet naik, tim risiko memperketat aturan secara pukul rata sehingga peminjam yang sebenarnya lancar ikut tertolak.",
+        challenge:
+          "Membangun skor kredit berbasis data mudah terjebak dua kesalahan mahal. Pertama, banyak model tanpa sengaja mengintip data uji saat mengelompokkan atau menstandarkan variabel peminjam (disebut data leakage), sehingga akurasinya tampak bagus di atas kertas padahal meleset di lapangan. Kedua, skor risiko saja belum menjawab pertanyaan paling penting bagi komite kredit: di titik mana persisnya garis persetujuan harus ditarik agar untung maksimal dalam rupiah?",
+        business_impact:
+          "Ekonomi pinjaman sangat tidak simetris: satu pinjaman yang lancar menghasilkan margin bunga bersih 18%, sedangkan satu pinjaman yang macet menghapus sekitar 70% dana pokok (Loss Given Default atau LGD). Artinya, satu peminjam gagal bayar langsung menggerus laba dari hampir empat peminjam lancar. Menyetujui semua pemohon pada 2.000 pinjaman uji membuat rasio kredit macet (NPL) bertahan di 12,55% dan membiarkan potensi laba Rp 658,07 Jt melayang.",
+        objective:
+          "Studi ini mengunci 25% data pengajuan (2.000 pinjaman) sebelum transformasi fitur dimulai, membangun scorecard peluang gagal bayar (Probability of Default atau PD) yang transparan murni dari 6.000 data latih memakai metode WoE/IV, lalu menyisir 25 batas persetujuan pada data uji holdout untuk menentukan garis cutoff yang memaksimalkan laba rupiah."
+      },
+
+      problem_questions: [
+        {
+          code: "Q1",
+          question: "Sinyal peminjam mana yang paling kuat membedakan pembayar lancar dan calon gagal bayar dalam 12 bulan?",
+          why_it_matters:
+            "Mengetahui variabel biro kredit paling tajam membantu tim data memprioritaskan verifikasi data dan pemantauan pergeseran perilaku."
+        },
+        {
+          code: "Q2",
+          question: "Apakah scorecard ini tetap tajam memisahkan peminjam berisiko pada 2.000 pinjaman yang belum pernah dilihat saat pelatihan?",
+          why_it_matters:
+            "Pengujian jujur pada data terpisah (holdout) membuktikan model siap dipakai pada pengajuan baru, bukan sekadar menghafal data lama."
+        },
+        {
+          code: "Q3",
+          question: "Di batas peluang gagal bayar (PD) berapa persisnya perusahaan harus menyetujui kredit agar laba rupiah paling tinggi?",
+          why_it_matters:
+            "Terlalu ketat menolak banyak peminjam menguntungkan; terlalu longgar meloloskan kredit macet yang kerugian 70%-nya menelan bunga 18%."
+        },
+        {
+          code: "Q4",
+          question: "Seberapa terkonsentrasi kasus gagal bayar di kelompok pemohon paling berisiko?",
+          why_it_matters:
+            "Jika 10%–20% pemohon teratas menyumbang lebih dari separuh gagal bayar, menyaring irisan kecil itu saja sudah cukup menyelamatkan kualitas portofolio."
+        }
+      ],
+
+      data_prep_steps: [
+        {
+          title: "Mengunci pemisahan 75/25 (latih vs uji) sebelum olah fitur apa pun",
+          detail:
+            "Membagi 8.000 pengajuan secara deterministik dan berstrata menjadi 6.000 data latih dan 2.000 data holdout — menjaga rasio gagal bayar tetap setara — sebelum menghitung batas bin, rata-rata, atau simpangan baku."
+        },
+        {
+          title: "Menghitung bin dan WoE Laplace (+0,5) khusus data latih dengan cadangan unseen",
+          detail:
+            "Membentuk 5 bin kuantil untuk variabel kontinu dan bin domain ('0', '1', '2+') untuk riwayat telat bayar hanya dari 6.000 data latih, menambahkan smoothing Laplace +0,5 agar tidak pernah membagi nol, serta cadangan 'missing': 0,0 untuk nilai baru."
+        },
+        {
+          title: "Melatih model logistik berregularisasi memakai statistik latih yang dibekukan",
+          detail:
+            "Menstandarkan fitur WoE hanya dengan mean/std data latih, lalu melatih Regresi Logistik dengan regularisasi L2 (lambda = 1,0) via BFGS bergradien analitik eksak agar bobot skor stabil dan mudah diaudit."
+        },
+        {
+          title: "Menilai 2.000 pinjaman holdout dan menyusun sel filter silang dashboard",
+          detail:
+            "Memeringkat 2.000 pinjaman holdout ke 10 desil risiko (Desil 1 paling berisiko hingga Desil 10 paling aman) lalu meringkasnya per riwayat telat bayar, kelompok risiko, dan ambang PD agar slider cutoff menghitung ulang laba dan NPL secara presisi."
+        }
+      ],
+
+      key_findings: [
+        {
+          question_ref: "Q1",
+          title: "Beban cicilan terhadap gaji dan pemakaian limit kredit menjadi penentu utama risiko",
+          metric_badge: "dti_ratio IV = 0,533 · Utilisasi IV = 0,462",
+          explanation:
+            "Pengukuran Information Value pada 6.000 data latih menempatkan rasio cicilan terhadap pendapatan bulanan (dti_ratio, IV = 0,533, Sangat Kuat) dan pemakaian limit kredit berjalan (credit_utilization, IV = 0,462, Kuat) jauh di atas jumlah tunggakan (IV = 0,253), gaji bulanan (IV = 0,189), dan lama kerja (IV = 0,125).",
+          business_meaning:
+            "Seberapa sesak beban utang pemohon saat ini jauh lebih menentukan daripada besar gajinya di slip — sumber data utang dan limit biro kredit wajib dijaga akurasinya."
+        },
+        {
+          question_ref: "Q2",
+          title: "Pengujian holdout bebas kebocoran membuktikan daya pemisahan risiko yang solid",
+          metric_badge: "ROC-AUC 0,809 · KS 46,0% · Gini 0,619",
+          explanation:
+            "Pada 2.000 pinjaman holdout yang tidak tersentuh, scorecard yang dibekukan mencapai ROC-AUC 0,809, jarak pemisahan KS 46,0%, dan Gini 0,619 — membuktikan pemeringkatan risiko tetap konsisten di luar data latih.",
+          business_meaning:
+            "Karena hanya memakai lima sinyal transparan berbasis WoE dan bukan kotak hitam, alasan persetujuan maupun penolakan setiap pengajuan bisa dijelaskan terbuka kepada komite risiko maupun regulator."
+        },
+        {
+          question_ref: "Q3",
+          title: "Batas persetujuan PD ≤ 20,00% menaikkan ekspektasi laba +20,2% dan memangkas NPL",
+          metric_badge: "Laba Rp 3,91 M (+Rp 658,07 Jt) · NPL 6,88%",
+          explanation:
+            "Dengan margin bunga 18% dan LGD 70%, titik impas teoretis berada di PD = 20,45% (0,18 / (0,18 + 0,70)). Penyisiran 25 kandidat batas di 2.000 data holdout mengonfirmasi puncak profit tepat di dekatnya, yaitu PD ≤ 20,00%: perusahaan tetap menyetujui 80,0% pemohon (1.600 pinjaman), menekan NPL realisasi dari 12,55% menjadi 6,88%, serta menaikkan ekspektasi laba dari Rp 3,26 M (setujui semua) ke Rp 3,91 M (+Rp 658,07 Jt, +20,2%) dengan realisasi laba Rp 3,96 M.",
+          business_meaning:
+            "Menolak seperlima pemohon paling berisiko saja sudah cukup melindungi portofolio dari kerugian besar sambil menjaga volume penyaluran tetap sehat di 80,0%."
+        },
+        {
+          question_ref: "Q4",
+          title: "Dua puluh persen pemohon paling berisiko menyumbang lebih dari separuh gagal bayar",
+          metric_badge: "2 Desil Teratas Tangkap 56,2% Gagal Bayar",
+          explanation:
+            "Memecah 2.000 pinjaman holdout ke 10 desil beranggotakan 200 pinjaman memperlihatkan konsentrasi ekstrem: Desil 1 (10% paling berisiko) mengalami tingkat gagal bayar 49,5% (99 kasus, lift 3,94x) atau 39,4% dari seluruh gagal bayar. Gabungan Desil 1 dan 2 menangkap 56,2% seluruh kasus macet, sedangkan Desil 10 paling aman hanya mencatat 2 kasus macet (1,0%).",
+          business_meaning:
+            "Tim kredit tidak perlu mengetatkan aturan secara membabi buta — cukup menahan Desil 1 dan 2 untuk membuang mayoritas kerugian kredit."
+        }
+      ],
+
+      action_plan: [
+        {
+          priority: "Prioritas 1",
+          title: "Terapkan cutoff persetujuan otomatis PD ≤ 20,00% di sistem underwriting",
+          action:
+            "Ganti daftar aturan tolak kaku dengan scorecard logistik WoE yang sudah dibekukan dan tetapkan persetujuan kredit tanpa agunan otomatis pada PD prediksi ≤ 20,00%.",
+          expected_impact:
+            "Menaikkan ekspektasi laba skala 2.000 pinjaman dari Rp 3,26 M ke Rp 3,91 M (+Rp 658,07 Jt, +20,2%) dan menurunkan NPL realisasi dari 12,55% menjadi 6,88% sambil tetap meloloskan 80,0% pemohon.",
+          owner: "Kepala Risiko Kredit & Underwriting"
+        },
+        {
+          priority: "Prioritas 2",
+          title: "Alihkan pemohon Desil 1 keluar dari jalur kredit tanpa agunan",
+          action:
+            "Tolak otomatis pengajuan Desil 1 (tingkat gagal bayar 49,5%, lift 3,94x, menyumbang 39,4% gagal bayar dari 10% volume) pada produk tanpa jaminan, atau tawarkan limit mikro beragunan dengan verifikasi manual.",
+          expected_impact:
+            "Menghilangkan hampir empat dari sepuluh kasus kredit macet sekaligus tetap memberi opsi produk aman bagi pemohon di area batas.",
+          owner: "Tim Kebijakan & Operasional Kredit"
+        },
+        {
+          priority: "Prioritas 3",
+          title: "Prioritaskan akurasi data dti_ratio & utilisasi kredit plus pantauan drift bulanan",
+          action:
+            "Tetapkan standar kelengkapan data biro kredit untuk dti_ratio (IV = 0,533) dan credit_utilization (IV = 0,462) serta jalankan audit pergeseran PSI/IV bulanan terhadap kamus WoE latih yang dibekukan.",
+          expected_impact:
+            "Mendeteksi lebih awal jika aliran data biro rusak atau profil ekonomi pemohon bergeser sebelum NPL mendadak melonjak.",
+          owner: "Tim Data Risiko Kredit"
+        },
+        {
+          priority: "Prioritas 4",
+          title: "Kalibrasi ulang cutoff setiap kali biaya dana atau tingkat pemulihan berubah",
+          action:
+            "Pertahankan tata kelola WoE pra-split yang ketat dan hitung ulang batas PD titik impas (r / (r + LGD)) kapan pun biaya dana menggeser margin bunga 18% atau kinerja penagihan mengubah LGD 70%.",
+          expected_impact:
+            "Menjaga kebijakan persetujuan selalu selaras dengan laba rupiah aktual di berbagai siklus suku bunga.",
+          owner: "Tim Risiko Kredit & Keuangan Treasury"
+        }
+      ],
+
+      dashboard_copy: {
+        subtitle:
+          "Simulasikan aturan persetujuan kredit pada 2.000 pengajuan holdout berdasarkan batas risiko PD, riwayat telat bayar, dan kelompok risiko.",
+        tabs: [
+          {
+            id: "overview",
+            label: "Ringkasan Portofolio Kredit",
+            desc: "Tingkat persetujuan, rasio kredit macet (NPL), dan laba per desil risiko"
+          },
+          {
+            id: "factors",
+            label: "Faktor Risiko (WoE/IV)",
+            desc: "Sinyal peminjam mana yang paling kuat membedakan lancar dan macet"
+          },
+          {
+            id: "cutoff",
+            label: "Simulasi Cutoff Laba",
+            desc: "Kurva laba ekspektasi vs realisasi di 25 batas persetujuan PD"
+          }
+        ],
+        filter_labels: {
+          pd_cutoff: "Batas Maksimal Risiko Gagal Bayar (Cutoff PD)",
+          past_due: "Riwayat Telat Bayar (12 Bln)",
+          risk_band: "Kelompok Risiko",
+          all: "Semua",
+          all_past_due: "Semua Riwayat",
+          past_due_0: "0 Kali (Bersih)",
+          past_due_1: "1 Kali",
+          past_due_2plus: "2+ Kali",
+          all_risk_bands: "Semua Kelompok Risiko",
+          risk_low: "Risiko Rendah (Desil 7–10)",
+          risk_medium: "Risiko Menengah (Desil 4–6)",
+          risk_high: "Risiko Tinggi (Desil 1–3)",
+          reset: "Reset ke Optimal (20%)",
+          records_label: "Pinjaman Holdout"
+        }
+      },
+
       business_problem:
-        "Sebuah lender konsumer digital perlu mengganti penolakan berbasis aturan kaku dengan scorecard Probability of Default (PD, probabilitas gagal bayar) yang dapat diaudit, serta kebijakan persetujuan yang memaksimalkan profit. Scorecard yang naif sering mengalami kebocoran data karena binning atau penskalaan dilakukan sebelum pemisahan train/test, dan hanya mengoptimalkan AUC tanpa mengaitkan keputusan dengan margin bunga per pinjaman dan Loss Given Default (LGD, porsi pinjaman yang hilang saat gagal bayar). Pipeline ini mencocokkan WoE/IV hanya pada data latih dan mengoptimalkan cutoff ekonomi pada pinjaman holdout yang tidak tersentuh.",
+        "Sebuah lender konsumer digital perlu mengganti penolakan berbasis aturan kaku dengan scorecard Probability of Default (PD, peluang gagal bayar) yang bisa diaudit dan kebijakan persetujuan yang memaksimalkan laba. Scorecard biasa kerap bocor data karena binning atau penskalaan dilakukan sebelum pemisahan latih/uji, dan hanya mengejar AUC tanpa menghubungkan keputusan ke margin bunga (18%) dan Loss Given Default (70%). Pipeline ini mencocokkan WoE/IV khusus pada data latih lalu mengoptimalkan cutoff ekonomi pada holdout yang tidak tersentuh.",
       executive_summary:
-        "Dengan pemisahan stratified 75/25 tanpa kebocoran data pada 8.000 aplikasi fintech sintetis, scorecard Logistic Regression berbasis WoE/IV dengan Laplace smoothing mencapai ROC-AUC holdout 0,809 (KS 46,0%, Gini 0,619). Menetapkan cutoff persetujuan pada PD <= 20,00% dengan margin 18% dan LGD 70% menaikkan ekspektasi profit holdout dari Rp 3,26 M menjadi Rp 3,91 M (+20,2%) sekaligus menekan NPL realisasi menjadi 6,88%.",
+        "Dengan pemisahan berstrata 75/25 tanpa kebocoran data pada 8.000 aplikasi fintech sintetis, scorecard Logistic Regression berbasis WoE/IV dengan Laplace smoothing mencapai ROC-AUC holdout 0,809 (KS 46,0%, Gini 0,619). Menetapkan cutoff persetujuan pada PD <= 20,00% dengan margin 18% dan LGD 70% menaikkan ekspektasi profit holdout dari Rp 3,26 M menjadi Rp 3,91 M (+20,2%) sekaligus menekan NPL realisasi menjadi 6,88%.",
       methodology_steps: [
-        "Lakukan pemisahan train/holdout stratified 75/25 yang deterministik (berbasis seed) sebelum transformasi fitur apa pun, sehingga tidak ada informasi holdout yang bocor ke model.",
-        "Tentukan batas kuantil 5 bin untuk prediktor kontinu dan bin domain ('0', '1', '2+') untuk past_due_count hanya dari data latih, lalu hitung Weight of Evidence (WoE) dengan Laplace smoothing (+0,5) dan nilai cadangan 'missing' 0,0, beserta Information Value (IV).",
-        "Standarisasi fitur WoE data latih memakai mean/std data latih saja, lalu latih Logistic Regression dengan regularisasi L2 (lambda = 1,0) menggunakan SciPy BFGS dengan gradien analitik eksak.",
-        "Skor pipeline yang sudah dibekukan pada holdout yang tidak tersentuh untuk mengukur ROC-AUC Mann-Whitney, statistik KS, dan lift penangkapan gagal bayar per 10 desil.",
-        "Telusuri 25 cutoff PD antara 5% dan 45% dengan unit economics (margin r = 18%, LGD = 70%) untuk memaksimalkan Expected Profit dibandingkan baseline setujui-semua."
+        "Lakukan pemisahan latih/holdout berstrata 75/25 yang deterministik (6.000 latih, 2.000 holdout) sebelum transformasi fitur apa pun agar tidak ada informasi uji yang bocor.",
+        "Tentukan batas kuantil 5 bin untuk prediktor kontinu dan bin domain ('0', '1', '2+') untuk past_due_count hanya dari data latih, lalu hitung Weight of Evidence Laplace (+0,5) dengan nilai cadangan 'missing': 0,0 serta Information Value.",
+        "Standarisasi fitur WoE memakai mean/std data latih saja, lalu latih Logistic Regression regularisasi L2 (lambda = 1,0) menggunakan SciPy BFGS dengan gradien analitik eksak.",
+        "Skor pipeline yang dibekukan pada 2.000 pinjaman holdout untuk mengukur ROC-AUC Mann-Whitney, statistik KS, Gini, dan lift tangkapan gagal bayar per 10 desil.",
+        "Telusuri 25 cutoff PD antara 5% dan 45% di bawah unit economics (margin r = 18%, LGD = 70%) untuk memaksimalkan ekspektasi laba dibanding baseline setujui-semua."
       ],
       business_recommendations: [
         "Terapkan cutoff underwriting otomatis PD <= 20,00%: ekspektasi laba bersih naik dari Rp 3,26 M (setujui semua) menjadi Rp 3,91 M (+Rp 658,07 Jt, +20,2%) dengan tetap menyetujui 80,0% pemohon.",
@@ -212,152 +575,152 @@
         "ROC-AUC / KS Holdout",
         "Cutoff Persetujuan PD Optimal",
         "Ekspektasi Profit Portofolio Holdout",
-        "Fitur dengan Information Value Tertinggi"
+        "Fitur Information Value Tertinggi"
       ],
       kpi_details: [
-        "Dievaluasi hanya pada pinjaman holdout yang tidak tersentuh; dua desil paling berisiko menangkap lebih dari separuh seluruh gagal bayar.",
-        "Selaras dengan PD titik impas unit economics; cutoff ini menurunkan rasio NPL secara tajam dibandingkan menyetujui semua pemohon.",
-        "Selisih profit terhadap baseline setujui-semua, diukur pada holdout dengan asumsi margin dan LGD tetap.",
-        "WoE & IV dengan Laplace smoothing yang dicocokkan hanya pada data latih, dengan nilai cadangan 0,0 untuk kategori yang belum pernah terlihat."
+        "Dievaluasi murni pada 2.000 pinjaman holdout tak tersentuh; 2 desil teratas menangkap 56,2% seluruh gagal bayar.",
+        "Selaras dengan PD titik impas 20,45% (r=18%, LGD=70%); menekan NPL realisasi dari 12,55% ke 6,88%.",
+        "Setujui-semua menghasilkan Rp 3,26 M ekspektasi (Rp 3,25 M realisasi) vs Rp 3,91 M ekspektasi (Rp 3,96 M realisasi) di cutoff.",
+        "WoE & IV Laplace (+0,5) dilatih murni pada 6.000 data latih dengan cadangan 'missing': 0,0 untuk kategori baru."
       ],
       tldr: {
         problem:
-          "Sebuah lender digital menolak pemohon dengan aturan kaku, tanpa tahu pinjaman mana yang sebenarnya menguntungkan setelah memperhitungkan gagal bayar.",
+          "Aturan tolak kredit yang kaku ikut menolak peminjam baik sementara kredit macet tetap lolos, tanpa menghubungkan persetujuan ke untung-rugi rupiah yang nyata.",
         finding:
-          "Skor risiko yang transparan mampu mengurutkan peminjam dengan baik pada pinjaman yang tidak pernah dilihat saat pelatihan, dan batas persetujuan paling menguntungkan berada dekat titik impas teoretis.",
+          "Scorecard 5 faktor yang transparan mencapai AUC 0,809 di 2.000 pinjaman holdout, dan membatasi persetujuan di PD ≤ 20,00% menaikkan ekspektasi laba +20,2% (+Rp 658,07 Jt) sambil menekan NPL dari 12,55% ke 6,88%.",
         action:
-          "Gunakan cutoff persetujuan berbasis skor, arahkan desil paling berisiko ke tinjauan manual atau berjaminan, dan tinjau ulang cutoff saat biaya dana atau asumsi kerugian berubah."
+          "Terapkan batas otomatis PD ≤ 20,00%, alihkan Desil 1 (tingkat macet 49,5%) dari kredit tanpa jaminan, dan pantau kualitas data beban utang tiap bulan."
       },
       pipeline_flow: [
         {
           step: "01",
-          title: "Data & Tata Kelola",
-          detail: "Bangkitkan aplikasi sintetis berbasis seed dan pisahkan train/holdout sebelum pemodelan untuk mencegah kebocoran data.",
+          title: "Split bebas kebocoran",
+          detail: "Kunci 6.000 data latih dan 2.000 holdout secara deterministik sebelum binning atau penskalaan.",
           icon: "database"
         },
         {
           step: "02",
           title: "Scorecard WoE/IV",
-          detail: "Bagi fitur ke dalam bin, hitung Weight of Evidence hanya dari data latih, lalu latih model PD logistik berregularisasi.",
+          detail: "Hitung Weight of Evidence Laplace khusus data latih dan latih model PD logistik berregularisasi.",
           icon: "sigma"
         },
         {
           step: "03",
-          title: "Validasi Holdout",
-          detail: "Ukur ROC-AUC, KS, Gini, dan penangkapan gagal bayar per desil pada pinjaman yang belum pernah dilihat model.",
+          title: "Validasi holdout",
+          detail: "Uji ROC-AUC (0,809), KS (46,0%), Gini (0,619), dan tangkapan gagal bayar 10 desil di pinjaman baru.",
           icon: "chart"
         },
         {
           step: "04",
-          title: "Cutoff Profit",
-          detail: "Telusuri cutoff PD dengan margin dan LGD untuk memilih batas persetujuan yang memaksimalkan ekspektasi profit.",
+          title: "Cutoff profit",
+          detail: "Sisir 25 batas PD pada margin 18% dan LGD 70% untuk memilih garis persetujuan paling menguntungkan (20,00%).",
           icon: "target"
         }
       ],
       dataset_profile: {
         summary:
-          "Benchmark sintetis yang dikalibrasi secara statistik, bukan data lender sungguhan. Aplikasi dibangkitkan secara deterministik dengan seed acak tetap dari distribusi dan log-odds gagal bayar yang dikalibrasi mengikuti atribut underwriting fintech konsumer Indonesia, sehingga hasilnya dapat direproduksi penuh namun hanya menggambarkan metode, bukan portofolio nyata.",
+          "8.000 pengajuan kredit konsumer fintech yang dibagi 75/25 menjadi 6.000 baris latih dan 2.000 baris holdout. Ini adalah benchmark sintetis terkalibrasi secara deterministik dengan seed tetap — bukan data lender nyata — yang mencerminkan atribut underwriting fintech Indonesia agar tata kelola bebas kebocoran dan optimasi cutoff dapat diaudit utuh.",
         rows_label: "Aplikasi pinjaman sintetis",
-        window_label: "Pemisahan train / holdout",
+        window_label: "Pemisahan latih / holdout",
         source_note:
-          "Sumber: pipelines/case3_credit_risk/generate_data.py (NumPy, seed tetap). Pembagian train/holdout bersifat stratified terhadap default_flag dan ditetapkan sebelum pemodelan apa pun.",
+          "Sumber: pipelines/case3_credit_risk/generate_data.py (NumPy, seed tetap). Pemisahan berstrata atas default_flag dikunci sebelum pemodelan.",
         columns: [
-          { name: "loan_id", type: "string", unit: "ID", meaning: "Pengenal unik aplikasi sintetis." },
-          { name: "dti_ratio", type: "float", unit: "rasio", meaning: "Rasio cicilan utang bulanan terhadap pendapatan pemohon." },
-          { name: "credit_utilization", type: "float", unit: "rasio", meaning: "Porsi limit kredit revolving yang sedang terpakai." },
-          { name: "income_monthly_idr", type: "float", unit: "IDR", meaning: "Pendapatan bersih bulanan, berdistribusi log-normal." },
-          { name: "tenure_months", type: "integer", unit: "bulan", meaning: "Lama bekerja atau lama menjadi pengguna platform." },
-          { name: "past_due_count", type: "integer", unit: "jumlah", meaning: "Jumlah tunggakan 12 bulan terakhir (di-bin 0, 1, 2+)." },
-          { name: "loan_amount_idr", type: "float", unit: "IDR", meaning: "Pokok pinjaman yang diskalakan terhadap pendapatan; dipakai sebagai bobot profit." },
-          { name: "default_flag", type: "biner", unit: "0 / 1", meaning: "Target: 1 jika pinjaman gagal bayar dalam 12 bulan." },
-          { name: "predicted_pd", type: "float", unit: "probabilitas", meaning: "Keluaran model pada pinjaman holdout: estimasi Probability of Default." }
+          { name: "loan_id", type: "string", unit: "ID", meaning: "Nomor unik pengajuan kredit, seperti nomor kontrak pinjaman." },
+          { name: "dti_ratio", type: "float", unit: "rasio", meaning: "Porsi gaji bulanan yang sudah tersedot cicilan utang — petunjuk risiko terkuat kita." },
+          { name: "credit_utilization", type: "float", unit: "rasio", meaning: "Seberapa penuh pemakaian limit kartu atau kredit berjalan milik pemohon." },
+          { name: "income_monthly_idr", type: "float", unit: "IDR", meaning: "Penghasilan bersih bulanan pemohon dalam rupiah." },
+          { name: "tenure_months", type: "integer", unit: "bulan", meaning: "Berapa bulan pemohon bekerja atau sudah tercatat aktif di platform." },
+          { name: "past_due_count", type: "integer", unit: "jumlah", meaning: "Berapa kali pemohon menunggak dalam 12 bulan terakhir (dikelompokkan 0, 1, atau 2+)." },
+          { name: "loan_amount_idr", type: "float", unit: "IDR", meaning: "Pokok pinjaman dalam rupiah — penentu besar bunga yang masuk atau pokok yang hilang." },
+          { name: "default_flag", type: "biner", unit: "0 / 1", meaning: "Hasil nyata: 1 bila pinjaman macet dalam 12 bulan, 0 bila lancar." },
+          { name: "predicted_pd", type: "float", unit: "probabilitas", meaning: "Keluaran scorecard pada pinjaman holdout: taksiran peluang gagal bayar dalam 12 bulan." }
         ]
       },
       chart_guides: {
         profit_curve: {
           title: "Ekspektasi Profit vs Cutoff PD",
-          caption: "Profit holdout ekspektasi dan realisasi, tingkat persetujuan, serta NPL pada berbagai kandidat cutoff persetujuan PD.",
+          caption: "Laba holdout ekspektasi dan realisasi, tingkat persetujuan, serta NPL pada 25 kandidat batas PD.",
           how_to_read:
-            "Geser slider cutoff PD untuk menentukan batas risiko maksimum yang diterima. Pinjaman dengan PD prediksi sama dengan atau di bawah cutoff disetujui. Menaikkan cutoff menyetujui lebih banyak pemohon, tetapi juga yang lebih berisiko, sehingga profit naik dulu lalu turun.",
+            "Geser slider ke kiri untuk lebih ketat atau ke kanan untuk meloloskan lebih banyak pemohon. Laba naik saat peminjam baik masuk, memuncak di sekitar 20%, lalu turun saat kerugian macet melampaui bunga.",
           takeaway:
-            "Profit memuncak di sekitar konsep titik impas: sebuah pinjaman layak disetujui hanya selama ekspektasi pendapatan bunganya lebih besar daripada ekspektasi kerugian saat gagal bayar. Di luar titik itu, persetujuan tambahan justru menggerus nilai."
+            "Laba memuncak di PD ≤ 20,00% (ekspektasi Rp 3,91 M, realisasi Rp 3,96 M) — tepat di sebelah titik impas teoretis 20,45%."
         },
         roc_curve: {
           title: "Kurva ROC (Holdout)",
-          caption: "True-positive rate terhadap false-positive rate pada holdout yang tidak tersentuh, dengan AUC dan KS sebagai ringkasan kemampuan memisahkan.",
+          caption: "Tingkat penangkapan gagal bayar dibanding alarm palsu pada 2.000 pinjaman holdout tak tersentuh.",
           how_to_read:
-            "Setiap titik adalah satu kemungkinan ambang PD. Kurva yang melengkung ke pojok kiri atas berarti model menangkap banyak peminjam gagal bayar dengan sedikit salah menandai peminjam baik. Garis diagonal mewakili tebakan acak.",
+            "Makin melengkung kurva ke pojok kiri atas menjauhi garis tebakan acak diagonal, makin tajam scorecard memisahkan calon macet dari pembayar lancar.",
           takeaway:
-            "Kurva berada jauh di atas diagonal pada data yang tidak pernah dipakai melatih model, menandakan scorecard mengurutkan risiko dengan bermakna dan tidak sekadar menghafal data latih."
+            "AUC holdout 0,809 dan KS 46,0% mengonfirmasi kemampuan pemeringkatan nyata pada pinjaman di luar data latih."
         },
         feature_iv: {
           title: "Information Value per Fitur",
-          caption: "Information Value (IV) dari data latih yang menunjukkan seberapa kuat tiap prediktor memisahkan peminjam baik dan buruk.",
+          caption: "Peringkat Information Value (IV) khusus data latih yang mengukur kekuatan tiap ciri peminjam.",
           how_to_read:
-            "Batang yang lebih panjang berarti fitur lebih baik membedakan peminjam gagal bayar dari yang tidak. IV yang lebih tinggi menandakan prediktor lebih kuat, sehingga fitur beban utang dan pemakaian kredit diprioritaskan.",
+            "Batang makin panjang menandakan daya pemisahan makin tajam (di atas 0,30 kuat; di atas 0,50 sangat kuat).",
           takeaway:
-            "Beban utang dan pemakaian kredit mendominasi peringkat, sehingga pemantauan kualitas data dan ingesti data biro sebaiknya difokuskan pada keduanya terlebih dahulu."
+            "Rasio cicilan utang (0,533) dan pemakaian limit kredit (0,462) memimpin jauh sehingga layak jadi prioritas utama data biro."
         }
       },
       equation_guides: [
         {
           name: "Weight of Evidence & Information Value",
           intuition:
-            "Secara bisnis: WoE menunjukkan seberapa lebih baik atau lebih buruk suatu kelompok peminjam melunasi dibanding rata-rata, dan IV menjumlahkannya untuk menilai seberapa berguna sebuah fitur dalam mengurutkan risiko."
+            "Bayangkan buku rapor untuk tiap petunjuk risiko: WoE menilai apakah satu kelompok (misalnya pemohon yang limit kreditnya terpakai di atas 80%) melunasi lebih baik atau lebih buruk dari rata-rata, lalu IV menjumlahkannya untuk menilai seberapa berguna fitur itu secara utuh."
         },
         {
           name: "Model PD Logistik Berregularisasi",
           intuition:
-            "Secara bisnis: model mengubah fitur peminjam yang sudah diskor menjadi probabilitas gagal bayar, dengan penalti yang menjaga scorecard tetap stabil dan tidak overfitting."
+            "Seperti menimbang lima bahan di timbangan presisi, regresi logistik menggabungkan lima sinyal WoE menjadi peluang gagal bayar 0%–100%, sementara penalti L2 menjaga bobot tetap tenang agar tidak satu pun pola kebetulan mendominasi."
         },
         {
           name: "AUC, KS & Gini",
           intuition:
-            "Secara bisnis: metrik ini menunjukkan seberapa andal skor menempatkan peminjam berisiko di atas peminjam aman, terlepas dari satu ambang persetujuan tertentu."
+            "Bayangkan mengurutkan 2.000 pemohon holdout dari yang paling berisiko sampai paling aman: ketiga angka ini menilai seberapa rapi kasus gagal bayar berkumpul di barisan depan ketimbang tercecer acak."
         },
         {
           name: "Expected Profit & PD Titik Impas",
           intuition:
-            "Secara bisnis: setiap pinjaman yang disetujui menghasilkan bunga jika lunas dan kehilangan sebagian pokok jika gagal bayar, sehingga persetujuan masuk akal hanya selama probabilitas gagal bayar berada di bawah titik impas."
+            "Satu pinjaman lancar memberi margin 18%, sementara satu pinjaman macet menghapus 70% pokok — artinya satu kredit macet memakan keuntungan dari hampir empat kredit lancar. Begitu peluang gagal bayar melewati 20,45% (0,18 / 0,88), menyetujuinya rata-rata merugi."
         }
       ],
       sql_guides: [
         {
           title: "Audit Keseimbangan Split",
-          purpose: "Memastikan train dan holdout memiliki tingkat gagal bayar dan ukuran yang mirip, membuktikan pemisahan stratified berjalan adil."
+          purpose: "Memastikan data latih (6.000) dan holdout (2.000) punya tingkat gagal bayar dan rata-rata pokok yang setara."
         },
         {
           title: "Hitungan Bin Tunggakan (Input WoE)",
-          purpose: "Menghitung event dan non-event per bin tunggakan hanya pada split train, bahan mentah untuk WoE dan IV."
+          purpose: "Menghitung jumlah lancar dan macet untuk kelompok tunggakan 0, 1, dan 2+ khusus pada data latih."
         },
         {
           title: "Penangkapan Gagal Bayar per Desil",
-          purpose: "Mengurutkan pinjaman holdout berdasarkan PD prediksi ke sepuluh kelompok dan menunjukkan berapa gagal bayar yang ditangkap tiap kelompok."
+          purpose: "Membagi 2.000 pinjaman holdout ke 10 desil risiko setara dengan NTILE(10) untuk menghitung tangkapan kumulatif dan lift."
         }
       ],
       glossary: [
-        { term: "PD (Probability of Default)", definition: "Estimasi model tentang seberapa besar kemungkinan peminjam berhenti membayar dalam 12 bulan." },
-        { term: "LGD (Loss Given Default)", definition: "Porsi pinjaman yang hilang bagi pemberi pinjaman ketika peminjam gagal bayar." },
-        { term: "WoE / IV", definition: "WoE mengukur seberapa berisiko suatu kelompok peminjam dibanding rata-rata; IV menjumlahkannya untuk menilai seberapa berguna sebuah fitur." },
-        { term: "ROC-AUC / KS / Gini", definition: "Skor yang menilai seberapa baik model memisahkan peminjam baik dan buruk; makin tinggi, makin baik pengurutannya." },
-        { term: "NPL (Non-Performing Loan)", definition: "Porsi pinjaman yang disetujui yang akhirnya gagal bayar (kredit bermasalah)." }
+        { term: "PD (Probability of Default)", definition: "Estimasi scorecard (0%–100%) atas peluang seorang peminjam gagal melunasi cicilan dalam 12 bulan." },
+        { term: "LGD (Loss Given Default)", definition: "Persentase pokok pinjaman yang benar-benar hilang saat macet (di sini 70%) setelah dikurangi hasil penagihan." },
+        { term: "WoE / IV", definition: "Weight of Evidence mengukur seberapa berisiko satu kelompok dibanding rata-rata; Information Value menjumlahkannya untuk memberi peringkat kekuatan fitur." },
+        { term: "ROC-AUC / KS / Gini", definition: "Tiga ukuran seberapa bersih model memisahkan peminjam macet dan lancar di semua kemungkinan batas — makin tinggi makin akurat." },
+        { term: "NPL (Non-Performing Loan)", definition: "Persentase pinjaman yang disetujui yang akhirnya bermasalah atau gagal bayar." }
       ],
       limitations: [
         {
-          title: "Kalibrasi sintetis",
-          detail: "Data adalah benchmark sintetis berbasis seed yang dikalibrasi secara statistik. Metrik mendemonstrasikan metode dan tidak menggambarkan portofolio lender sungguhan."
+          title: "Data sintetis terkalibrasi",
+          detail: "Pengajuan dibangkitkan secara deterministik dengan seed tetap mengikuti karakter fintech konsumer Indonesia; metrik menunjukkan kekuatan metode, bukan buku lender sungguhan."
         },
         {
-          title: "Unit economics statis",
-          detail: "Margin bunga dan LGD adalah asumsi tetap, dan profit belum memperhitungkan pergeseran biaya dana, biaya lain, pelunasan dini, serta waktu pemulihan."
+          title: "Asumsi margin & pemulihan tetap",
+          detail: "Margin bunga 18% dan LGD 70% dipakai sebagai input konstan; di operasi nyata perlu ditambah biaya dana bertingkat, biaya administrasi, dan jeda waktu penagihan."
         },
         {
-          title: "Satu snapshot holdout",
-          detail: "Hasil berasal dari satu pemisahan stratified tanpa validasi out-of-time, sehingga kestabilan antar vintage belum terbukti."
+          title: "Satu snapshot holdout berstrata",
+          detail: "Validasi memakai satu pemisahan 75/25 tanpa uji antar-periode (out-of-time), sehingga daya tahan saat ekonomi melambat masih perlu diuji lintas kuartal."
         },
         {
-          title: "Langkah lanjut ke produksi",
-          detail: "Tambahkan pengujian out-of-time, pemeriksaan kalibrasi, pemantauan drift PSI, tinjauan fairness, dan model penantang sebelum penerapan langsung."
+          title: "Langkah lanjutan ke produksi",
+          detail: "Tambahkan pengujian vintage out-of-time, kurva kalibrasi, alarm drift PSI bulanan, audit keadilan, dan model pembanding sebelum otomasi penuh."
         }
       ]
     }
@@ -371,16 +734,192 @@
       title: "Indonesian Equity (IDX) Portfolio Risk & Markowitz Frontier",
       subtitle: "Long-Only Mean-Variance Optimization, 10,000-Path Monte Carlo VaR/CVaR & EWMA Risk Monitoring",
       domain: "Quantitative Finance & Portfolio Risk",
+      card_hook:
+        "Comparing three ways to split Rp 100M across six Indonesian blue-chip stocks — and why chasing last year's single winner carries hidden crash risk.",
+      dashboard_badge: "3 Dashboard Views · Capital Simulator",
+
+      background_story: {
+        situation:
+          "An Indonesian equity treasury desk managing Rp 100,000,000 across six widely traded IDX blue-chip stocks — three major banks (BBCA.JK, BBRI.JK, BMRI.JK), telecom leader TLKM.JK, industrial conglomerate ASII.JK, and consumer staple ICBP.JK — must stay long-only (no short selling) while justifying equity risk against a safe 6.0% BI-Rate money-market benchmark.",
+        challenge:
+          "Between November 2023 and November 2026 (714 real aligned trading days), five of these six bellwethers suffered steep multi-year drawdowns between 44% and 54%, while only ASII.JK posted positive annualized returns (+9.91%). Splitting money equally (1/6 each) still leaves the portfolio heavy in correlated banking stocks that tend to fall together during market sell-offs — yet blindly chasing the highest reward-per-risk mix collapses 100% of capital into a single company.",
+        business_impact:
+          "Measuring only average yearly swings misses what hurts an investment committee most during sudden market panics: how much money disappears in the worst 5% or 1% of months (tail risk, measured as VaR and CVaR). Putting 100% of Rp 100M into one stock raises 1-month worst-5% average loss (95% CVaR) to Rp 17.62M and pushes short-term volatility to 44.67% — exposing the desk to unacceptable single-issuer crash risk.",
+        objective:
+          "Using 714 aligned days of real IDX market data, this study compares three long-only strategies (Min-Variance, Max-Sharpe, and Equal-Weight), stress-tests 1-month crash losses across 10,000 correlated Monte Carlo market scenarios, and builds a live volatility alarm (EWMA) so treasury managers can scale risk down before losses compound."
+      },
+
+      problem_questions: [
+        {
+          code: "Q1",
+          question: "Does a risk-minimizing Markowitz mix truly lower volatility and crash risk compared with splitting capital equally?",
+          why_it_matters:
+            "Equal-weight feels diversified on the surface, yet overlapping bank exposure can quietly carry extra downside risk."
+        },
+        {
+          code: "Q2",
+          question: "What happens when an optimizer chases the highest Sharpe ratio above the 6.0% BI-Rate without position caps?",
+          why_it_matters:
+            "Seeing why pure Max-Sharpe concentrates 100% into one stock illustrates a classic real-world risk trap that requires hard allocation limits."
+        },
+        {
+          code: "Q3",
+          question: "In the worst 5% and 1% of simulated months, how many rupiah could the Rp 100M portfolio lose?",
+          why_it_matters:
+            "Translating volatility into concrete 1-month VaR and CVaR rupiah figures lets a treasury committee set hard capital loss limits."
+        },
+        {
+          code: "Q4",
+          question: "How can the desk detect rising market turbulence early instead of waiting for fixed calendar rebalancing?",
+          why_it_matters:
+            "Market stress clusters in waves — a fast-reacting volatility gauge (EWMA) flags danger weeks before a quarterly review arrives."
+        }
+      ],
+
+      data_prep_steps: [
+        {
+          title: "Fetch 3 years of real IDX prices and align common trading days",
+          detail:
+            "Pulled adjusted closing prices (accounting for dividends and splits) for BBCA.JK, BBRI.JK, BMRI.JK, TLKM.JK, ASII.JK, and ICBP.JK via Yahoo Finance, inner-joined them to 714 common trading days (2023-11-27 to 2026-11-27), and cached a reproducible CSV snapshot."
+        },
+        {
+          title: "Audit momentum, peaks, and trend regimes in SQLite",
+          detail:
+            "Loaded the aligned price series into SQLite and ran CTE + window queries to compute 21-day trailing returns, running peak drawdowns, and 20-day vs 60-day moving-average trend signals for every ticker."
+        },
+        {
+          title: "Compute daily log returns, annualized covariance, and Markowitz weights",
+          detail:
+            "Calculated 713 daily log returns scaled by 252 trading days to estimate each stock's drift and how stocks co-move, then solved long-only Min-Variance, Max-Sharpe (against 6.0% BI-Rate), and a 25-point Efficient Frontier."
+        },
+        {
+          title: "Run 10,000 correlated Monte Carlo paths and yearly cross-filter tables",
+          detail:
+            "Simulated 10,000 correlated 21-trading-day portfolio outcomes using Cholesky decomposition to measure 95%/99% VaR and CVaR, and built period-filtered NAV and stock metrics so the BI dashboard recalculates across capital sizes and years."
+        }
+      ],
+
+      key_findings: [
+        {
+          question_ref: "Q1",
+          title: "Min-Variance trims volatility by 1.42 pp and cuts 1-month tail loss by Rp 788,252 vs Equal-Weight",
+          metric_badge: "23.37% Vol · Rp 13.00M 1M 95% CVaR",
+          explanation:
+            "By tilting toward lower-correlation staples and diversified names (ICBP.JK 38.4%, ASII.JK 20.1%, BBCA.JK 19.8%, BBRI.JK 8.9%, TLKM.JK 8.5%, BMRI.JK 4.3%), Min-Variance reduces annualized volatility from 24.79% (Equal-Weight) down to 23.37% (-1.42 pp) while keeping identical -6.56% window return. In 10,000 simulated months on Rp 100M, its 95% CVaR falls from Rp 13.79M to Rp 13.00M — saving Rp 788,252 in worst-5% tail exposure.",
+          business_meaning:
+            "Even during a tough 3-year Indonesian equity cycle, mathematically balancing co-movement lowers risk more effectively than naive 1/6 equal weights."
+        },
+        {
+          question_ref: "Q2",
+          title: "Unconstrained Max-Sharpe puts 100% into ASII.JK — trading diversification for single-stock crash risk",
+          metric_badge: "Sharpe +0.113 · 100% ASII.JK · 40.15% Max DD",
+          explanation:
+            "Because ASII.JK (+9.91% annualized return) was the only stock among the six to clear the 6.0% BI-Rate hurdle over this window, unconstrained Max-Sharpe assigns 100.0% weight to ASII.JK (Sharpe +0.113 vs -0.507 Equal-Weight). That single-stock bet pushes annualized volatility to 34.74%, 1-month 95% CVaR to Rp 17.62M (17.62%), and historical peak-to-trough drawdown to 40.15%.",
+          business_meaning:
+            "Historical return chasing looks appealing in hindsight, but betting an entire Rp 100M mandate on one issuer violates basic treasury prudence — position caps are essential."
+        },
+        {
+          question_ref: "Q3",
+          title: "10,000-path crash simulation quantifies exact 1-month rupiah capital at risk",
+          metric_badge: "95% VaR Rp 10.52M · 99% CVaR Rp 16.57M",
+          explanation:
+            "On the defensive Min-Variance sleeve (Rp 100M reference capital), 1-month 95% VaR is Rp 10.52M (10.52%) — meaning losses stay below that mark in 95% of simulated months — while average loss inside the worst 5% tail (95% CVaR) is Rp 13.00M, and inside the extreme worst 1% tail (99% CVaR) reaches Rp 16.57M (versus Rp 17.34M Equal-Weight and Rp 22.55M Max-Sharpe).",
+          business_meaning:
+            "Leadership gets clear rupiah guardrails — and can scale them instantly to Rp 500M, Rp 1B, or Rp 5B inside the BI dashboard — rather than guessing from abstract volatility percentages."
+        },
+        {
+          question_ref: "Q4",
+          title: "Current EWMA turbulence sits well above the long-term baseline, signaling defensive sizing",
+          metric_badge: "Latest EWMA Vol 33.86% vs 23.37% Baseline",
+          explanation:
+            "Because RiskMetrics EWMA volatility (lambda = 0.94) puts heavier weight on recent trading days, it shows current short-term volatility running at 33.86% for Min-Variance (and 44.67% for Max-Sharpe) — markedly higher than the 3-year Min-Variance baseline of 23.37%.",
+          business_meaning:
+            "Volatility spikes in clusters. Watching EWMA lets the desk trim equity exposure and park cash in 6.0% BI-Rate money-market instruments while turbulence stays elevated."
+        }
+      ],
+
+      action_plan: [
+        {
+          priority: "Priority 1",
+          title: "Use Min-Variance as the defensive core sleeve for Rp 100M capital",
+          action:
+            "Anchor the portfolio on the diversified Min-Variance weights (ICBP.JK 38.4%, ASII.JK 20.1%, BBCA.JK 19.8%, plus smaller BBRI/TLKM/BMRI slices) instead of Equal-Weight.",
+          expected_impact:
+            "Cuts annualized volatility by 1.42 pp (23.37% vs 24.79%) and trims 1-month 95% CVaR tail exposure by Rp 788,252 per Rp 100M.",
+          owner: "Portfolio Manager / Equity Desk"
+        },
+        {
+          priority: "Priority 2",
+          title: "Enforce single-stock concentration caps on any Sharpe-seeking sleeve",
+          action:
+            "Never deploy unconstrained Max-Sharpe (100% ASII.JK) live; apply a hard per-issuer cap (such as 25%–35%) and sector caps across banking stocks before adding return-tilted satellite positions.",
+          expected_impact:
+            "Prevents single-company shocks like a 40.15% drawdown or Rp 17.62M monthly tail loss from dominating the entire treasury book.",
+          owner: "Investment Committee"
+        },
+        {
+          priority: "Priority 3",
+          title: "Use EWMA volatility (lambda = 0.94) as a dynamic cash-rotation trigger",
+          action:
+            "Scale equity beta down and park excess cash in 6.0% BI-Rate money-market instruments whenever live EWMA annualized volatility (currently 33.86% Min-Var / 44.67% Max-Sharpe) exceeds the 23.37% baseline.",
+          expected_impact:
+            "Reacts to turbulence waves in days rather than waiting for quarterly calendar rebalancing, protecting capital during correlated IDX sell-offs.",
+          owner: "Quantitative Risk Officer"
+        },
+        {
+          priority: "Priority 4",
+          title: "Lock a hard 1-month 99% CVaR risk desk limit of 16.57% of capital",
+          action:
+            "Adopt Rp 16.57M per Rp 100M (16.57% of capital), verified across 10,000 Cholesky Monte Carlo paths, as the desk's maximum stress-loss budget and re-run covariance monthly.",
+          expected_impact:
+            "Keeps simultaneous banking and telecom sell-offs inside approved risk capital, with transparent educational disclosures (not investment advice).",
+          owner: "Treasury Risk Governance"
+        }
+      ],
+
+      dashboard_copy: {
+        subtitle:
+          "Compare diversified vs concentrated IDX stock mixes across capital sizes, calendar periods, and 1-month crash scenarios.",
+        tabs: [
+          {
+            id: "overview",
+            label: "Portfolio Overview",
+            desc: "Compounded portfolio value (NAV), monthly returns, and strategy benchmark"
+          },
+          {
+            id: "tail_risk",
+            label: "Tail Risk (VaR & CVaR)",
+            desc: "Markowitz frontier, 10,000-path 1-month crash risk, and EWMA volatility"
+          },
+          {
+            id: "allocation",
+            label: "Stock Allocation & Performance",
+            desc: "Weight and rupiah split across 6 IDX blue-chip tickers"
+          }
+        ],
+        filter_labels: {
+          strategy: "Portfolio Strategy",
+          capital: "Capital Mandate (IDR)",
+          year: "Period",
+          all: "Full Window (2023–2026)",
+          min_variance: "Min-Variance (Defensive)",
+          max_sharpe: "Max-Sharpe (Concentrated)",
+          equal_weight: "Equal-Weight (1/6 Each)",
+          reset: "Reset Filters",
+          records_label: "Trading Days"
+        }
+      },
+
       business_problem:
-        "An Indonesian equity treasury desk managing IDR 100,000,000 across six bellwether IDX blue chips must allocate capital under a long-only mandate while competing against a 6.0% BI-Rate risk-free hurdle. Because Indonesian financials, telecom, automotive and consumer staples show elevated cross-correlation during macro drawdowns, equal-weight allocations inherit avoidable tail risk. Quantitative portfolio optimization and 1-month Monte Carlo CVaR budgeting are needed to separate genuine volatility reduction from single-name return chasing.",
+        "An Indonesian equity treasury desk managing Rp 100,000,000 across six bellwether IDX blue chips must allocate capital under a long-only mandate while competing against a 6.0% BI-Rate risk-free hurdle. Because Indonesian financials, telecom, automotive, and consumer staples move tightly together during macro sell-offs, equal-weight mixes inherit avoidable crash risk. Quantitative Markowitz optimization and 1-month Monte Carlo CVaR budgeting separate genuine volatility reduction from single-stock return chasing.",
       executive_summary:
         "Across 714 aligned trading days (2023-11-27 to 2026-11-27) for 6 liquid IDX blue-chip equities (BBCA.JK, BBRI.JK, BMRI.JK, TLKM.JK, ASII.JK, ICBP.JK), long-only Markowitz optimization reveals a sharp risk-return trade-off against the 6.0% BI-Rate benchmark. Min-Variance reduces portfolio volatility to 23.37% (24.79% Equal-Weight) and limits the 1-month 95% CVaR on IDR 100M to Rp 13.00M (13.00%), whereas Max-Sharpe (+0.113) concentrates into ASII.JK (100.0%) with a 17.62% 1M 95% CVaR (latest EWMA vol 44.67% vs 33.86% for Min-Var).",
       methodology_steps: [
-        "Ingest 3-year daily adjusted-close prices for BBCA.JK, BBRI.JK, BMRI.JK, TLKM.JK, ASII.JK and ICBP.JK, inner-join common trading dates, and cache a clean CSV snapshot for deterministic offline reproducibility.",
+        "Ingest 3-year daily adjusted-close prices for BBCA.JK, BBRI.JK, BMRI.JK, TLKM.JK, ASII.JK and ICBP.JK, inner-join 714 common trading dates, and cache a clean CSV snapshot for deterministic offline reproducibility.",
         "Load the aligned prices into SQLite and run CTE + window-function audits for 21-day momentum, running historical-peak drawdowns, and 20d/60d moving-average trend regimes.",
         "Compute daily log returns, annualized drift mu and covariance Sigma (252 trading days), then solve long-only SLSQP Min-Variance, Max-Sharpe (rf = 6.0%) and 25-point Efficient Frontier portfolios.",
         "Run 10,000-path Cholesky-correlated multivariate normal Monte Carlo simulations over a 21-trading-day horizon to quantify 95% and 99% VaR/CVaR in both % and IDR.",
-        "Track daily RiskMetrics EWMA annualized volatility (lambda = 0.94) and underwater drawdown trajectories across the Min-Variance, Max-Sharpe and Equal-Weight strategies."
+        "Track daily RiskMetrics EWMA annualized volatility (lambda = 0.94) and underwater drawdown trajectories across Min-Variance, Max-Sharpe, and Equal-Weight strategies."
       ],
       business_recommendations: [
         "Deploy the Min-Variance allocation (ICBP.JK 38.4%, ASII.JK 20.1%, BBCA.JK 19.8%) as the defensive IDR 100M core sleeve: it cuts annualized volatility by 1.42 pp versus Equal-Weight (23.37% vs 24.79%) and saves Rp 788,252 in 1-month 95% CVaR tail exposure.",
@@ -395,156 +934,156 @@
         "Aligned IDX Trading Window"
       ],
       kpi_details: [
-        "Diversified core allocation with a lower 1-month tail loss than Equal-Weight.",
-        "Sharpe measured against the BI-Rate proxy; the optimizer puts the whole portfolio into a single stock.",
-        "Average loss in the worst 5% of simulated 1-month outcomes on the reference capital, with VaR and 99% CVaR shown for context.",
-        "Common trading-date window shared by all six tickers (real IDX market data from Yahoo Finance)."
+        "Diversified core (ICBP.JK 38.4%, ASII.JK 20.1%, BBCA.JK 19.8%); 1M 95% CVaR 13.00% vs Equal-Wt 13.79%.",
+        "Measured against the 6.0% BI-Rate proxy; unconstrained optimizer puts 100.0% into ASII.JK (34.74% vol).",
+        "Average loss in the worst 5% of 10,000 simulated 1-month paths on Rp 100M; 95% VaR Rp 10.52M, 99% CVaR Rp 16.57M.",
+        "714 common trading dates (2023-11-27 to 2026-11-27) from real Yahoo Finance IDX snapshot."
       ],
       tldr: {
         problem:
-          "A treasury desk must invest a fixed amount in Indonesian blue-chip stocks without taking more risk than necessary, while beating a safe interest-rate benchmark.",
+          "Managing Rp 100M across six correlated IDX blue-chip stocks requires balancing return against sudden crash risk while beating a safe 6.0% BI-Rate benchmark.",
         finding:
-          "Spreading money across stocks in a risk-minimizing way clearly lowers volatility and worst-case losses, whereas chasing the single best performer looks attractive on paper but concentrates risk in one company.",
+          "Min-Variance trims volatility to 23.37% and cuts 1-month worst-5% loss to Rp 13.00M (saving Rp 788,252 vs Equal-Weight), whereas Max-Sharpe bets 100% on ASII.JK with Rp 17.62M tail risk.",
         action:
-          "Use the diversified minimum-risk mix as the core holding, cap any single stock, and let rising short-term volatility trigger de-risking within a hard loss limit."
+          "Hold Min-Variance as the core sleeve, cap single-stock weights, monitor live EWMA turbulence (currently 33.86%), and enforce a 16.57% 99% CVaR desk loss limit."
       },
       pipeline_flow: [
         {
           step: "01",
-          title: "Market Data",
-          detail: "Pull 3 years of daily IDX prices, align trading dates and audit trends and drawdowns with SQL window functions.",
+          title: "Real IDX market data",
+          detail: "Pull 714 aligned daily adjusted-close prices for 6 blue chips and audit trends and drawdowns in SQLite.",
           icon: "database"
         },
         {
           step: "02",
-          title: "Markowitz Optimization",
-          detail: "Estimate returns and covariance, then solve long-only Min-Variance, Max-Sharpe and efficient-frontier portfolios.",
+          title: "Markowitz frontier",
+          detail: "Compute log returns and covariance, then solve long-only Min-Variance, Max-Sharpe, and 25 frontier mixes.",
           icon: "sigma"
         },
         {
           step: "03",
-          title: "Tail-Risk Simulation",
-          detail: "Simulate thousands of correlated 1-month outcomes with Cholesky Monte Carlo to estimate VaR and CVaR.",
+          title: "10k Monte Carlo stress",
+          detail: "Simulate 10,000 correlated 1-month outcomes via Cholesky factorization to estimate 95% and 99% VaR/CVaR.",
           icon: "layers"
         },
         {
           step: "04",
-          title: "Risk Monitoring",
-          detail: "Track EWMA volatility and drawdowns to set rebalancing triggers and desk loss limits.",
+          title: "Live risk limits",
+          detail: "Track EWMA turbulence and drawdowns to set cash-rotation triggers and hard rupiah loss caps.",
           icon: "target"
         }
       ],
       dataset_profile: {
         summary:
-          "Real daily adjusted-close prices for 6 IDX blue-chip tickers, fetched from the Yahoo Finance chart API over a 3-year window and inner-joined on common trading dates. If the live request fails, the pipeline falls back to a committed offline CSV snapshot so results stay reproducible. Educational analysis only, not investment advice.",
+          "Real daily adjusted-close market prices for 6 major IDX blue-chip stocks (BBCA.JK, BBRI.JK, BMRI.JK, TLKM.JK, ASII.JK, ICBP.JK) across 714 aligned trading days from 2023-11-27 to 2026-11-27, cached from Yahoo Finance for deterministic offline reproducibility. Educational quantitative analysis only — not investment advice.",
         rows_label: "Aligned trading days",
         window_label: "Observation window",
         source_note:
-          "Source: Yahoo Finance chart API via pipelines/case4_idx_markowitz/fetch_idx.py, with a cached CSV snapshot as offline fallback. Past performance does not predict future returns.",
+          "Source: Yahoo Finance chart API via pipelines/case4_idx_markowitz/fetch_idx.py, backed by committed offline snapshot data/idx_prices_snapshot.csv. Past returns do not predict future performance.",
         columns: [
-          { name: "trade_date", type: "date", unit: "YYYY-MM-DD", meaning: "Common IDX trading date shared by all six tickers." },
-          { name: "ticker", type: "string", unit: "ticker.JK", meaning: "IDX blue-chip symbol (BBCA, BBRI, BMRI, TLKM, ASII, ICBP)." },
-          { name: "adj_close", type: "float", unit: "IDR", meaning: "Adjusted closing price per share." },
-          { name: "log_return", type: "float", unit: "daily, unitless", meaning: "Daily log return ln(P_t / P_t-1), derived from adj_close." },
-          { name: "ann_return_pct", type: "float", unit: "% / year", meaning: "Annualized expected return (mu) per asset or portfolio." },
-          { name: "ann_vol_pct", type: "float", unit: "% / year", meaning: "Annualized volatility from the covariance matrix." },
-          { name: "weight_pct", type: "float", unit: "% of capital", meaning: "Long-only portfolio weight per ticker (non-negative, sums to 100%)." },
-          { name: "drawdown_pct", type: "float", unit: "%", meaning: "Decline of portfolio value from its running historical peak." }
+          { name: "trade_date", type: "date", unit: "YYYY-MM-DD", meaning: "A trading day when Indonesia's stock exchange was open and all six tickers traded." },
+          { name: "ticker", type: "string", unit: "ticker.JK", meaning: "IDX stock symbol (BBCA, BBRI, BMRI, TLKM, ASII, ICBP)." },
+          { name: "adj_close", type: "float", unit: "IDR", meaning: "Closing share price adjusted for dividends and stock splits — reflects true investor value." },
+          { name: "log_return", type: "float", unit: "daily, unitless", meaning: "Daily continuously compounded percentage move ln(P_t / P_t-1)." },
+          { name: "ann_return_pct", type: "float", unit: "% / year", meaning: "Average yearly return pace scaled to 252 trading days." },
+          { name: "ann_vol_pct", type: "float", unit: "% / year", meaning: "How wildly the stock or portfolio swings over a year — higher means a bumpier ride." },
+          { name: "weight_pct", type: "float", unit: "% of capital", meaning: "Share of Rp 100M placed in each stock (never negative, always sums to 100%)." },
+          { name: "drawdown_pct", type: "float", unit: "%", meaning: "How far below its highest past peak the portfolio sits right now." }
         ]
       },
       chart_guides: {
         efficient_frontier: {
           title: "Efficient Frontier",
-          caption: "Long-only risk-return frontier with the individual stocks and the Min-Variance, Max-Sharpe and Equal-Weight portfolios.",
+          caption: "Best achievable return for each risk level across long-only mixes of the 6 IDX stocks.",
           how_to_read:
-            "The x-axis is risk (annualized volatility) and the y-axis is expected return. The curve shows the best return available for each level of risk. Points further left carry less risk, and points higher up earn more.",
+            "Further left means calmer risk (lower volatility); higher up means stronger yearly return. Diversified mixes hug the outer boundary while single stocks sit inside.",
           takeaway:
-            "Diversified portfolios sit on or near the frontier while single stocks lie inside it, so combining stocks reduces risk for the same return. The Min-Variance portfolio is the left-most point of the frontier."
+            "Min-Variance anchors the far-left lowest-risk tip (23.37% vol), while Max-Sharpe sits at the upper-right single-stock corner (ASII.JK 100%)."
         },
         portfolio_weights: {
           title: "Portfolio Weights",
-          caption: "Capital allocation per ticker for the Min-Variance, Max-Sharpe and Equal-Weight strategies.",
+          caption: "Share of capital placed in each of the 6 tickers across the three strategies.",
           how_to_read:
-            "Each group of bars is one strategy, and each bar is the share of capital in a ticker. A balanced spread means diversification, while one tall bar means a concentrated bet.",
+            "Multiple mid-sized bars indicate real risk spreading; one full-height bar signals a concentrated single-company bet.",
           takeaway:
-            "Min-Variance spreads capital across several names, whereas Max-Sharpe collapses into one stock, which shows why unconstrained optimizers need concentration limits."
+            "Min-Variance spreads across all six names (led by ICBP.JK 38.4%), whereas unconstrained Max-Sharpe collapses entirely into ASII.JK."
         },
         ewma_volatility: {
           title: "EWMA Volatility Monitor",
-          caption: "RiskMetrics exponentially weighted annualized volatility over time for the three strategies.",
+          caption: "Fast-reacting RiskMetrics annualized volatility (lambda = 0.94) over 3 years.",
           how_to_read:
-            "EWMA gives more weight to recent days, so the line reacts quickly when markets turn turbulent. Spikes mean risk is rising right now, and calm periods show as flat, low stretches.",
+            "Because recent trading days carry more weight, sharp spikes warn immediately that market risk has jumped above normal calm levels.",
           takeaway:
-            "Volatility changes through time, so a static allocation can quietly become riskier. Using EWMA as a trigger allows de-risking before losses accumulate."
+            "Latest EWMA sits at 33.86% for Min-Variance and 44.67% for Max-Sharpe — both above the 23.37% baseline, signaling defensive sizing."
         },
         drawdown_curve: {
           title: "Underwater Drawdown",
-          caption: "Decline from the running peak portfolio value for the three strategies across the window.",
+          caption: "Percentage drop below each strategy's running historical high across the 3-year window.",
           how_to_read:
-            "Zero means the portfolio is at a new high. Dips below zero show how far it has fallen from its best value so far, and how long it stays underwater before recovering.",
+            "0% means a new all-time high; deeper valleys show the peak-to-trough loss an investor actually endures on screen.",
           takeaway:
-            "Drawdown captures the pain an investor actually feels. Lower volatility does not remove deep drawdowns in a falling market, so loss limits are still needed."
+            "All three mixes experienced 36%–40% peak-to-trough dips during market stress, confirming why hard CVaR limits and cash triggers matter."
         }
       },
       equation_guides: [
         {
           name: "Log Returns, Drift & Covariance",
           intuition:
-            "In business terms: this step turns raw prices into annualized average return and a risk map showing how stocks move together, the inputs of every portfolio decision."
+            "Turns raw share prices into yearly speed (expected return) and a pairing map (covariance) that reveals which Indonesian blue chips tend to tumble on the exact same bad days."
         },
         {
           name: "Min-Variance & Max-Sharpe Optimization",
           intuition:
-            "In business terms: Min-Variance finds the mix with the smallest swings, while Max-Sharpe finds the mix with the most excess return per unit of risk, with no short selling and capital fully invested."
+            "Like choosing a driving route through rough terrain: Min-Variance picks the smoothest road with the smallest bumps, while Max-Sharpe chases the highest reward per bump above a safe 6.0% BI-Rate deposit — with no short-selling allowed."
         },
         {
           name: "Monte Carlo VaR & CVaR",
           intuition:
-            "In business terms: simulating thousands of correlated future months tells us the loss we would rarely exceed (VaR) and the average loss when that threshold is breached (CVaR)."
+            "Imagine running 10,000 simulated storm forecasts for next month: 95% VaR is the flood level breached only in the worst 5% of months (Rp 10.52M), while 95% CVaR is the average depth when that storm actually hits (Rp 13.00M)."
         },
         {
           name: "EWMA Volatility & Drawdown",
           intuition:
-            "In business terms: EWMA is a risk gauge that reacts quickly to recent turbulence, and drawdown measures how far the portfolio has fallen from its best value."
+            "EWMA acts like a live storm barometer that reacts right away to yesterday's turbulence instead of diluting it with calm months from two years ago; Drawdown tracks the exact drop from your portfolio's highest past watermark."
         }
       ],
       sql_guides: [
         {
           title: "Rolling Return Screen",
-          purpose: "Uses window functions to compare each ticker's latest price with 21 trading days ago and with the start of the window."
+          purpose: "Uses LAG and FIRST_VALUE window functions to compare every ticker's latest price against 21 trading days ago and day one."
         },
         {
           title: "Peak & Max Drawdown Audit",
-          purpose: "Tracks the running historical peak per ticker and reports the deepest fall from it."
+          purpose: "Tracks each stock's running historical peak and reports its deepest peak-to-trough loss."
         },
         {
           title: "Moving-Average Trend Regime",
-          purpose: "Compares short and long moving averages to label each ticker as in an uptrend or a defensive regime."
+          purpose: "Compares 20-day and 60-day rolling averages to classify each stock as bullish or defensive."
         }
       ],
       glossary: [
-        { term: "Efficient Frontier", definition: "The set of portfolios that give the highest expected return for each level of risk." },
-        { term: "Sharpe Ratio", definition: "Return earned above the risk-free rate per unit of risk; higher is better." },
-        { term: "VaR / CVaR", definition: "VaR is the loss you would rarely exceed over a period; CVaR is the average loss when that line is crossed." },
-        { term: "EWMA Volatility", definition: "A volatility estimate that weights recent days more heavily, so it reacts quickly to market stress." },
-        { term: "Drawdown", definition: "How far a portfolio has fallen from its previous highest value." }
+        { term: "Efficient Frontier", definition: "The curve of best-possible portfolios offering the highest return for every chosen level of volatility." },
+        { term: "Sharpe Ratio", definition: "Extra return earned above a safe 6.0% BI-Rate benchmark divided by volatility — reward earned per unit of risk." },
+        { term: "VaR / CVaR", definition: "Value-at-Risk (VaR) is the loss rarely exceeded over 1 month; Conditional VaR (CVaR) is the average loss inside that worst tail when the boundary breaks." },
+        { term: "EWMA Volatility", definition: "A fast-reacting risk meter (lambda = 0.94) that weights recent daily price swings more heavily than older calm weeks." },
+        { term: "Drawdown", definition: "How far a portfolio has fallen in percent from its previous highest value — the real pain visible on a statement." }
       ],
       limitations: [
         {
-          title: "Normality & stationarity",
-          detail: "Monte Carlo assumes multivariate normal returns with stable covariance, which understates fat tails and crisis correlation spikes."
+          title: "Normal-return & stable-correlation assumptions",
+          detail: "Cholesky Monte Carlo assumes multivariate normal moves with steady correlations, which can understate extreme crisis fat tails when all stocks plunge together."
         },
         {
-          title: "Historical window sensitivity",
-          detail: "Expected returns come from one 3-year window, so Max-Sharpe and the frontier are very sensitive to that period and can reflect noise rather than skill."
+          title: "Sensitivity to the 3-year historical window",
+          detail: "Because 5 of 6 blue chips finished negative in 2023–2026 while ASII.JK rose +9.91%, unconstrained Max-Sharpe is heavily sensitive to the sample period."
         },
         {
-          title: "Concentration and constraints",
-          detail: "Unconstrained Max-Sharpe concentrates in one stock, and the long-only, fully-invested setup ignores transaction costs, liquidity and position limits."
+          title: "No transaction costs or position caps in base solve",
+          detail: "The long-only optimization omits brokerage fees, taxes, bid-ask slippage, and regulatory single-issuer caps."
         },
         {
-          title: "Production next steps",
-          detail: "Add weight caps, robust or shrinkage covariance estimates, out-of-sample backtests and stress scenarios. This is educational analysis, not investment advice."
+          title: "Educational analysis — not investment advice",
+          detail: "Production portfolios should add single-stock caps, shrinkage covariance, fat-tail Student-t stress tests, and walk-forward backtesting. This study is strictly educational."
         }
       ]
     },
@@ -553,15 +1092,191 @@
       title: "Risiko Portofolio Saham Indonesia (IDX) & Frontier Markowitz",
       subtitle: "Optimasi Mean-Variance Long-Only, Monte Carlo VaR/CVaR 10.000 Lintasan & Pemantauan Risiko EWMA",
       domain: "Keuangan Kuantitatif & Risiko Portofolio",
+      card_hook:
+        "Membandingkan tiga cara membagi dana Rp 100 juta ke enam saham blue-chip IDX — dan mengapa mengejar satu saham pemenang menyimpan risiko kejatuhan besar.",
+      dashboard_badge: "3 Tampilan Dashboard · Simulator Modal",
+
+      background_story: {
+        situation:
+          "Sebuah tim treasury saham Indonesia mengelola modal Rp 100.000.000 di enam saham blue-chip paling likuid di Bursa Efek Indonesia — tiga bank besar (BBCA.JK, BBRI.JK, BMRI.JK), pemimpin telekomunikasi TLKM.JK, konglomerasi otomotif ASII.JK, dan emiten konsumer ICBP.JK — dengan aturan hanya boleh beli (long-only, tanpa short selling) sekaligus bersaing melawan bunga aman acuan BI-Rate 6,0%.",
+        challenge:
+          "Sepanjang November 2023 hingga November 2026 (714 hari bursa riil yang selaras), lima dari enam saham unggulan tersebut mengalami penurunan terdalam antara 44% hingga 54%, sedangkan hanya ASII.JK yang mencetak return tahunan positif (+9,91%). Membagi dana rata-rata (1/6 tiap saham) masih menumpuk risiko pada saham bank yang sering jatuh bersamaan saat tekanan pasar — namun mengejar imbal hasil per risiko tertinggi tanpa batas justru menaruh 100% modal ke satu saham saja.",
+        business_impact:
+          "Melihat rata-rata naik-turun harga saja belum cukup saat pasar mendadak panik. Pengelola dana perlu tahu berapa rupiah yang berpotensi hilang pada 5% atau 1% skenario bulan terburuk (tail risk, diukur lewat VaR dan CVaR). Menaruh 100% dari Rp 100 Jt ke satu saham melambungkan rata-rata kerugian 5% bulan terburuk (CVaR 95%) ke Rp 17,62 Jt dan mendorong volatilitas jangka pendek ke 44,67% — risiko konsentrasi yang berbahaya bagi mandat treasury.",
+        objective:
+          "Memakai 714 hari data pasar IDX riil, analisis ini membandingkan tiga strategi long-only (Min-Variance, Max-Sharpe, dan Bobot Merata), menguji potensi kerugian ekstrem 1 bulan lewat 10.000 simulasi Monte Carlo yang saling berkorelasi, serta memasang barometer volatilitas cepat (EWMA) agar pengurangan risiko bisa dilakukan sebelum kerugian menumpuk."
+      },
+
+      problem_questions: [
+        {
+          code: "Q1",
+          question: "Apakah komposisi risiko-minimum Markowitz benar-benar lebih stabil dan aman dibanding membagi dana merata 1/6?",
+          why_it_matters:
+            "Bobot merata terkesan aman di permukaan, tetapi tumpukan saham perbankan yang bergerak serempak diam-diam menambah risiko jatuh."
+        },
+        {
+          code: "Q2",
+          question: "Apa risiko tersembunyi jika optimizer mengejar Sharpe Ratio tertinggi di atas BI-Rate 6,0% tanpa batas bobot?",
+          why_it_matters:
+            "Melihat bagaimana Max-Sharpe memusatkan 100% modal ke satu emiten membuktikan mengapa batas konsentrasi saham wajib diterapkan."
+        },
+        {
+          code: "Q3",
+          question: "Pada skenario 5% dan 1% bulan terburuk, berapa rupiah kerugian yang harus disiapkan dari modal Rp 100 Jt?",
+          why_it_matters:
+            "Menerjemahkan volatilitas ke angka kerugian rupiah 1 bulan (VaR dan CVaR) memberi batas modal risiko yang konkret bagi komite investasi."
+        },
+        {
+          code: "Q4",
+          question: "Bagaimana cara mendeteksi lonjakan gejolak pasar lebih dini tanpa menunggu jadwal rebalancing kalender?",
+          why_it_matters:
+            "Gejolak pasar datang bergelombang — alat ukur cepat seperti EWMA memberi sinyal waspada berminggu-minggu sebelum evaluasi kuartalan tiba."
+        }
+      ],
+
+      data_prep_steps: [
+        {
+          title: "Mengambil harga riil IDX 3 tahun dan menyelaraskan hari bursa",
+          detail:
+            "Mengunduh harga penutupan disesuaikan (sudah memperhitungkan dividen dan stock split) untuk BBCA.JK, BBRI.JK, BMRI.JK, TLKM.JK, ASII.JK, dan ICBP.JK dari Yahoo Finance, menyelaraskan 714 hari bursa bersama (2023-11-27 s.d. 2026-11-27), dan menyimpannya ke snapshot CSV agar selalu dapat direproduksi."
+        },
+        {
+          title: "Mengaudit tren, puncak harga, dan drawdown di SQLite",
+          detail:
+            "Memuat deret harga ke SQLite lalu menjalankan query CTE + window function untuk menghitung return bergulir 21 hari, penurunan dari puncak berjalan (drawdown), dan rezim tren moving average 20 vs 60 hari tiap saham."
+        },
+        {
+          title: "Menghitung log return harian, peta kovarians, dan bobot Markowitz",
+          detail:
+            "Menghitung 713 log return harian yang disetahunkan (252 hari bursa) untuk memetakan gerak bersama antar saham, lalu menyelesaikan bobot long-only Min-Variance, Max-Sharpe (acuan BI-Rate 6,0%), dan Efficient Frontier 25 titik."
+        },
+        {
+          title: "Menjalankan 10.000 simulasi Monte Carlo & metrik filter tahunan",
+          detail:
+            "Menyimulasikan 10.000 skenario 21 hari bursa yang tetap menjaga korelasi antar saham (dekomposisi Cholesky) untuk menghitung VaR/CVaR 95% & 99%, serta menyiapkan NAV bulanan dan metrik per tahun bagi dashboard."
+        }
+      ],
+
+      key_findings: [
+        {
+          question_ref: "Q1",
+          title: "Min-Variance memangkas volatilitas 1,42 pp dan menghemat risiko ekor Rp 788.252 dibanding Bobot Merata",
+          metric_badge: "Vol 23,37% · CVaR 95% 1B Rp 13,00 Jt",
+          explanation:
+            "Dengan menaruh porsi lebih besar pada konsumer defensif dan komposisi seimbang (ICBP.JK 38,4%, ASII.JK 20,1%, BBCA.JK 19,8%, BBRI.JK 8,9%, TLKM.JK 8,5%, BMRI.JK 4,3%), Min-Variance menurunkan volatilitas tahunan dari 24,79% (Bobot Merata) menjadi 23,37% (-1,42 pp) pada return periode yang sama (-6,56%). Dari 10.000 simulasi 1 bulan atas dana Rp 100 Jt, CVaR 95% turun dari Rp 13,79 Jt menjadi Rp 13,00 Jt — hemat Rp 788.252 di zona 5% terburuk.",
+          business_meaning:
+            "Bahkan di tengah siklus saham Indonesia yang berat selama 3 tahun, menyeimbangkan korelasi antar saham secara matematis meredam gejolak lebih baik daripada sekadar membagi 1/6 rata."
+        },
+        {
+          question_ref: "Q2",
+          title: "Max-Sharpe tanpa batas menaruh 100% ke ASII.JK — menukar diversifikasi dengan risiko satu emiten",
+          metric_badge: "Sharpe +0,113 · 100% ASII.JK · Max DD 40,15%",
+          explanation:
+            "Karena hanya ASII.JK (+9,91%/tahun) yang mengungguli acuan BI-Rate 6,0% pada periode ini, Max-Sharpe tanpa pembatasan langsung menaruh 100,0% modal di ASII.JK (Sharpe +0,113 dibanding -0,507 Bobot Merata). Taruhan tunggal itu melambungkan volatilitas tahunan ke 34,74%, CVaR 95% 1 bulan ke Rp 17,62 Jt (17,62%), dan penurunan terdalam historis ke 40,15%.",
+          business_meaning:
+            "Mengejar pemenang masa lalu tampak menggiurkan di atas kertas, tetapi mempertaruhkan seluruh Rp 100 Jt pada satu perusahaan melanggar prinsip kehati-hatian — batas bobot per emiten wajib dipasang."
+        },
+        {
+          question_ref: "Q3",
+          title: "Simulasi 10.000 skenario menerjemahkan risiko pasar ke batas rupiah 1 bulan yang tegas",
+          metric_badge: "VaR 95% Rp 10,52 Jt · CVaR 99% Rp 16,57 Jt",
+          explanation:
+            "Pada inti defensif Min-Variance (modal acuan Rp 100 Jt), VaR 95% 1 bulan berada di Rp 10,52 Jt (10,52%) — artinya pada 95% bulan simulasi kerugian tidak melewati angka tersebut — sedangkan rata-rata kerugian bila masuk 5% bulan terburuk (CVaR 95%) sebesar Rp 13,00 Jt, dan pada 1% bulan paling ekstrem (CVaR 99%) mencapai Rp 16,57 Jt (vs Rp 17,34 Jt Bobot Merata dan Rp 22,55 Jt Max-Sharpe).",
+          business_meaning:
+            "Komite risiko mendapat angka cadangan kerugian yang jelas dalam rupiah — dan bisa menskalakannya langsung ke Rp 500 Jt, Rp 1 M, atau Rp 5 M di dashboard — bukan sekadar menebak dari persen volatilitas."
+        },
+        {
+          question_ref: "Q4",
+          title: "Volatilitas EWMA terbaru jauh di atas baseline normal, memberi sinyal jaga posisi defensif",
+          metric_badge: "EWMA Terbaru 33,86% vs Baseline 23,37%",
+          explanation:
+            "Karena volatilitas EWMA RiskMetrics (lambda = 0,94) memberi bobot jauh lebih besar pada hari bursa terbaru, angkanya menunjukkan tekanan pasar terkini di 33,86% untuk Min-Variance (dan 44,67% untuk Max-Sharpe) — jauh melampaui garis dasar 3 tahun sebesar 23,37%.",
+          business_meaning:
+            "Gejolak pasar cenderung datang beruntun. Memantau EWMA memungkinkan tim mengurangi porsi saham dan memarkir kas di instrumen pasar uang BI-Rate 6,0% selama badai pasar belum reda."
+        }
+      ],
+
+      action_plan: [
+        {
+          priority: "Prioritas 1",
+          title: "Jadikan Min-Variance sebagai inti defensif portofolio modal Rp 100 Jt",
+          action:
+            "Gunakan bobot terdiversifikasi Min-Variance (ICBP.JK 38,4%, ASII.JK 20,1%, BBCA.JK 19,8%, dilengkapi porsi lebih kecil pada BBRI/TLKM/BMRI) menggantikan pembagian merata 1/6.",
+          expected_impact:
+            "Menurunkan volatilitas tahunan sebesar 1,42 pp (23,37% vs 24,79%) dan menghemat Rp 788.252 pada eksposur kerugian ekstrem CVaR 95% 1 bulan per Rp 100 Jt.",
+          owner: "Manajer Portofolio / Desk Saham"
+        },
+        {
+          priority: "Prioritas 2",
+          title: "Terapkan batas maksimum per emiten pada strategi pengejar Sharpe",
+          action:
+            "Jangan pernah menjalankan Max-Sharpe tanpa batas (100% ASII.JK) secara langsung; pasang plafon ketat per saham (misalnya 25%–35%) dan batas sektor perbankan sebelum menambah porsi agresif.",
+          expected_impact:
+            "Mencegah guncangan satu emiten seperti drawdown 40,15% atau risiko rugi bulanan Rp 17,62 Jt menghantam seluruh buku treasury.",
+          owner: "Komite Investasi"
+        },
+        {
+          priority: "Prioritas 3",
+          title: "Gunakan volatilitas EWMA (lambda = 0,94) sebagai pemicu rotasi kas dinamis",
+          action:
+            "Kurangi eksposur saham dan parkir kelebihan dana ke pasar uang berimbal BI-Rate 6,0% setiap kali volatilitas EWMA aktif (kini 33,86% Min-Var / 44,67% Max-Sharpe) menembus baseline 23,37%.",
+          expected_impact:
+            "Merespons gelombang gejolak dalam hitungan hari alih-alih menunggu jadwal kalender kuartalan, menjaga modal saat aksi jual serempak di IDX.",
+          owner: "Analis Risiko Kuantitatif"
+        },
+        {
+          priority: "Prioritas 4",
+          title: "Kunci batas risiko desk CVaR 99% 1 bulan maksimal 16,57% dari modal",
+          action:
+            "Tetapkan Rp 16,57 Jt per Rp 100 Jt (16,57% modal) yang terverifikasi lewat 10.000 lintasan Monte Carlo Cholesky sebagai batas anggaran risiko stres bulanan dan perbarui matriks kovarians tiap bulan.",
+          expected_impact:
+            "Menjaga kejatuhan serempak saham perbankan dan telekomunikasi tetap berada dalam kapasitas modal risiko (analisis edukatif, bukan nasihat investasi).",
+          owner: "Tata Kelola Risiko Treasury"
+        }
+      ],
+
+      dashboard_copy: {
+        subtitle:
+          "Bandingkan komposisi saham IDX terdiversifikasi vs terkonsentrasi di berbagai ukuran modal, periode tahun, dan skenario kejatuhan 1 bulan.",
+        tabs: [
+          {
+            id: "overview",
+            label: "Ringkasan Portofolio",
+            desc: "Nilai portofolio kumulatif (NAV), return bulanan, dan perbandingan strategi"
+          },
+          {
+            id: "tail_risk",
+            label: "Risiko Ekor (VaR/CVaR)",
+            desc: "Kurva Markowitz, risiko ekstrem 1 bulan (10.000 simulasi), dan volatilitas EWMA"
+          },
+          {
+            id: "allocation",
+            label: "Alokasi & Performa Saham",
+            desc: "Bobot dan pembagian rupiah pada 6 saham blue-chip IDX"
+          }
+        ],
+        filter_labels: {
+          strategy: "Strategi Portofolio",
+          capital: "Simulasi Modal (IDR)",
+          year: "Periode Tahun",
+          all: "Semua Periode (2023–2026)",
+          min_variance: "Min-Variance (Defensif)",
+          max_sharpe: "Max-Sharpe (Terkonsentrasi)",
+          equal_weight: "Bobot Merata (1/6 Tiap Saham)",
+          reset: "Reset Filter",
+          records_label: "Hari Bursa"
+        }
+      },
+
       business_problem:
-        "Sebuah desk treasury saham Indonesia yang mengelola dana IDR 100.000.000 pada enam saham blue chip IDX harus mengalokasikan modal dengan mandat long-only sambil bersaing dengan hurdle bebas risiko BI-Rate 6,0%. Karena sektor keuangan, telekomunikasi, otomotif, dan konsumer Indonesia cenderung bergerak searah (korelasi silang tinggi) saat tekanan makro, alokasi bobot merata menanggung tail risk yang sebenarnya dapat dihindari. Optimasi portofolio kuantitatif dan penganggaran CVaR Monte Carlo 1 bulan diperlukan untuk memisahkan penurunan volatilitas yang sesungguhnya dari sekadar mengejar imbal hasil satu saham.",
+        "Sebuah desk treasury saham Indonesia yang mengelola dana Rp 100.000.000 pada enam saham blue chip IDX harus mengalokasikan modal secara long-only sambil bersaing dengan acuan bebas risiko BI-Rate 6,0%. Karena sektor perbankan, telekomunikasi, otomotif, dan konsumer cenderung bergerak searah saat tekanan makro, pembagian bobot merata menanggung risiko jatuh (tail risk) yang bisa dikurangi. Optimasi Markowitz dan anggaran risiko CVaR Monte Carlo 1 bulan diperlukan untuk memisahkan penurunan volatilitas nyata dari sekadar mengejar satu saham pemenang.",
       executive_summary:
         "Pada 714 hari perdagangan yang selaras (2023-11-27 s.d. 2026-11-27) untuk 6 saham blue chip IDX yang likuid (BBCA.JK, BBRI.JK, BMRI.JK, TLKM.JK, ASII.JK, ICBP.JK), optimasi Markowitz long-only menunjukkan trade-off risiko-imbal hasil yang tajam terhadap acuan BI-Rate 6,0%. Min-Variance menurunkan volatilitas portofolio menjadi 23,37% (24,79% pada Bobot Merata) dan membatasi CVaR 95% 1 bulan atas dana IDR 100 Jt menjadi Rp 13,00 Jt (13,00%), sedangkan Max-Sharpe (+0,113) terkonsentrasi pada ASII.JK (100,0%) dengan CVaR 95% 1 bulan 17,62% (EWMA vol terbaru 44,67% vs 33,86% pada Min-Var).",
       methodology_steps: [
-        "Ambil harga penutupan disesuaikan (adjusted close) harian 3 tahun untuk BBCA.JK, BBRI.JK, BMRI.JK, TLKM.JK, ASII.JK, dan ICBP.JK, gabungkan (inner join) tanggal perdagangan yang sama, dan simpan snapshot CSV bersih agar dapat direproduksi secara deterministik secara offline.",
-        "Muat harga yang telah diselaraskan ke SQLite dan jalankan audit CTE + window function untuk momentum 21 hari, drawdown dari puncak historis berjalan, serta rezim tren moving average 20h/60h.",
-        "Hitung log return harian, drift tahunan mu dan kovarians Sigma (252 hari perdagangan), lalu selesaikan portofolio Min-Variance long-only dengan SLSQP, Max-Sharpe (rf = 6,0%), dan Efficient Frontier 25 titik.",
-        "Jalankan simulasi Monte Carlo multivariat normal berkorelasi Cholesky 10.000 lintasan pada horizon 21 hari perdagangan untuk mengukur VaR/CVaR 95% dan 99% dalam persen maupun IDR.",
+        "Ambil harga penutupan disesuaikan (adjusted close) harian 3 tahun untuk BBCA.JK, BBRI.JK, BMRI.JK, TLKM.JK, ASII.JK, dan ICBP.JK, gabungkan 714 tanggal bursa bersama, dan simpan snapshot CSV bersih untuk reproduksi deterministik secara offline.",
+        "Muat harga selaras ke SQLite dan jalankan audit CTE + window function untuk momentum 21 hari, drawdown dari puncak historis berjalan, serta rezim tren moving average 20h/60h.",
+        "Hitung log return harian, drift tahunan mu dan kovarians Sigma (252 hari bursa), lalu selesaikan portofolio Min-Variance long-only dengan SLSQP, Max-Sharpe (rf = 6,0%), dan Efficient Frontier 25 titik.",
+        "Jalankan simulasi Monte Carlo multivariat normal berkorelasi Cholesky 10.000 lintasan pada horizon 21 hari bursa untuk mengukur VaR/CVaR 95% dan 99% dalam persen maupun IDR.",
         "Pantau volatilitas tahunan EWMA RiskMetrics harian (lambda = 0,94) dan lintasan drawdown (underwater) pada strategi Min-Variance, Max-Sharpe, dan Bobot Merata."
       ],
       business_recommendations: [
@@ -577,156 +1292,156 @@
         "Jendela Perdagangan IDX Selaras"
       ],
       kpi_details: [
-        "Alokasi inti yang terdiversifikasi dengan potensi kerugian tail 1 bulan lebih rendah daripada Bobot Merata.",
-        "Sharpe diukur terhadap proksi BI-Rate; optimizer menaruh seluruh portofolio pada satu saham.",
-        "Rata-rata kerugian pada 5% hasil simulasi 1 bulan terburuk atas modal acuan, dengan VaR dan CVaR 99% sebagai konteks.",
-        "Jendela tanggal perdagangan bersama untuk keenam ticker (data pasar IDX nyata dari Yahoo Finance)."
+        "Inti terdiversifikasi (ICBP.JK 38,4%, ASII.JK 20,1%, BBCA.JK 19,8%); CVaR 95% 1B 13,00% vs Bobot Merata 13,79%.",
+        "Diukur terhadap proksi BI-Rate 6,0%; optimizer tanpa batas menaruh 100,0% ke ASII.JK (volatilitas 34,74%).",
+        "Rata-rata rugi di 5% skenario terburuk dari 10.000 simulasi 1 bulan atas Rp 100 Jt; VaR 95% Rp 10,52 Jt, CVaR 99% Rp 16,57 Jt.",
+        "714 tanggal bursa bersama (2023-11-27 s.d. 2026-11-27) dari snapshot data riil IDX Yahoo Finance."
       ],
       tldr: {
         problem:
-          "Sebuah desk treasury harus menginvestasikan dana tetap pada saham blue chip Indonesia tanpa mengambil risiko lebih dari yang diperlukan, sambil mengungguli acuan suku bunga yang aman.",
+          "Mengelola dana Rp 100 Jt pada enam saham blue-chip IDX yang saling berkorelasi menuntut keseimbangan antara return dan risiko kejatuhan mendadak melawan acuan BI-Rate 6,0%.",
         finding:
-          "Menyebar dana ke beberapa saham dengan cara yang meminimalkan risiko jelas menurunkan volatilitas dan kerugian terburuk, sedangkan mengejar satu saham berkinerja terbaik tampak menarik di atas kertas tetapi memusatkan risiko pada satu perusahaan.",
+          "Min-Variance menekan volatilitas ke 23,37% dan menjaga kerugian 5% bulan terburuk di Rp 13,00 Jt (hemat Rp 788.252 vs Bobot Merata), sementara Max-Sharpe menumpuk 100% di ASII.JK dengan CVaR Rp 17,62 Jt.",
         action:
-          "Gunakan campuran risiko-minimum yang terdiversifikasi sebagai holding inti, batasi porsi satu saham, dan biarkan kenaikan volatilitas jangka pendek memicu pengurangan risiko dalam batas kerugian yang tegas."
+          "Gunakan Min-Variance sebagai inti defensif, batasi porsi satu emiten, pantau gejolak EWMA (kini 33,86%), dan kunci batas kerugian CVaR 99% di 16,57% modal."
       },
       pipeline_flow: [
         {
           step: "01",
-          title: "Data Pasar",
-          detail: "Ambil harga harian IDX 3 tahun, selaraskan tanggal perdagangan, dan audit tren serta drawdown dengan window function SQL.",
+          title: "Data pasar IDX riil",
+          detail: "Ambil 714 harga penutupan disesuaikan harian untuk 6 saham unggulan dan audit tren serta drawdown di SQLite.",
           icon: "database"
         },
         {
           step: "02",
-          title: "Optimasi Markowitz",
-          detail: "Estimasi imbal hasil dan kovarians, lalu selesaikan portofolio Min-Variance, Max-Sharpe, dan efficient frontier long-only.",
+          title: "Frontier Markowitz",
+          detail: "Hitung log return dan kovarians, lalu selesaikan portofolio Min-Variance, Max-Sharpe, dan 25 titik frontier.",
           icon: "sigma"
         },
         {
           step: "03",
-          title: "Simulasi Tail Risk",
-          detail: "Simulasikan ribuan hasil 1 bulan yang saling berkorelasi dengan Monte Carlo Cholesky untuk mengestimasi VaR dan CVaR.",
+          title: "Simulasi 10rb Monte Carlo",
+          detail: "Simulasikan 10.000 skenario 1 bulan berkorelasi Cholesky untuk menaksir VaR dan CVaR 95% maupun 99%.",
           icon: "layers"
         },
         {
           step: "04",
-          title: "Pemantauan Risiko",
-          detail: "Lacak volatilitas EWMA dan drawdown untuk menetapkan pemicu rebalancing dan batas kerugian desk.",
+          title: "Batas risiko aktif",
+          detail: "Pantau volatilitas EWMA dan drawdown untuk memasang pemicu rotasi kas dan batas kerugian rupiah.",
           icon: "target"
         }
       ],
       dataset_profile: {
         summary:
-          "Harga penutupan disesuaikan (adjusted close) harian nyata untuk 6 ticker blue chip IDX, diambil dari API chart Yahoo Finance pada jendela 3 tahun dan digabung (inner join) pada tanggal perdagangan yang sama. Jika permintaan langsung gagal, pipeline beralih ke snapshot CSV offline yang sudah di-commit agar hasil tetap dapat direproduksi. Hanya analisis edukatif, bukan nasihat investasi.",
-        rows_label: "Hari perdagangan selaras",
+          "Harga penutupan disesuaikan (adjusted close) harian riil untuk 6 saham blue-chip IDX (BBCA.JK, BBRI.JK, BMRI.JK, TLKM.JK, ASII.JK, ICBP.JK) sepanjang 714 hari bursa selaras dari 2023-11-27 hingga 2026-11-27, disimpan dari Yahoo Finance agar selalu dapat direproduksi secara offline. Hanya analisis kuantitatif edukatif — bukan nasihat investasi.",
+        rows_label: "Hari bursa selaras",
         window_label: "Jendela observasi",
         source_note:
-          "Sumber: API chart Yahoo Finance melalui pipelines/case4_idx_markowitz/fetch_idx.py, dengan snapshot CSV tersimpan sebagai cadangan offline. Kinerja masa lalu tidak menjamin imbal hasil di masa depan.",
+          "Sumber: API chart Yahoo Finance via pipelines/case4_idx_markowitz/fetch_idx.py, didukung snapshot offline data/idx_prices_snapshot.csv. Kinerja masa lalu tidak menjamin hasil masa depan.",
         columns: [
-          { name: "trade_date", type: "date", unit: "YYYY-MM-DD", meaning: "Tanggal perdagangan IDX bersama untuk keenam ticker." },
-          { name: "ticker", type: "string", unit: "ticker.JK", meaning: "Kode saham blue chip IDX (BBCA, BBRI, BMRI, TLKM, ASII, ICBP)." },
-          { name: "adj_close", type: "float", unit: "IDR", meaning: "Harga penutupan disesuaikan per saham." },
-          { name: "log_return", type: "float", unit: "harian, tanpa satuan", meaning: "Log return harian ln(P_t / P_t-1), diturunkan dari adj_close." },
-          { name: "ann_return_pct", type: "float", unit: "% / tahun", meaning: "Imbal hasil ekspektasi tahunan (mu) per aset atau portofolio." },
-          { name: "ann_vol_pct", type: "float", unit: "% / tahun", meaning: "Volatilitas tahunan dari matriks kovarians." },
-          { name: "weight_pct", type: "float", unit: "% dari modal", meaning: "Bobot portofolio long-only per ticker (tidak negatif, total 100%)." },
-          { name: "drawdown_pct", type: "float", unit: "%", meaning: "Penurunan nilai portofolio dari puncak historis berjalan." }
+          { name: "trade_date", type: "date", unit: "YYYY-MM-DD", meaning: "Hari bursa saat BEI buka dan keenam saham tercatat aktif diperdagangkan." },
+          { name: "ticker", type: "string", unit: "ticker.JK", meaning: "Kode emiten blue-chip IDX (BBCA, BBRI, BMRI, TLKM, ASII, ICBP)." },
+          { name: "adj_close", type: "float", unit: "IDR", meaning: "Harga penutupan yang sudah memperhitungkan dividen dan stock split — mencerminkan nilai asli investor." },
+          { name: "log_return", type: "float", unit: "harian, tanpa satuan", meaning: "Perubahan persentase majemuk harian ln(P_t / P_t-1)." },
+          { name: "ann_return_pct", type: "float", unit: "% / tahun", meaning: "Laju rata-rata imbal hasil setahun (skala 252 hari bursa)." },
+          { name: "ann_vol_pct", type: "float", unit: "% / tahun", meaning: "Seberapa liar harga saham atau portofolio berayun dalam setahun — makin tinggi makin berguncang." },
+          { name: "weight_pct", type: "float", unit: "% dari modal", meaning: "Porsi dari Rp 100 Jt yang ditempatkan di tiap saham (tidak pernah negatif, jumlah selalu 100%)." },
+          { name: "drawdown_pct", type: "float", unit: "%", meaning: "Seberapa dalam posisi portofolio turun dari nilai puncak tertingginya sebelumnya." }
         ]
       },
       chart_guides: {
         efficient_frontier: {
           title: "Efficient Frontier",
-          caption: "Frontier risiko-imbal hasil long-only beserta saham individual dan portofolio Min-Variance, Max-Sharpe, serta Bobot Merata.",
+          caption: "Imbal hasil terbaik yang bisa dicapai pada setiap tingkat risiko untuk kombinasi long-only 6 saham IDX.",
           how_to_read:
-            "Sumbu x adalah risiko (volatilitas tahunan) dan sumbu y adalah imbal hasil ekspektasi. Kurva menunjukkan imbal hasil terbaik yang tersedia untuk setiap tingkat risiko. Titik yang lebih ke kiri berisiko lebih rendah, dan titik yang lebih tinggi menghasilkan lebih banyak.",
+            "Makin ke kiri berarti risiko makin tenang (volatilitas rendah); makin ke atas berarti return tahunan makin tinggi. Campuran terdiversifikasi menempel di kurva terluar.",
           takeaway:
-            "Portofolio terdiversifikasi berada di atau dekat frontier, sedangkan saham individual berada di dalamnya, sehingga menggabungkan saham menurunkan risiko pada imbal hasil yang sama. Portofolio Min-Variance adalah titik paling kiri pada frontier."
+            "Min-Variance berdiri di ujung paling kiri berisiko terendah (vol 23,37%), sedangkan Max-Sharpe di ujung kanan atas pada satu saham (ASII.JK 100%)."
         },
         portfolio_weights: {
           title: "Bobot Portofolio",
-          caption: "Alokasi modal per ticker untuk strategi Min-Variance, Max-Sharpe, dan Bobot Merata.",
+          caption: "Pembagian porsi modal ke enam saham untuk ketiga strategi.",
           how_to_read:
-            "Setiap kelompok batang adalah satu strategi, dan setiap batang adalah porsi modal pada satu ticker. Sebaran yang seimbang berarti diversifikasi, sedangkan satu batang yang tinggi berarti taruhan terkonsentrasi.",
+            "Beberapa batang berukuran sedang berarti risiko benar-benar disebar; satu batang penuh menandakan taruhan tunggal pada satu emiten.",
           takeaway:
-            "Min-Variance menyebar modal ke beberapa saham, sedangkan Max-Sharpe runtuh ke satu saham, yang menunjukkan mengapa optimizer tanpa batasan memerlukan batas konsentrasi."
+            "Min-Variance membagi modal ke keenam saham (terbesar ICBP.JK 38,4%), sedangkan Max-Sharpe tanpa batas bertumpu penuh pada ASII.JK."
         },
         ewma_volatility: {
           title: "Pemantau Volatilitas EWMA",
-          caption: "Volatilitas tahunan berbobot eksponensial RiskMetrics dari waktu ke waktu untuk ketiga strategi.",
+          caption: "Volatilitas tahunan RiskMetrics yang cepat bereaksi (lambda = 0,94) selama 3 tahun.",
           how_to_read:
-            "EWMA memberi bobot lebih besar pada hari-hari terbaru, sehingga garisnya cepat bereaksi saat pasar bergejolak. Lonjakan berarti risiko sedang naik saat ini, dan periode tenang tampak sebagai bagian yang datar dan rendah.",
+            "Karena hari bursa terbaru diberi bobot lebih berat, lonjakan garis langsung memperingatkan bahwa risiko pasar sedang naik di atas kondisi tenang.",
           takeaway:
-            "Volatilitas berubah seiring waktu, sehingga alokasi statis dapat diam-diam menjadi lebih berisiko. Memakai EWMA sebagai pemicu memungkinkan pengurangan risiko sebelum kerugian menumpuk."
+            "EWMA terbaru berada di 33,86% (Min-Var) dan 44,67% (Max-Sharpe) — keduanya jauh di atas baseline 23,37%, memberi sinyal berjaga defensif."
         },
         drawdown_curve: {
           title: "Drawdown (Underwater)",
-          caption: "Penurunan dari puncak nilai portofolio berjalan untuk ketiga strategi sepanjang jendela observasi.",
+          caption: "Penurunan persentase dari puncak tertinggi berjalan masing-masing strategi sepanjang 3 tahun.",
           how_to_read:
-            "Nol berarti portofolio berada di titik tertinggi baru. Penurunan di bawah nol menunjukkan seberapa jauh nilainya turun dari nilai terbaik sejauh ini, dan berapa lama ia bertahan di bawah air sebelum pulih.",
+            "0% berarti rekor tertinggi baru; lembah yang dalam menunjukkan kerugian puncak-ke-lembah yang benar-benar dirasakan investor di layar.",
           takeaway:
-            "Drawdown menggambarkan kerugian yang benar-benar dirasakan investor. Volatilitas yang lebih rendah tidak menghilangkan drawdown yang dalam saat pasar turun, sehingga batas kerugian tetap diperlukan."
+            "Ketiga strategi pernah mengalami penurunan terdalam 36%–40% saat pasar tertekan, menegaskan pentingnya batas CVaR dan pemicu kas."
         }
       },
       equation_guides: [
         {
           name: "Log Return, Drift & Kovarians",
           intuition:
-            "Secara bisnis: langkah ini mengubah harga mentah menjadi rata-rata imbal hasil tahunan dan peta risiko yang menunjukkan bagaimana saham bergerak bersama, yaitu masukan bagi setiap keputusan portofolio."
+            "Mengubah deretan harga saham menjadi kecepatan rata-rata tahunan (drift) dan peta pasangan (kovarians) yang menyingkap saham blue-chip mana saja yang kompak jatuh di hari buruk yang sama."
         },
         {
           name: "Optimasi Min-Variance & Max-Sharpe",
           intuition:
-            "Secara bisnis: Min-Variance mencari campuran dengan fluktuasi terkecil, sedangkan Max-Sharpe mencari campuran dengan kelebihan imbal hasil terbesar per unit risiko, tanpa short selling dan dengan modal terinvestasi penuh."
+            "Seperti memilih jalur berkendara di jalan bergelombang: Min-Variance memilih jalur paling mulus dengan guncangan terkecil, sedangkan Max-Sharpe mengejar imbal hasil tertinggi per guncangan di atas deposito BI-Rate 6,0% — tanpa short selling."
         },
         {
           name: "Monte Carlo VaR & CVaR",
           intuition:
-            "Secara bisnis: menyimulasikan ribuan bulan masa depan yang saling berkorelasi menunjukkan kerugian yang jarang terlampaui (VaR) dan rata-rata kerugian ketika batas itu terlewati (CVaR)."
+            "Bayangkan menjalankan 10.000 prakiraan badai untuk bulan depan: VaR 95% adalah batas banjir yang hanya terlewati di 5% bulan terburuk (Rp 10,52 Jt), sedangkan CVaR 95% adalah rata-rata kedalaman banjir saat badai itu benar-benar datang (Rp 13,00 Jt)."
         },
         {
           name: "Volatilitas EWMA & Drawdown",
           intuition:
-            "Secara bisnis: EWMA adalah pengukur risiko yang cepat bereaksi terhadap gejolak terbaru, dan drawdown mengukur seberapa jauh portofolio turun dari nilai terbaiknya."
+            "EWMA bekerja seperti barometer badai yang langsung bergerak saat kemarin pasar bergejolak, bukan melarutkannya dengan bulan tenang dua tahun lalu; Drawdown mencatat jarak jatuh persis dari rekor tertinggi portofolio."
         }
       ],
       sql_guides: [
         {
           title: "Penyaring Return Bergulir",
-          purpose: "Memakai window function untuk membandingkan harga terbaru tiap ticker dengan 21 hari perdagangan lalu dan dengan awal jendela."
+          purpose: "Memakai LAG dan FIRST_VALUE untuk membandingkan harga terakhir tiap emiten terhadap 21 hari bursa lalu dan awal periode."
         },
         {
           title: "Audit Puncak & Max Drawdown",
-          purpose: "Melacak puncak historis berjalan per ticker dan melaporkan penurunan terdalam dari puncak tersebut."
+          purpose: "Melacak puncak historis berjalan tiap saham dan melaporkan penurunan terdalam dari puncak tersebut."
         },
         {
           title: "Rezim Tren Moving Average",
-          purpose: "Membandingkan moving average pendek dan panjang untuk melabeli tiap ticker sedang dalam tren naik atau rezim defensif."
+          purpose: "Membandingkan rata-rata bergerak 20 hari dan 60 hari untuk menandai apakah emiten sedang naik atau defensif."
         }
       ],
       glossary: [
-        { term: "Efficient Frontier", definition: "Kumpulan portofolio yang memberi imbal hasil ekspektasi tertinggi untuk setiap tingkat risiko." },
-        { term: "Sharpe Ratio", definition: "Imbal hasil di atas suku bunga bebas risiko per unit risiko; makin tinggi makin baik." },
-        { term: "VaR / CVaR", definition: "VaR adalah kerugian yang jarang terlampaui dalam suatu periode; CVaR adalah rata-rata kerugian ketika batas itu terlewati." },
-        { term: "Volatilitas EWMA", definition: "Estimasi volatilitas yang memberi bobot lebih besar pada hari-hari terbaru, sehingga cepat bereaksi terhadap tekanan pasar." },
-        { term: "Drawdown", definition: "Seberapa jauh nilai portofolio turun dari titik tertingginya sebelumnya." }
+        { term: "Efficient Frontier", definition: "Kurva kumpulan portofolio terbaik yang memberi imbal hasil tertinggi untuk setiap tingkat volatilitas yang dipilih." },
+        { term: "Sharpe Ratio", definition: "Kelebihan imbal hasil di atas acuan aman BI-Rate 6,0% dibagi volatilitas — imbalan yang didapat per satu satuan risiko." },
+        { term: "VaR / CVaR", definition: "Value-at-Risk (VaR) adalah batas kerugian yang jarang terlampaui dalam 1 bulan; Conditional VaR (CVaR) adalah rata-rata kerugian ketika batas ekstrem itu benar-benar tertembus." },
+        { term: "Volatilitas EWMA", definition: "Pengukur risiko cepat tanggap (lambda = 0,94) yang memberi bobot lebih besar pada gejolak harga beberapa hari terakhir." },
+        { term: "Drawdown", definition: "Persentase penurunan nilai portofolio dari titik tertinggi sebelumnya — kerugian nyata yang terlihat di laporan." }
       ],
       limitations: [
         {
-          title: "Normalitas & stasioneritas",
-          detail: "Monte Carlo mengasumsikan return multivariat normal dengan kovarians stabil, sehingga meremehkan fat tail dan lonjakan korelasi saat krisis."
+          title: "Asumsi distribusi normal & korelasi stabil",
+          detail: "Monte Carlo Cholesky mengasumsikan pergerakan normal multivariat dengan korelasi konstan, sehingga bisa meremehkan lonjakan korelasi saat krisis ekstrem."
         },
         {
-          title: "Sensitivitas jendela historis",
-          detail: "Imbal hasil ekspektasi berasal dari satu jendela 3 tahun, sehingga Max-Sharpe dan frontier sangat sensitif terhadap periode tersebut dan dapat mencerminkan noise, bukan keahlian."
+          title: "Sensitivitas terhadap jendela 3 tahun",
+          detail: "Karena 5 dari 6 saham bernilai negatif pada 2023–2026 sementara ASII.JK +9,91%, Max-Sharpe tanpa batas sangat sensitif terhadap rentang sampel."
         },
         {
-          title: "Konsentrasi & batasan",
-          detail: "Max-Sharpe tanpa batasan terkonsentrasi pada satu saham, dan skema long-only dengan modal terinvestasi penuh mengabaikan biaya transaksi, likuiditas, dan batas posisi."
+          title: "Belum memasukkan biaya transaksi & batas emiten",
+          detail: "Optimasi dasar long-only belum menghitung komisi broker, pajak, spread jual-beli, serta aturan batas bobot per emiten."
         },
         {
-          title: "Langkah lanjut ke produksi",
-          detail: "Tambahkan batas bobot, estimasi kovarians robust atau shrinkage, backtest out-of-sample, dan skenario stres. Ini analisis edukatif, bukan nasihat investasi."
+          title: "Analisis edukatif — bukan nasihat investasi",
+          detail: "Penerapan produksi perlu menambah plafon per saham, estimasi kovarians shrinkage, uji ekor gemuk Student-t, dan backtest berjalan. Studi ini murni edukatif."
         }
       ]
     }

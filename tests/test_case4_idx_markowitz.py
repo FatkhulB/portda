@@ -416,3 +416,119 @@ def test_live_yahoo_idx_integration_and_cache_parity(tmp_path: Path) -> None:
         live_payload["charts"]["efficient_frontier"],
         rel=1e-6,
     )
+    _assert_nested_approx(
+        offline_payload["dashboard"],
+        live_payload["dashboard"],
+        rel=1e-6,
+    )
+
+
+def test_case4_dashboard_yearly_metrics_and_monthly_nav_reconciliation(
+    offline_case4_artifacts: tuple[Path, Path, dict[str, Any]],
+) -> None:
+    _, _, payload = offline_case4_artifacts
+    dash = payload["dashboard"]
+    assert {
+        "total_records",
+        "years",
+        "capital_presets_idr",
+        "yearly_strategy_metrics",
+        "yearly_ticker_metrics",
+        "monthly_nav_series",
+    }.issubset(dash.keys())
+
+    assert dash["total_records"] == {
+        "trading_days": payload["metadata"]["trading_days"],
+        "tickers": len(EXPECTED_TICKERS),
+        "mc_paths": payload["metadata"]["mc_simulations"],
+    }
+    assert dash["capital_presets_idr"] == [100_000_000, 500_000_000, 1_000_000_000, 5_000_000_000]
+    assert dash["years"][0] == "all"
+    assert len(dash["years"]) >= 2
+
+    # Check yearly_strategy_metrics covers every listed year & strategy and "all" matches portfolio_comparison.
+    strat_metrics = dash["yearly_strategy_metrics"]
+    assert set(strat_metrics.keys()) == set(dash["years"])
+    for yr in dash["years"]:
+        yr_map = strat_metrics[yr]
+        assert set(yr_map.keys()) == {"min_variance", "max_sharpe", "equal_weight"}
+        for s_key, metrics in yr_map.items():
+            assert {
+                "trading_days",
+                "cum_return_pct",
+                "ann_return_pct",
+                "ann_vol_pct",
+                "max_drawdown_pct",
+                "sharpe_ratio",
+            }.issubset(metrics.keys())
+            if yr != "all":
+                assert metrics["trading_days"] >= 60
+            assert metrics["ann_vol_pct"] > 0.0
+            assert metrics["max_drawdown_pct"] >= 0.0
+
+    comp_map = {
+        "Min-Variance": "min_variance",
+        "Max-Sharpe": "max_sharpe",
+        "Equal-Weight": "equal_weight",
+    }
+    for row in payload["tables"]["portfolio_comparison"]:
+        m_all = strat_metrics["all"][comp_map[row["strategy"]]]
+        assert m_all["trading_days"] == payload["metadata"]["trading_days"]
+        assert m_all["ann_return_pct"] == pytest.approx(row["ann_return_pct"], abs=0.01)
+        assert m_all["ann_vol_pct"] == pytest.approx(row["ann_vol_pct"], abs=0.01)
+        assert m_all["sharpe_ratio"] == pytest.approx(row["sharpe_ratio"], abs=0.002)
+        assert m_all["max_drawdown_pct"] == pytest.approx(row["max_drawdown_pct"], abs=0.01)
+
+    # Check yearly_ticker_metrics covers all years & tickers and "all" reconciles with asset_stats.
+    ticker_metrics = dash["yearly_ticker_metrics"]
+    assert set(ticker_metrics.keys()) == set(dash["years"])
+    asset_stats_by_ticker = {r["ticker"]: r for r in payload["tables"]["asset_stats"]}
+    for yr in dash["years"]:
+        rows = ticker_metrics[yr]
+        assert [r["ticker"] for r in rows] == EXPECTED_TICKERS
+        for r in rows:
+            assert {
+                "ticker",
+                "cum_return_pct",
+                "ann_return_pct",
+                "ann_vol_pct",
+                "max_drawdown_pct",
+                "weight_min_var_pct",
+                "weight_max_sharpe_pct",
+                "weight_equal_pct",
+            }.issubset(r.keys())
+            assert r["ann_vol_pct"] > 0.0
+            assert r["max_drawdown_pct"] >= 0.0
+    for r in ticker_metrics["all"]:
+        ref = asset_stats_by_ticker[r["ticker"]]
+        assert r["ann_return_pct"] == pytest.approx(ref["ann_return_pct"], abs=0.01)
+        assert r["ann_vol_pct"] == pytest.approx(ref["ann_vol_pct"], abs=0.01)
+        assert r["max_drawdown_pct"] == pytest.approx(ref["max_dd_pct"], abs=0.01)
+        assert r["weight_min_var_pct"] == pytest.approx(ref["w_min_var_pct"], abs=1e-4)
+        assert r["weight_max_sharpe_pct"] == pytest.approx(ref["w_max_sharpe_pct"], abs=1e-4)
+
+    # Check monthly_nav_series ordering and full-window cumulative return reconciliation.
+    nav_series = dash["monthly_nav_series"]
+    assert len(nav_series) >= 12
+    months = [r["month"] for r in nav_series]
+    assert months == sorted(months)
+    for row in nav_series:
+        assert {
+            "month",
+            "year",
+            "min_variance_nav",
+            "max_sharpe_nav",
+            "equal_weight_nav",
+            "min_variance_ret_pct",
+            "max_sharpe_ret_pct",
+            "equal_weight_ret_pct",
+        }.issubset(row.keys())
+        assert row["year"] == row["month"][:4]
+        assert row["min_variance_nav"] > 0.0
+        assert row["max_sharpe_nav"] > 0.0
+        assert row["equal_weight_nav"] > 0.0
+
+    last_nav = nav_series[-1]
+    for s_key in ("min_variance", "max_sharpe", "equal_weight"):
+        expected_final_nav = 100.0 * (1.0 + strat_metrics["all"][s_key]["cum_return_pct"] / 100.0)
+        assert last_nav[f"{s_key}_nav"] == pytest.approx(expected_final_nav, abs=0.05)

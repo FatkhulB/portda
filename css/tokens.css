@@ -90,7 +90,30 @@
   --chart-2: #4B83D8;
   --chart-3: #B4690E;
   --chart-4: #B91C1C;
+  --chart-5: #0D9488;
+  --chart-6: #4F46E5;
   --chart-grid: rgba(17, 24, 39, 0.07);
+
+  /* Interactive BI Dashboard Studio tokens (Calm White & Cobalt) */
+  --bi-studio-shadow: 0 2px 10px rgba(17, 24, 39, 0.045), 0 1px 2px rgba(17, 24, 39, 0.03);
+  --bi-topbar-bg: #F4F8FF;
+  --bi-sidebar-bg: #F7F9FC;
+  --bi-canvas-bg: #FAFBFD;
+  --bi-delta-pos-ink: #15803D;
+  --bi-delta-pos-bg: #ECFDF3;
+  --bi-delta-pos-border: #BBF7D0;
+  --bi-delta-neg-ink: #B91C1C;
+  --bi-delta-neg-bg: #FEF2F2;
+  --bi-delta-neg-border: #FECACA;
+  --bi-delta-neutral-ink: #475569;
+  --bi-delta-neutral-bg: #F1F5F9;
+  --bi-delta-neutral-border: #CBD5E1;
+  --bi-databar-fill: rgba(1, 95, 204, 0.14);
+  --bi-databar-accent: #015FCC;
+  --bi-insight-bg: #F4F8FF;
+  --bi-insight-border: #BFDBFE;
+  --bi-conclusion-bg: #F0FDF4;
+  --bi-conclusion-border: #BBF7D0;
 
   /* Subtle semantic status tints */
   --status-positive-bg: #F0FDF4;
@@ -119,6 +142,7 @@
 
   /* Layout geometry */
   --container-max: 1120px;
+  --container-wide: 1240px;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
@@ -158,7 +182,30 @@
   --chart-2: #7CC4FA;
   --chart-3: #E5A93C;
   --chart-4: #F07178;
+  --chart-5: #2DD4BF;
+  --chart-6: #A5B4FC;
   --chart-grid: rgba(232, 237, 244, 0.08);
+
+  /* Interactive BI Dashboard Studio tokens (Matte Obsidian — zero neon glow) */
+  --bi-studio-shadow: none;
+  --bi-topbar-bg: #171E2A;
+  --bi-sidebar-bg: #121720;
+  --bi-canvas-bg: #0F131B;
+  --bi-delta-pos-ink: #3FB950;
+  --bi-delta-pos-bg: rgba(63, 185, 80, 0.14);
+  --bi-delta-pos-border: rgba(63, 185, 80, 0.28);
+  --bi-delta-neg-ink: #F85149;
+  --bi-delta-neg-bg: rgba(248, 81, 73, 0.11);
+  --bi-delta-neg-border: rgba(248, 81, 73, 0.28);
+  --bi-delta-neutral-ink: #94A3B8;
+  --bi-delta-neutral-bg: rgba(148, 163, 184, 0.12);
+  --bi-delta-neutral-border: rgba(148, 163, 184, 0.24);
+  --bi-databar-fill: rgba(88, 166, 255, 0.20);
+  --bi-databar-accent: #58A6FF;
+  --bi-insight-bg: rgba(88, 166, 255, 0.08);
+  --bi-insight-border: rgba(88, 166, 255, 0.24);
+  --bi-conclusion-bg: rgba(63, 185, 80, 0.08);
+  --bi-conclusion-border: rgba(63, 185, 80, 0.24);
 
   --status-positive-bg: rgba(22, 101, 52, 0.24);
   --status-positive-ink: #86EFAC;

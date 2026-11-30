@@ -38,6 +38,7 @@ CONTINUOUS_FEATURES: tuple[str, ...] = (
 DISCRETE_FEATURES: tuple[str, ...] = ("past_due_count",)
 MODEL_FEATURES: tuple[str, ...] = CONTINUOUS_FEATURES + DISCRETE_FEATURES
 PAST_DUE_BINS: tuple[str, ...] = ("0", "1", "2+")
+RISK_BANDS: tuple[str, ...] = ("low", "medium", "high")
 
 SQL_QUERIES: tuple[tuple[str, str], ...] = (
     (
@@ -547,6 +548,108 @@ def _compute_profit_curve(
     }
 
 
+def _build_dashboard(
+    total_apps: int,
+    train_apps: int,
+    y_test: np.ndarray,
+    pd_test: np.ndarray,
+    loan_amount_test: np.ndarray,
+    past_due_test: np.ndarray,
+    test_loan_ids: list[str],
+    profit_eval: dict[str, Any],
+    breakeven_pd_pct: float,
+) -> dict[str, Any]:
+    """Aggregate scored holdout loans into compact cross-filter cells aligned with cutoff sweeps."""
+    n_test = len(y_test)
+    sorted_indices = sorted(
+        range(n_test),
+        key=lambda i: (-float(pd_test[i]), test_loan_ids[i]),
+    )
+    chunks = np.array_split(np.array(sorted_indices, dtype=np.int64), 10)
+    decile_of = np.empty(n_test, dtype=np.int64)
+    for decile_num, idx_chunk in enumerate(chunks, start=1):
+        decile_of[idx_chunk] = decile_num
+
+    past_due_groups = _assign_past_due_bins(past_due_test)
+
+    # Align bin ceilings to the union of the 25-point cutoff sweep and integer 1% cutoffs (5%..45%).
+    sweep_taus = np.linspace(CUTOFF_MIN, CUTOFF_MAX, CUTOFF_SWEEP_POINTS)
+    edge_map: dict[float, float] = {float(k): k / 100.0 for k in range(5, 46)}
+    for tau in sweep_taus:
+        edge_map[round(100.0 * float(tau), 2)] = float(tau)
+    edge_map[100.0] = 1.0
+    sorted_edges = [(edge_map[label], label) for label in sorted(edge_map.keys())]
+
+    agg: dict[tuple[str, int, str, float], list[float]] = {}
+    for i in range(n_test):
+        p = float(pd_test[i])
+        y_val = int(y_test[i])
+        amt = float(loan_amount_test[i])
+        pd_grp = past_due_groups[i] if past_due_groups[i] in PAST_DUE_BINS else "0"
+        dec = int(decile_of[i])
+        band = "high" if dec <= 3 else ("medium" if dec <= 6 else "low")
+
+        pd_max_pct = 100.0
+        for tau_val, label_pct in sorted_edges:
+            if p <= tau_val:
+                pd_max_pct = label_pct
+                break
+
+        key = (pd_grp, dec, band, pd_max_pct)
+        if key not in agg:
+            agg[key] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        acc = agg[key]
+        acc[0] += 1.0
+        acc[1] += float(y_val)
+        acc[2] += amt
+        acc[3] += (1.0 - p) * INTEREST_MARGIN * amt - p * LGD * amt
+        acc[4] += (1.0 - y_val) * INTEREST_MARGIN * amt - y_val * LGD * amt
+        acc[5] += p
+
+    pd_grp_rank = {g: idx for idx, g in enumerate(PAST_DUE_BINS)}
+    holdout_cells = [
+        {
+            "past_due_group": pd_grp,
+            "decile": dec,
+            "risk_band": band,
+            "pd_max_pct": pd_max_pct,
+            "loans": int(vals[0]),
+            "defaults": int(vals[1]),
+            "principal_idr": round(vals[2], 2),
+            "expected_profit_idr": round(vals[3], 2),
+            "realized_profit_idr": round(vals[4], 2),
+            "sum_pd": round(vals[5], 6),
+        }
+        for (pd_grp, dec, band, pd_max_pct), vals in sorted(
+            agg.items(),
+            key=lambda item: (
+                pd_grp_rank.get(item[0][0], 99),
+                item[0][1],
+                item[0][3],
+            ),
+        )
+    ]
+
+    return {
+        "total_records": {
+            "total_apps": total_apps,
+            "train_apps": train_apps,
+            "holdout_apps": n_test,
+        },
+        "past_due_groups": list(PAST_DUE_BINS),
+        "risk_bands": list(RISK_BANDS),
+        "holdout_cells": holdout_cells,
+        "unit_economics": {
+            "interest_margin_pct": round(INTEREST_MARGIN * 100.0, 2),
+            "lgd_pct": round(LGD * 100.0, 2),
+            "breakeven_pd_pct": breakeven_pd_pct,
+            "optimal_cutoff_pct": profit_eval["optimal_cutoff_pct"],
+            "approve_all_expected_profit_idr": profit_eval["approve_all_profit_idr"],
+            "approve_all_realized_profit_idr": profit_eval["approve_all_realized_profit_idr"],
+        },
+    }
+
+
 def _execute_sqlite_audits(
     data: dict[str, Any],
     train_idx: np.ndarray,
@@ -811,6 +914,18 @@ def run_case3(csv_path: Path, out_json: Path) -> dict[str, Any]:
         },
     }
 
+    dashboard = _build_dashboard(
+        total_apps=int(len(y_all)),
+        train_apps=train_size,
+        y_test=y_test,
+        pd_test=pd_test,
+        loan_amount_test=loan_amount_test,
+        past_due_test=test_features["past_due_count"],
+        test_loan_ids=test_loan_ids,
+        profit_eval=profit_eval,
+        breakeven_pd_pct=breakeven_pd_pct,
+    )
+
     payload: dict[str, Any] = {
         "id": "case-3",
         "slug": "fintech-credit-risk-cutoff",
@@ -862,6 +977,7 @@ def run_case3(csv_path: Path, out_json: Path) -> dict[str, Any]:
             "decile_capture": decile_capture,
             "woe_iv_summary": woe_iv_summary,
         },
+        "dashboard": dashboard,
         "metadata": metadata,
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }

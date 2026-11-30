@@ -23,6 +23,8 @@ N_MC_SIMULATIONS = 10_000
 FRONTIER_POINTS = 25
 EWMA_LAMBDA = 0.94
 PLOT_TARGET_POINTS = 60
+MIN_YEAR_TRADING_DAYS = 60
+CAPITAL_PRESETS_IDR: tuple[int, ...] = (100_000_000, 500_000_000, 1_000_000_000, 5_000_000_000)
 
 SQL_QUERIES: tuple[tuple[str, str], ...] = (
     (
@@ -412,6 +414,147 @@ def _downsample_indices(length: int, target_points: int = PLOT_TARGET_POINTS) ->
     return np.unique(np.round(np.linspace(0, length - 1, count)).astype(int))
 
 
+def _build_dashboard(
+    dates: list[str],
+    tickers: list[str],
+    log_returns: np.ndarray,
+    simple_returns: np.ndarray,
+    return_dates: list[str],
+    w_min_var: np.ndarray,
+    w_max_sharpe: np.ndarray,
+    w_equal: np.ndarray,
+    w_min_var_pct: list[float],
+    w_max_sharpe_pct: list[float],
+    w_equal_pct: list[float],
+) -> dict[str, Any]:
+    """Compute period-sliced strategy/ticker risk metrics and monthly NAV series from real returns."""
+    year_day_counts: dict[str, int] = {}
+    for date_str in dates:
+        yr = date_str[:4]
+        year_day_counts[yr] = year_day_counts.get(yr, 0) + 1
+
+    valid_years = sorted(yr for yr, cnt in year_day_counts.items() if cnt >= MIN_YEAR_TRADING_DAYS)
+    years = ["all", *valid_years]
+
+    strategy_weights: dict[str, np.ndarray] = {
+        "min_variance": w_min_var,
+        "max_sharpe": w_max_sharpe,
+        "equal_weight": w_equal,
+    }
+
+    yearly_strategy_metrics: dict[str, dict[str, dict[str, Any]]] = {}
+    yearly_ticker_metrics: dict[str, list[dict[str, Any]]] = {}
+
+    for yr in years:
+        if yr == "all":
+            mask = np.ones(len(return_dates), dtype=bool)
+            td_count = len(dates)
+        else:
+            mask = np.array([d[:4] == yr for d in return_dates], dtype=bool)
+            td_count = year_day_counts[yr]
+
+        lr_sub = log_returns[mask]
+        sr_sub = simple_returns[mask]
+        mu_sub = float(TRADING_DAYS_PER_YEAR) * np.mean(lr_sub, axis=0)
+        sigma_sub = float(TRADING_DAYS_PER_YEAR) * np.cov(lr_sub, rowvar=False, ddof=1)
+        sigma_sub = 0.5 * (sigma_sub + sigma_sub.T)
+
+        strat_block: dict[str, dict[str, Any]] = {}
+        for strat_key, weights in strategy_weights.items():
+            ann_ret, ann_vol, sharpe = _portfolio_stats(weights, mu_sub, sigma_sub, rf=RF_ANNUAL)
+            port_ret = sr_sub @ weights
+            wealth = np.cumprod(1.0 + port_ret)
+            cum_ret_pct = 100.0 * (float(wealth[-1]) - 1.0)
+            running_peak = np.maximum.accumulate(np.concatenate(([1.0], wealth)))[1:]
+            dd_series = np.minimum(100.0 * (wealth / running_peak - 1.0), 0.0)
+            max_dd_pct = abs(float(np.min(dd_series)))
+
+            strat_block[strat_key] = {
+                "trading_days": int(td_count),
+                "cum_return_pct": round(cum_ret_pct, 2),
+                "ann_return_pct": round(ann_ret * 100.0, 2),
+                "ann_vol_pct": round(ann_vol * 100.0, 2),
+                "max_drawdown_pct": round(max_dd_pct, 2),
+                "sharpe_ratio": round(sharpe, 3),
+            }
+        yearly_strategy_metrics[yr] = strat_block
+
+        ticker_rows: list[dict[str, Any]] = []
+        for idx, ticker in enumerate(tickers):
+            t_ann_ret = float(mu_sub[idx])
+            t_ann_vol = math.sqrt(max(float(sigma_sub[idx, idx]), 1e-16))
+            t_wealth = np.cumprod(1.0 + sr_sub[:, idx])
+            t_cum_ret_pct = 100.0 * (float(t_wealth[-1]) - 1.0)
+            t_peak = np.maximum.accumulate(np.concatenate(([1.0], t_wealth)))[1:]
+            t_dd = np.minimum(100.0 * (t_wealth / t_peak - 1.0), 0.0)
+            t_max_dd_pct = abs(float(np.min(t_dd)))
+
+            ticker_rows.append(
+                {
+                    "ticker": ticker,
+                    "cum_return_pct": round(t_cum_ret_pct, 2),
+                    "ann_return_pct": round(t_ann_ret * 100.0, 2),
+                    "ann_vol_pct": round(t_ann_vol * 100.0, 2),
+                    "max_drawdown_pct": round(t_max_dd_pct, 2),
+                    "weight_min_var_pct": w_min_var_pct[idx],
+                    "weight_max_sharpe_pct": w_max_sharpe_pct[idx],
+                    "weight_equal_pct": w_equal_pct[idx],
+                }
+            )
+        yearly_ticker_metrics[yr] = ticker_rows
+
+    # Compounded month-end NAV series (base NAV = 100.0 at dates[0]).
+    daily_nav: dict[str, np.ndarray] = {
+        strat_key: np.concatenate(([100.0], 100.0 * np.cumprod(1.0 + simple_returns @ weights)))
+        for strat_key, weights in strategy_weights.items()
+    }
+    month_last_idx: dict[str, int] = {}
+    for idx, date_str in enumerate(dates):
+        month_last_idx[date_str[:7]] = idx
+
+    monthly_nav_series: list[dict[str, Any]] = []
+    prev_nav: dict[str, float] = {k: 100.0 for k in strategy_weights}
+    for month_str in sorted(month_last_idx.keys()):
+        end_idx = month_last_idx[month_str]
+        mv_nav = float(daily_nav["min_variance"][end_idx])
+        ms_nav = float(daily_nav["max_sharpe"][end_idx])
+        eq_nav = float(daily_nav["equal_weight"][end_idx])
+
+        mv_ret = 100.0 * (mv_nav / prev_nav["min_variance"] - 1.0)
+        ms_ret = 100.0 * (ms_nav / prev_nav["max_sharpe"] - 1.0)
+        eq_ret = 100.0 * (eq_nav / prev_nav["equal_weight"] - 1.0)
+
+        prev_nav["min_variance"] = mv_nav
+        prev_nav["max_sharpe"] = ms_nav
+        prev_nav["equal_weight"] = eq_nav
+
+        monthly_nav_series.append(
+            {
+                "month": month_str,
+                "year": month_str[:4],
+                "min_variance_nav": round(mv_nav, 2),
+                "max_sharpe_nav": round(ms_nav, 2),
+                "equal_weight_nav": round(eq_nav, 2),
+                "min_variance_ret_pct": round(mv_ret, 2),
+                "max_sharpe_ret_pct": round(ms_ret, 2),
+                "equal_weight_ret_pct": round(eq_ret, 2),
+            }
+        )
+
+    return {
+        "total_records": {
+            "trading_days": len(dates),
+            "tickers": len(tickers),
+            "mc_paths": N_MC_SIMULATIONS,
+        },
+        "years": years,
+        "capital_presets_idr": list(CAPITAL_PRESETS_IDR),
+        "yearly_strategy_metrics": yearly_strategy_metrics,
+        "yearly_ticker_metrics": yearly_ticker_metrics,
+        "monthly_nav_series": monthly_nav_series,
+    }
+
+
 def run_case4(
     snapshot_csv: Path,
     out_json: Path,
@@ -644,6 +787,20 @@ def run_case4(
         ),
     ]
 
+    dashboard = _build_dashboard(
+        dates=dates,
+        tickers=tickers,
+        log_returns=log_returns,
+        simple_returns=simple_returns,
+        return_dates=return_dates,
+        w_min_var=w_min_var,
+        w_max_sharpe=w_max_sharpe,
+        w_equal=w_equal,
+        w_min_var_pct=w_min_var_pct,
+        w_max_sharpe_pct=w_max_sharpe_pct,
+        w_equal_pct=w_equal_pct,
+    )
+
     payload: dict[str, Any] = {
         "id": "case-4",
         "slug": "idx-markowitz-portfolio-risk",
@@ -718,6 +875,7 @@ def run_case4(
             "portfolio_comparison": portfolio_comparison,
             "asset_stats": asset_stats,
         },
+        "dashboard": dashboard,
         "metadata": {
             "tickers": list(tickers),
             "trading_days": len(dates),

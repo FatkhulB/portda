@@ -28,6 +28,7 @@ REQUIRED_CASE_KEYS: tuple[str, ...] = (
     "sql_snippets",
     "charts",
     "tables",
+    "dashboard",
     "generated_at",
 )
 
@@ -88,6 +89,8 @@ def validate_case_payload(payload: dict) -> None:
         raise ValueError("charts must be a non-empty dict")
     if not isinstance(payload["tables"], dict):
         raise ValueError("tables must be a dict")
+    if not isinstance(payload["dashboard"], dict) or len(payload["dashboard"]) == 0:
+        raise ValueError("dashboard must be a non-empty dict")
 
     _assert_finite_numbers(payload)
 

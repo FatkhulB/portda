@@ -130,12 +130,60 @@
       "common.verify_credential": "Verify credential",
       "common.preview": "Preview",
       "common.read_case": "Read case study",
+      "common.open_dashboard_case": "Open Dashboard & Analysis",
       "common.back_overview": "Back to overview",
       "common.prev_case": "Previous case",
       "common.next_case": "Next case",
       "common.skip_to_content": "Skip to content",
       "lang.toggle_to_id": "Switch language to Bahasa Indonesia",
-      "lang.toggle_to_en": "Switch language to English"
+      "lang.toggle_to_en": "Switch language to English",
+
+      /* Case study 7-part storytelling & BI Studio chrome */
+      "case.jump_dashboard_cta": "Jump to Interactive Dashboard",
+      "case.jump_overview": "Overview",
+      "case.jump_background": "Background & Questions",
+      "case.jump_data": "Data & Prep",
+      "case.jump_dashboard": "BI Dashboard",
+      "case.jump_findings": "Key Findings",
+      "case.jump_actions": "Action Plan",
+      "case.jump_technical": "Technical Appendix",
+
+      "case.bg_title": "Background & Business Questions",
+      "case.bg_sub": "Who needed answers, what was going wrong day to day, why it mattered in rupiah and risk, and what this study set out to prove.",
+      "case.bg_situation": "Situation",
+      "case.bg_challenge": "Core Problem",
+      "case.bg_impact": "Business Cost & Risk",
+      "case.bg_objective": "Analysis Goal",
+      "case.questions_title": "Business Questions to Answer",
+      "case.questions_why_label": "Why it matters",
+
+      "case.data_title": "Dataset Overview & Data Preparation",
+      "case.data_sub": "Where the records come from, how raw rows were cleaned before analysis, and what each key column means in plain terms.",
+      "case.data_prep_title": "Data Cleaning & Preparation Steps",
+
+      "case.dashboard_title": "Interactive BI Dashboard",
+      "case.dashboard_sub": "Switch views, apply live filters, and watch every KPI, chart, table, and takeaway recalculate directly from the underlying dataset.",
+      "case.bi_filters_heading": "Live Filters",
+      "case.bi_views_heading": "Dashboard Views",
+      "case.bi_reset_filter": "Reset Filters",
+      "case.bi_dataset_label": "Dataset Scope",
+      "case.bi_insight_title": "Insight",
+      "case.bi_conclusion_title": "Conclusion",
+      "case.bi_active_scope": "Active Scope",
+      "case.bi_vs_target": "vs target",
+
+      "case.findings_title": "Key Findings",
+      "case.findings_sub": "Direct answers to each business question above " + DASH + " what the numbers show, why it happens, and what it means operationally.",
+      "case.finding_meaning_label": "What this means for the business",
+
+      "case.actions_title": "Action Plan & Limitations",
+      "case.actions_sub": "Prioritized actions backed by the dashboard numbers, alongside clear assumptions and what still requires live testing.",
+      "case.action_impact_label": "Expected impact",
+      "case.action_owner_label": "Owner",
+
+      "case.tech_appendix_title": "Technical Appendix " + DASH + " Math Formulas, Glossary & SQL",
+      "case.tech_appendix_hint": "Click to expand mathematical proofs, term glossary, and SQL queries",
+      "case.tech_appendix_meta": "{formulas} Formulas " + DOT + " {terms} Terms " + DOT + " {sql} SQL Queries"
     },
     id: {
       "common.dark": "Gelap",
@@ -151,12 +199,60 @@
       "common.verify_credential": "Verifikasi kredensial",
       "common.preview": "Pratinjau",
       "common.read_case": "Baca studi kasus",
+      "common.open_dashboard_case": "Buka Dashboard & Analisis",
       "common.back_overview": "Kembali ke ringkasan",
       "common.prev_case": "Kasus sebelumnya",
       "common.next_case": "Kasus berikutnya",
       "common.skip_to_content": "Lewati ke konten",
       "lang.toggle_to_id": "Ganti bahasa ke Bahasa Indonesia",
-      "lang.toggle_to_en": "Ganti bahasa ke English"
+      "lang.toggle_to_en": "Ganti bahasa ke English",
+
+      /* Case study 7-part storytelling & BI Studio chrome */
+      "case.jump_dashboard_cta": "Langsung ke Dashboard Interaktif",
+      "case.jump_overview": "Ringkasan",
+      "case.jump_background": "Latar Belakang",
+      "case.jump_data": "Data & Persiapan",
+      "case.jump_dashboard": "Dashboard BI",
+      "case.jump_findings": "Temuan Utama",
+      "case.jump_actions": "Rekomendasi",
+      "case.jump_technical": "Lampiran Teknis",
+
+      "case.bg_title": "Latar Belakang & Rumusan Masalah",
+      "case.bg_sub": "Siapa yang butuh jawaban, kendala apa yang muncul di operasional sehari-hari, mengapa berdampak pada rupiah dan risiko, serta tujuan analisis ini.",
+      "case.bg_situation": "Situasi Awal",
+      "case.bg_challenge": "Masalah Inti",
+      "case.bg_impact": "Dampak Bisnis & Risiko",
+      "case.bg_objective": "Tujuan Analisis",
+      "case.questions_title": "Pertanyaan Bisnis yang Dijawab",
+      "case.questions_why_label": "Mengapa penting",
+
+      "case.data_title": "Gambaran Dataset & Persiapan Data",
+      "case.data_sub": "Asal data, bagaimana baris mentah dibersihkan sebelum dihitung, dan arti tiap kolom utama dalam bahasa sehari-hari.",
+      "case.data_prep_title": "Tahapan Pembersihan & Persiapan Data",
+
+      "case.dashboard_title": "Dashboard BI Interaktif",
+      "case.dashboard_sub": "Ganti tampilan, aktifkan filter, dan lihat setiap KPI, grafik, tabel, serta kesimpulan menghitung ulang langsung dari data asli.",
+      "case.bi_filters_heading": "Filter Aktif",
+      "case.bi_views_heading": "Tampilan Dashboard",
+      "case.bi_reset_filter": "Reset Filter",
+      "case.bi_dataset_label": "Cakupan Dataset",
+      "case.bi_insight_title": "Insight",
+      "case.bi_conclusion_title": "Kesimpulan",
+      "case.bi_active_scope": "Cakupan Aktif",
+      "case.bi_vs_target": "vs target",
+
+      "case.findings_title": "Penjabaran Temuan Utama",
+      "case.findings_sub": "Jawaban langsung untuk tiap pertanyaan bisnis di atas " + DASH + " apa yang ditunjukkan angka, penyebabnya, dan artinya bagi operasional.",
+      "case.finding_meaning_label": "Artinya bagi bisnis",
+
+      "case.actions_title": "Rekomendasi Aksi & Batasan Analisis",
+      "case.actions_sub": "Langkah prioritas yang didukung angka dashboard, lengkap dengan asumsi jujur dan hal yang masih perlu diuji di data nyata.",
+      "case.action_impact_label": "Estimasi dampak",
+      "case.action_owner_label": "Penanggung jawab",
+
+      "case.tech_appendix_title": "Lampiran Teknis " + DASH + " Rumus Matematika, Glosarium & Kode SQL",
+      "case.tech_appendix_hint": "Klik untuk membuka penjelasan rumus, glosarium istilah, dan kode SQL",
+      "case.tech_appendix_meta": "{formulas} Rumus " + DOT + " {terms} Istilah " + DOT + " {sql} Query SQL"
     }
   };
 

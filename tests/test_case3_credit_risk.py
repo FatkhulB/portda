@@ -275,3 +275,88 @@ def test_zero_data_leakage_and_unseen_missing_fallback(tmp_path: Path) -> None:
     assert np.all(np.isfinite(transformed_unseen))
     assert transformed_unseen[0, 0] == 0.0
     assert transformed_unseen[0, 4] == 0.0
+
+
+def test_case3_dashboard_holdout_cells_reconciliation(tmp_path: Path) -> None:
+    csv_path = tmp_path / "case3_credit.csv"
+    out_json = tmp_path / "case3_credit_risk.json"
+    generate_credit_csv(csv_path, seed=202603)
+    payload = run_case3(csv_path, out_json)
+
+    dash = payload["dashboard"]
+    assert {
+        "total_records",
+        "past_due_groups",
+        "risk_bands",
+        "holdout_cells",
+        "unit_economics",
+    }.issubset(dash.keys())
+
+    assert dash["total_records"] == {
+        "total_apps": 8_000,
+        "train_apps": 6_000,
+        "holdout_apps": 2_000,
+    }
+    assert dash["past_due_groups"] == ["0", "1", "2+"]
+    assert dash["risk_bands"] == ["low", "medium", "high"]
+
+    cells = dash["holdout_cells"]
+    assert len(cells) > 0
+    required_cell_keys = {
+        "past_due_group",
+        "decile",
+        "risk_band",
+        "pd_max_pct",
+        "loans",
+        "defaults",
+        "principal_idr",
+        "expected_profit_idr",
+        "realized_profit_idr",
+        "sum_pd",
+    }
+    for cell in cells:
+        assert required_cell_keys.issubset(cell.keys())
+        assert cell["past_due_group"] in ("0", "1", "2+")
+        assert 1 <= cell["decile"] <= 10
+        expected_band = "high" if cell["decile"] <= 3 else ("medium" if cell["decile"] <= 6 else "low")
+        assert cell["risk_band"] == expected_band
+        assert cell["loans"] > 0
+        assert 0 <= cell["defaults"] <= cell["loans"]
+        assert cell["principal_idr"] > 0.0
+        assert 0.0 <= cell["sum_pd"] <= cell["loans"]
+
+    # All-cell totals reconcile with holdout size, decile_capture, and approve-all profits.
+    assert sum(c["loans"] for c in cells) == 2_000
+    decile_table = payload["tables"]["decile_capture"]
+    for d_row in decile_table:
+        d_cells = [c for c in cells if c["decile"] == d_row["decile"]]
+        assert sum(c["loans"] for c in d_cells) == d_row["loans"]
+        assert sum(c["defaults"] for c in d_cells) == d_row["defaults"]
+
+    ue = dash["unit_economics"]
+    assert ue["interest_margin_pct"] == 18.0
+    assert ue["lgd_pct"] == 70.0
+    assert ue["breakeven_pd_pct"] == pytest.approx(20.45, abs=0.01)
+    assert ue["optimal_cutoff_pct"] == payload["metadata"]["optimal_cutoff_pct"]
+    assert sum(c["expected_profit_idr"] for c in cells) == pytest.approx(
+        ue["approve_all_expected_profit_idr"], abs=2.0
+    )
+    assert sum(c["realized_profit_idr"] for c in cells) == pytest.approx(
+        ue["approve_all_realized_profit_idr"], abs=2.0
+    )
+
+    # Every point on the 25-point profit_curve cutoff sweep (including optimal cutoff) reconciles.
+    pc = payload["charts"]["profit_curve"]
+    for idx, cutoff_pct in enumerate(pc["cutoffs_pct"]):
+        approved = [c for c in cells if c["pd_max_pct"] <= cutoff_pct]
+        n_app = sum(c["loans"] for c in approved)
+        assert round(100.0 * n_app / 2_000, 2) == pytest.approx(pc["approval_rate_pct"][idx], abs=0.01)
+        if n_app > 0:
+            exp_npl = 100.0 * sum(c["sum_pd"] for c in approved) / n_app
+            real_npl = 100.0 * sum(c["defaults"] for c in approved) / n_app
+            assert exp_npl == pytest.approx(pc["expected_npl_pct"][idx], abs=0.02)
+            assert real_npl == pytest.approx(pc["realized_npl_pct"][idx], abs=0.02)
+        exp_profit_m = sum(c["expected_profit_idr"] for c in approved) / 1_000_000.0
+        real_profit_m = sum(c["realized_profit_idr"] for c in approved) / 1_000_000.0
+        assert exp_profit_m == pytest.approx(pc["expected_profit_million_idr"][idx], abs=1e-4)
+        assert real_profit_m == pytest.approx(pc["realized_profit_million_idr"][idx], abs=1e-4)

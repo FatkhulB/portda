@@ -622,5 +622,1545 @@
       }
     ]
   },
-  "generated_at": "2026-11-29T10:36:21Z"
+  "dashboard": {
+    "total_records": {
+      "customers": 2500,
+      "orders": 11774,
+      "completed_orders": 11086,
+      "line_items": 19140
+    },
+    "channels": [
+      "Referral",
+      "Organic",
+      "Paid Search",
+      "Paid Social"
+    ],
+    "quarters": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ],
+    "categories": [
+      "Electronics & Accessories",
+      "Fashion & Apparel",
+      "Health & Wellness",
+      "Home & Living",
+      "Skincare & Beauty"
+    ],
+    "fact_channel_quarter_cat": [
+      {
+        "channel": "Referral",
+        "quarter": "Q1",
+        "category": "Electronics & Accessories",
+        "orders": 76,
+        "net_revenue_idr": 17864898.34,
+        "gross_revenue_idr": 18976700.0,
+        "discount_idr": 1111801.66,
+        "units": 113
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q1",
+        "category": "Fashion & Apparel",
+        "orders": 74,
+        "net_revenue_idr": 18627794.65,
+        "gross_revenue_idr": 19652000.0,
+        "discount_idr": 1024205.35,
+        "units": 109
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q1",
+        "category": "Health & Wellness",
+        "orders": 58,
+        "net_revenue_idr": 14139832.36,
+        "gross_revenue_idr": 15091300.0,
+        "discount_idr": 951467.64,
+        "units": 78
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q1",
+        "category": "Home & Living",
+        "orders": 64,
+        "net_revenue_idr": 15791678.91,
+        "gross_revenue_idr": 16650500.0,
+        "discount_idr": 858821.09,
+        "units": 97
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q1",
+        "category": "Skincare & Beauty",
+        "orders": 100,
+        "net_revenue_idr": 26080095.74,
+        "gross_revenue_idr": 27645500.0,
+        "discount_idr": 1565404.26,
+        "units": 152
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q2",
+        "category": "Electronics & Accessories",
+        "orders": 160,
+        "net_revenue_idr": 42193528.34,
+        "gross_revenue_idr": 44531900.0,
+        "discount_idr": 2338371.66,
+        "units": 232
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q2",
+        "category": "Fashion & Apparel",
+        "orders": 181,
+        "net_revenue_idr": 47311001.55,
+        "gross_revenue_idr": 50139300.0,
+        "discount_idr": 2828298.45,
+        "units": 262
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q2",
+        "category": "Health & Wellness",
+        "orders": 101,
+        "net_revenue_idr": 21489251.67,
+        "gross_revenue_idr": 22729200.0,
+        "discount_idr": 1239948.33,
+        "units": 139
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q2",
+        "category": "Home & Living",
+        "orders": 185,
+        "net_revenue_idr": 48533828.87,
+        "gross_revenue_idr": 51623900.0,
+        "discount_idr": 3090071.13,
+        "units": 273
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q2",
+        "category": "Skincare & Beauty",
+        "orders": 204,
+        "net_revenue_idr": 54825789.57,
+        "gross_revenue_idr": 58007800.0,
+        "discount_idr": 3182010.43,
+        "units": 318
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q3",
+        "category": "Electronics & Accessories",
+        "orders": 213,
+        "net_revenue_idr": 52980871.16,
+        "gross_revenue_idr": 56133000.0,
+        "discount_idr": 3152128.84,
+        "units": 335
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q3",
+        "category": "Fashion & Apparel",
+        "orders": 249,
+        "net_revenue_idr": 65126459.4,
+        "gross_revenue_idr": 68621700.0,
+        "discount_idr": 3495240.6,
+        "units": 374
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q3",
+        "category": "Health & Wellness",
+        "orders": 160,
+        "net_revenue_idr": 41432081.98,
+        "gross_revenue_idr": 44091800.0,
+        "discount_idr": 2659718.02,
+        "units": 220
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q3",
+        "category": "Home & Living",
+        "orders": 234,
+        "net_revenue_idr": 63360647.4,
+        "gross_revenue_idr": 66976400.0,
+        "discount_idr": 3615752.6,
+        "units": 351
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q3",
+        "category": "Skincare & Beauty",
+        "orders": 289,
+        "net_revenue_idr": 76943340.06,
+        "gross_revenue_idr": 81396100.0,
+        "discount_idr": 4452759.94,
+        "units": 437
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q4",
+        "category": "Electronics & Accessories",
+        "orders": 269,
+        "net_revenue_idr": 62444571.02,
+        "gross_revenue_idr": 66056800.0,
+        "discount_idr": 3612228.98,
+        "units": 396
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q4",
+        "category": "Fashion & Apparel",
+        "orders": 354,
+        "net_revenue_idr": 89319577.03,
+        "gross_revenue_idr": 94459600.0,
+        "discount_idr": 5140022.97,
+        "units": 544
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q4",
+        "category": "Health & Wellness",
+        "orders": 229,
+        "net_revenue_idr": 57388387.78,
+        "gross_revenue_idr": 60649700.0,
+        "discount_idr": 3261312.22,
+        "units": 322
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q4",
+        "category": "Home & Living",
+        "orders": 313,
+        "net_revenue_idr": 78333293.4,
+        "gross_revenue_idr": 82730900.0,
+        "discount_idr": 4397606.6,
+        "units": 454
+      },
+      {
+        "channel": "Referral",
+        "quarter": "Q4",
+        "category": "Skincare & Beauty",
+        "orders": 387,
+        "net_revenue_idr": 95305670.78,
+        "gross_revenue_idr": 100846900.0,
+        "discount_idr": 5541229.22,
+        "units": 553
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q1",
+        "category": "Electronics & Accessories",
+        "orders": 98,
+        "net_revenue_idr": 23292245.23,
+        "gross_revenue_idr": 25018000.0,
+        "discount_idr": 1725754.77,
+        "units": 139
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q1",
+        "category": "Fashion & Apparel",
+        "orders": 122,
+        "net_revenue_idr": 29272766.31,
+        "gross_revenue_idr": 31422700.0,
+        "discount_idr": 2149933.69,
+        "units": 181
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q1",
+        "category": "Health & Wellness",
+        "orders": 75,
+        "net_revenue_idr": 19306208.08,
+        "gross_revenue_idr": 20808300.0,
+        "discount_idr": 1502091.92,
+        "units": 121
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q1",
+        "category": "Home & Living",
+        "orders": 107,
+        "net_revenue_idr": 26609413.52,
+        "gross_revenue_idr": 28624600.0,
+        "discount_idr": 2015186.48,
+        "units": 163
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q1",
+        "category": "Skincare & Beauty",
+        "orders": 137,
+        "net_revenue_idr": 31885666.85,
+        "gross_revenue_idr": 34297600.0,
+        "discount_idr": 2411933.15,
+        "units": 186
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q2",
+        "category": "Electronics & Accessories",
+        "orders": 225,
+        "net_revenue_idr": 53936824.11,
+        "gross_revenue_idr": 58161100.0,
+        "discount_idr": 4224275.89,
+        "units": 303
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q2",
+        "category": "Fashion & Apparel",
+        "orders": 300,
+        "net_revenue_idr": 72430071.02,
+        "gross_revenue_idr": 77868600.0,
+        "discount_idr": 5438528.98,
+        "units": 451
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q2",
+        "category": "Health & Wellness",
+        "orders": 192,
+        "net_revenue_idr": 44181979.52,
+        "gross_revenue_idr": 47358500.0,
+        "discount_idr": 3176520.48,
+        "units": 277
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q2",
+        "category": "Home & Living",
+        "orders": 266,
+        "net_revenue_idr": 60959010.27,
+        "gross_revenue_idr": 65533900.0,
+        "discount_idr": 4574889.73,
+        "units": 381
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q2",
+        "category": "Skincare & Beauty",
+        "orders": 318,
+        "net_revenue_idr": 79519615.08,
+        "gross_revenue_idr": 85319100.0,
+        "discount_idr": 5799484.92,
+        "units": 469
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q3",
+        "category": "Electronics & Accessories",
+        "orders": 337,
+        "net_revenue_idr": 74292084.79,
+        "gross_revenue_idr": 79791400.0,
+        "discount_idr": 5499315.21,
+        "units": 486
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q3",
+        "category": "Fashion & Apparel",
+        "orders": 433,
+        "net_revenue_idr": 102193691.77,
+        "gross_revenue_idr": 110212800.0,
+        "discount_idr": 8019108.23,
+        "units": 640
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q3",
+        "category": "Health & Wellness",
+        "orders": 261,
+        "net_revenue_idr": 57335664.11,
+        "gross_revenue_idr": 61649300.0,
+        "discount_idr": 4313635.89,
+        "units": 379
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q3",
+        "category": "Home & Living",
+        "orders": 374,
+        "net_revenue_idr": 89958983.39,
+        "gross_revenue_idr": 96897100.0,
+        "discount_idr": 6938116.61,
+        "units": 571
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q3",
+        "category": "Skincare & Beauty",
+        "orders": 494,
+        "net_revenue_idr": 117277675.94,
+        "gross_revenue_idr": 126135400.0,
+        "discount_idr": 8857724.06,
+        "units": 773
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q4",
+        "category": "Electronics & Accessories",
+        "orders": 435,
+        "net_revenue_idr": 96802645.56,
+        "gross_revenue_idr": 103763500.0,
+        "discount_idr": 6960854.44,
+        "units": 624
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q4",
+        "category": "Fashion & Apparel",
+        "orders": 511,
+        "net_revenue_idr": 118457637.16,
+        "gross_revenue_idr": 127612000.0,
+        "discount_idr": 9154362.84,
+        "units": 762
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q4",
+        "category": "Health & Wellness",
+        "orders": 370,
+        "net_revenue_idr": 83573775.31,
+        "gross_revenue_idr": 89601200.0,
+        "discount_idr": 6027424.69,
+        "units": 512
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q4",
+        "category": "Home & Living",
+        "orders": 454,
+        "net_revenue_idr": 104223190.57,
+        "gross_revenue_idr": 111974000.0,
+        "discount_idr": 7750809.43,
+        "units": 641
+      },
+      {
+        "channel": "Organic",
+        "quarter": "Q4",
+        "category": "Skincare & Beauty",
+        "orders": 565,
+        "net_revenue_idr": 137920351.39,
+        "gross_revenue_idr": 148391600.0,
+        "discount_idr": 10471248.61,
+        "units": 839
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q1",
+        "category": "Electronics & Accessories",
+        "orders": 94,
+        "net_revenue_idr": 18442049.08,
+        "gross_revenue_idr": 20446000.0,
+        "discount_idr": 2003950.92,
+        "units": 130
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q1",
+        "category": "Fashion & Apparel",
+        "orders": 82,
+        "net_revenue_idr": 17091203.38,
+        "gross_revenue_idr": 19133500.0,
+        "discount_idr": 2042296.62,
+        "units": 117
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q1",
+        "category": "Health & Wellness",
+        "orders": 73,
+        "net_revenue_idr": 15434324.6,
+        "gross_revenue_idr": 17283100.0,
+        "discount_idr": 1848775.4,
+        "units": 104
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q1",
+        "category": "Home & Living",
+        "orders": 72,
+        "net_revenue_idr": 13363214.09,
+        "gross_revenue_idr": 14840100.0,
+        "discount_idr": 1476885.91,
+        "units": 97
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q1",
+        "category": "Skincare & Beauty",
+        "orders": 122,
+        "net_revenue_idr": 25510408.85,
+        "gross_revenue_idr": 28444400.0,
+        "discount_idr": 2933991.15,
+        "units": 173
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q2",
+        "category": "Electronics & Accessories",
+        "orders": 153,
+        "net_revenue_idr": 31875898.17,
+        "gross_revenue_idr": 35464700.0,
+        "discount_idr": 3588801.83,
+        "units": 213
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q2",
+        "category": "Fashion & Apparel",
+        "orders": 169,
+        "net_revenue_idr": 36588723.02,
+        "gross_revenue_idr": 40946900.0,
+        "discount_idr": 4358176.98,
+        "units": 252
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q2",
+        "category": "Health & Wellness",
+        "orders": 134,
+        "net_revenue_idr": 26568143.95,
+        "gross_revenue_idr": 29584200.0,
+        "discount_idr": 3016056.05,
+        "units": 184
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q2",
+        "category": "Home & Living",
+        "orders": 147,
+        "net_revenue_idr": 28257621.47,
+        "gross_revenue_idr": 31501200.0,
+        "discount_idr": 3243578.53,
+        "units": 208
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q2",
+        "category": "Skincare & Beauty",
+        "orders": 223,
+        "net_revenue_idr": 48917413.39,
+        "gross_revenue_idr": 54611900.0,
+        "discount_idr": 5694486.61,
+        "units": 301
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q3",
+        "category": "Electronics & Accessories",
+        "orders": 202,
+        "net_revenue_idr": 43965812.52,
+        "gross_revenue_idr": 48986900.0,
+        "discount_idr": 5021087.48,
+        "units": 288
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q3",
+        "category": "Fashion & Apparel",
+        "orders": 201,
+        "net_revenue_idr": 43346761.31,
+        "gross_revenue_idr": 48478300.0,
+        "discount_idr": 5131538.69,
+        "units": 305
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q3",
+        "category": "Health & Wellness",
+        "orders": 149,
+        "net_revenue_idr": 30555495.28,
+        "gross_revenue_idr": 34140900.0,
+        "discount_idr": 3585404.72,
+        "units": 208
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q3",
+        "category": "Home & Living",
+        "orders": 163,
+        "net_revenue_idr": 33395804.97,
+        "gross_revenue_idr": 37308900.0,
+        "discount_idr": 3913095.03,
+        "units": 239
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q3",
+        "category": "Skincare & Beauty",
+        "orders": 262,
+        "net_revenue_idr": 57188625.92,
+        "gross_revenue_idr": 63863300.0,
+        "discount_idr": 6674674.08,
+        "units": 404
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q4",
+        "category": "Electronics & Accessories",
+        "orders": 253,
+        "net_revenue_idr": 54232597.93,
+        "gross_revenue_idr": 60591500.0,
+        "discount_idr": 6358902.07,
+        "units": 361
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q4",
+        "category": "Fashion & Apparel",
+        "orders": 272,
+        "net_revenue_idr": 57849126.18,
+        "gross_revenue_idr": 64861500.0,
+        "discount_idr": 7012373.82,
+        "units": 389
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q4",
+        "category": "Health & Wellness",
+        "orders": 197,
+        "net_revenue_idr": 41615250.67,
+        "gross_revenue_idr": 46445900.0,
+        "discount_idr": 4830649.33,
+        "units": 279
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q4",
+        "category": "Home & Living",
+        "orders": 240,
+        "net_revenue_idr": 52557228.4,
+        "gross_revenue_idr": 58902900.0,
+        "discount_idr": 6345671.6,
+        "units": 352
+      },
+      {
+        "channel": "Paid Search",
+        "quarter": "Q4",
+        "category": "Skincare & Beauty",
+        "orders": 320,
+        "net_revenue_idr": 67843796.82,
+        "gross_revenue_idr": 75833300.0,
+        "discount_idr": 7989503.18,
+        "units": 471
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q1",
+        "category": "Electronics & Accessories",
+        "orders": 58,
+        "net_revenue_idr": 8346401.76,
+        "gross_revenue_idr": 9973700.0,
+        "discount_idr": 1627298.24,
+        "units": 86
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q1",
+        "category": "Fashion & Apparel",
+        "orders": 62,
+        "net_revenue_idr": 12837930.8,
+        "gross_revenue_idr": 15370100.0,
+        "discount_idr": 2532169.2,
+        "units": 94
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q1",
+        "category": "Health & Wellness",
+        "orders": 54,
+        "net_revenue_idr": 11165171.58,
+        "gross_revenue_idr": 13292400.0,
+        "discount_idr": 2127228.42,
+        "units": 84
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q1",
+        "category": "Home & Living",
+        "orders": 75,
+        "net_revenue_idr": 13186033.33,
+        "gross_revenue_idr": 15770300.0,
+        "discount_idr": 2584266.67,
+        "units": 116
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q1",
+        "category": "Skincare & Beauty",
+        "orders": 70,
+        "net_revenue_idr": 11588962.53,
+        "gross_revenue_idr": 14040500.0,
+        "discount_idr": 2451537.47,
+        "units": 95
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q2",
+        "category": "Electronics & Accessories",
+        "orders": 138,
+        "net_revenue_idr": 23100410.2,
+        "gross_revenue_idr": 27483100.0,
+        "discount_idr": 4382689.8,
+        "units": 179
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q2",
+        "category": "Fashion & Apparel",
+        "orders": 137,
+        "net_revenue_idr": 22520502.19,
+        "gross_revenue_idr": 27025400.0,
+        "discount_idr": 4504897.81,
+        "units": 188
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q2",
+        "category": "Health & Wellness",
+        "orders": 104,
+        "net_revenue_idr": 18380673.96,
+        "gross_revenue_idr": 22091500.0,
+        "discount_idr": 3710826.04,
+        "units": 135
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q2",
+        "category": "Home & Living",
+        "orders": 150,
+        "net_revenue_idr": 23863733.06,
+        "gross_revenue_idr": 28715200.0,
+        "discount_idr": 4851466.94,
+        "units": 220
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q2",
+        "category": "Skincare & Beauty",
+        "orders": 164,
+        "net_revenue_idr": 32231980.59,
+        "gross_revenue_idr": 38665700.0,
+        "discount_idr": 6433719.41,
+        "units": 258
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q3",
+        "category": "Electronics & Accessories",
+        "orders": 149,
+        "net_revenue_idr": 25143380.39,
+        "gross_revenue_idr": 30049700.0,
+        "discount_idr": 4906319.61,
+        "units": 198
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q3",
+        "category": "Fashion & Apparel",
+        "orders": 181,
+        "net_revenue_idr": 31015062.18,
+        "gross_revenue_idr": 37066000.0,
+        "discount_idr": 6050937.82,
+        "units": 256
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q3",
+        "category": "Health & Wellness",
+        "orders": 121,
+        "net_revenue_idr": 19979688.46,
+        "gross_revenue_idr": 23967500.0,
+        "discount_idr": 3987811.54,
+        "units": 163
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q3",
+        "category": "Home & Living",
+        "orders": 195,
+        "net_revenue_idr": 35792677.48,
+        "gross_revenue_idr": 42943500.0,
+        "discount_idr": 7150822.52,
+        "units": 284
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q3",
+        "category": "Skincare & Beauty",
+        "orders": 210,
+        "net_revenue_idr": 39903091.49,
+        "gross_revenue_idr": 47833900.0,
+        "discount_idr": 7930808.51,
+        "units": 302
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q4",
+        "category": "Electronics & Accessories",
+        "orders": 160,
+        "net_revenue_idr": 25060818.96,
+        "gross_revenue_idr": 30160300.0,
+        "discount_idr": 5099481.04,
+        "units": 228
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q4",
+        "category": "Fashion & Apparel",
+        "orders": 211,
+        "net_revenue_idr": 35931244.04,
+        "gross_revenue_idr": 43067800.0,
+        "discount_idr": 7136555.96,
+        "units": 308
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q4",
+        "category": "Health & Wellness",
+        "orders": 155,
+        "net_revenue_idr": 26573066.1,
+        "gross_revenue_idr": 31825200.0,
+        "discount_idr": 5252133.9,
+        "units": 224
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q4",
+        "category": "Home & Living",
+        "orders": 197,
+        "net_revenue_idr": 35472194.16,
+        "gross_revenue_idr": 42490300.0,
+        "discount_idr": 7018105.84,
+        "units": 300
+      },
+      {
+        "channel": "Paid Social",
+        "quarter": "Q4",
+        "category": "Skincare & Beauty",
+        "orders": 233,
+        "net_revenue_idr": 40000076.74,
+        "gross_revenue_idr": 47796900.0,
+        "discount_idr": 7796823.26,
+        "units": 338
+      }
+    ],
+    "monthly_by_channel": [
+      {
+        "month": "2025-01",
+        "quarter": "Q1",
+        "channel": "Referral",
+        "orders": 47,
+        "net_revenue_idr": 16586300.0,
+        "discount_idr": 966000.0,
+        "active_customers": 34
+      },
+      {
+        "month": "2025-01",
+        "quarter": "Q1",
+        "channel": "Organic",
+        "orders": 66,
+        "net_revenue_idr": 21760300.0,
+        "discount_idr": 1653200.0,
+        "active_customers": 50
+      },
+      {
+        "month": "2025-01",
+        "quarter": "Q1",
+        "channel": "Paid Search",
+        "orders": 69,
+        "net_revenue_idr": 21569300.0,
+        "discount_idr": 2498800.0,
+        "active_customers": 56
+      },
+      {
+        "month": "2025-01",
+        "quarter": "Q1",
+        "channel": "Paid Social",
+        "orders": 51,
+        "net_revenue_idr": 14753200.0,
+        "discount_idr": 2874900.0,
+        "active_customers": 46
+      },
+      {
+        "month": "2025-02",
+        "quarter": "Q1",
+        "channel": "Referral",
+        "orders": 79,
+        "net_revenue_idr": 29998500.0,
+        "discount_idr": 1779000.0,
+        "active_customers": 52
+      },
+      {
+        "month": "2025-02",
+        "quarter": "Q1",
+        "channel": "Organic",
+        "orders": 125,
+        "net_revenue_idr": 45520300.0,
+        "discount_idr": 3486500.0,
+        "active_customers": 87
+      },
+      {
+        "month": "2025-02",
+        "quarter": "Q1",
+        "channel": "Paid Search",
+        "orders": 105,
+        "net_revenue_idr": 31959400.0,
+        "discount_idr": 3710100.0,
+        "active_customers": 81
+      },
+      {
+        "month": "2025-02",
+        "quarter": "Q1",
+        "channel": "Paid Social",
+        "orders": 72,
+        "net_revenue_idr": 18872500.0,
+        "discount_idr": 3626200.0,
+        "active_customers": 63
+      },
+      {
+        "month": "2025-03",
+        "quarter": "Q1",
+        "channel": "Referral",
+        "orders": 119,
+        "net_revenue_idr": 45919500.0,
+        "discount_idr": 2766700.0,
+        "active_customers": 73
+      },
+      {
+        "month": "2025-03",
+        "quarter": "Q1",
+        "channel": "Organic",
+        "orders": 186,
+        "net_revenue_idr": 63085700.0,
+        "discount_idr": 4665200.0,
+        "active_customers": 128
+      },
+      {
+        "month": "2025-03",
+        "quarter": "Q1",
+        "channel": "Paid Search",
+        "orders": 120,
+        "net_revenue_idr": 36312500.0,
+        "discount_idr": 4097000.0,
+        "active_customers": 95
+      },
+      {
+        "month": "2025-03",
+        "quarter": "Q1",
+        "channel": "Paid Social",
+        "orders": 93,
+        "net_revenue_idr": 23498800.0,
+        "discount_idr": 4821400.0,
+        "active_customers": 79
+      },
+      {
+        "month": "2025-04",
+        "quarter": "Q2",
+        "channel": "Referral",
+        "orders": 167,
+        "net_revenue_idr": 65286100.0,
+        "discount_idr": 3805600.0,
+        "active_customers": 105
+      },
+      {
+        "month": "2025-04",
+        "quarter": "Q2",
+        "channel": "Organic",
+        "orders": 244,
+        "net_revenue_idr": 84615500.0,
+        "discount_idr": 6238600.0,
+        "active_customers": 168
+      },
+      {
+        "month": "2025-04",
+        "quarter": "Q2",
+        "channel": "Paid Search",
+        "orders": 161,
+        "net_revenue_idr": 47771500.0,
+        "discount_idr": 5441100.0,
+        "active_customers": 120
+      },
+      {
+        "month": "2025-04",
+        "quarter": "Q2",
+        "channel": "Paid Social",
+        "orders": 134,
+        "net_revenue_idr": 34011200.0,
+        "discount_idr": 6763300.0,
+        "active_customers": 108
+      },
+      {
+        "month": "2025-05",
+        "quarter": "Q2",
+        "channel": "Referral",
+        "orders": 178,
+        "net_revenue_idr": 69105400.0,
+        "discount_idr": 4062300.0,
+        "active_customers": 109
+      },
+      {
+        "month": "2025-05",
+        "quarter": "Q2",
+        "channel": "Organic",
+        "orders": 302,
+        "net_revenue_idr": 106746100.0,
+        "discount_idr": 7848800.0,
+        "active_customers": 216
+      },
+      {
+        "month": "2025-05",
+        "quarter": "Q2",
+        "channel": "Paid Search",
+        "orders": 198,
+        "net_revenue_idr": 60189100.0,
+        "discount_idr": 7086000.0,
+        "active_customers": 148
+      },
+      {
+        "month": "2025-05",
+        "quarter": "Q2",
+        "channel": "Paid Social",
+        "orders": 150,
+        "net_revenue_idr": 39444700.0,
+        "discount_idr": 7879900.0,
+        "active_customers": 125
+      },
+      {
+        "month": "2025-06",
+        "quarter": "Q2",
+        "channel": "Referral",
+        "orders": 208,
+        "net_revenue_idr": 79961900.0,
+        "discount_idr": 4810800.0,
+        "active_customers": 136
+      },
+      {
+        "month": "2025-06",
+        "quarter": "Q2",
+        "channel": "Organic",
+        "orders": 346,
+        "net_revenue_idr": 119665900.0,
+        "discount_idr": 9126300.0,
+        "active_customers": 234
+      },
+      {
+        "month": "2025-06",
+        "quarter": "Q2",
+        "channel": "Paid Search",
+        "orders": 201,
+        "net_revenue_idr": 64247200.0,
+        "discount_idr": 7374000.0,
+        "active_customers": 141
+      },
+      {
+        "month": "2025-06",
+        "quarter": "Q2",
+        "channel": "Paid Social",
+        "orders": 186,
+        "net_revenue_idr": 46641400.0,
+        "discount_idr": 9240400.0,
+        "active_customers": 140
+      },
+      {
+        "month": "2025-07",
+        "quarter": "Q3",
+        "channel": "Referral",
+        "orders": 237,
+        "net_revenue_idr": 89672400.0,
+        "discount_idr": 5329600.0,
+        "active_customers": 148
+      },
+      {
+        "month": "2025-07",
+        "quarter": "Q3",
+        "channel": "Organic",
+        "orders": 352,
+        "net_revenue_idr": 123368600.0,
+        "discount_idr": 9163100.0,
+        "active_customers": 237
+      },
+      {
+        "month": "2025-07",
+        "quarter": "Q3",
+        "channel": "Paid Search",
+        "orders": 214,
+        "net_revenue_idr": 66830500.0,
+        "discount_idr": 7723100.0,
+        "active_customers": 155
+      },
+      {
+        "month": "2025-07",
+        "quarter": "Q3",
+        "channel": "Paid Social",
+        "orders": 193,
+        "net_revenue_idr": 46598600.0,
+        "discount_idr": 9317200.0,
+        "active_customers": 144
+      },
+      {
+        "month": "2025-08",
+        "quarter": "Q3",
+        "channel": "Referral",
+        "orders": 261,
+        "net_revenue_idr": 101595200.0,
+        "discount_idr": 5813000.0,
+        "active_customers": 166
+      },
+      {
+        "month": "2025-08",
+        "quarter": "Q3",
+        "channel": "Organic",
+        "orders": 464,
+        "net_revenue_idr": 162867900.0,
+        "discount_idr": 12670100.0,
+        "active_customers": 290
+      },
+      {
+        "month": "2025-08",
+        "quarter": "Q3",
+        "channel": "Paid Search",
+        "orders": 228,
+        "net_revenue_idr": 70429500.0,
+        "discount_idr": 8068500.0,
+        "active_customers": 163
+      },
+      {
+        "month": "2025-08",
+        "quarter": "Q3",
+        "channel": "Paid Social",
+        "orders": 195,
+        "net_revenue_idr": 50099400.0,
+        "discount_idr": 10110600.0,
+        "active_customers": 153
+      },
+      {
+        "month": "2025-09",
+        "quarter": "Q3",
+        "channel": "Referral",
+        "orders": 281,
+        "net_revenue_idr": 108575800.0,
+        "discount_idr": 6233000.0,
+        "active_customers": 176
+      },
+      {
+        "month": "2025-09",
+        "quarter": "Q3",
+        "channel": "Organic",
+        "orders": 463,
+        "net_revenue_idr": 154821600.0,
+        "discount_idr": 11794700.0,
+        "active_customers": 311
+      },
+      {
+        "month": "2025-09",
+        "quarter": "Q3",
+        "channel": "Paid Search",
+        "orders": 238,
+        "net_revenue_idr": 71192500.0,
+        "discount_idr": 8534200.0,
+        "active_customers": 173
+      },
+      {
+        "month": "2025-09",
+        "quarter": "Q3",
+        "channel": "Paid Social",
+        "orders": 215,
+        "net_revenue_idr": 55135900.0,
+        "discount_idr": 10598900.0,
+        "active_customers": 168
+      },
+      {
+        "month": "2025-10",
+        "quarter": "Q4",
+        "channel": "Referral",
+        "orders": 318,
+        "net_revenue_idr": 113256300.0,
+        "discount_idr": 6568400.0,
+        "active_customers": 203
+      },
+      {
+        "month": "2025-10",
+        "quarter": "Q4",
+        "channel": "Organic",
+        "orders": 513,
+        "net_revenue_idr": 175238000.0,
+        "discount_idr": 13193700.0,
+        "active_customers": 341
+      },
+      {
+        "month": "2025-10",
+        "quarter": "Q4",
+        "channel": "Paid Search",
+        "orders": 264,
+        "net_revenue_idr": 78582600.0,
+        "discount_idr": 9280100.0,
+        "active_customers": 190
+      },
+      {
+        "month": "2025-10",
+        "quarter": "Q4",
+        "channel": "Paid Social",
+        "orders": 209,
+        "net_revenue_idr": 53410500.0,
+        "discount_idr": 10636700.0,
+        "active_customers": 159
+      },
+      {
+        "month": "2025-11",
+        "quarter": "Q4",
+        "channel": "Referral",
+        "orders": 344,
+        "net_revenue_idr": 127937200.0,
+        "discount_idr": 7285800.0,
+        "active_customers": 216
+      },
+      {
+        "month": "2025-11",
+        "quarter": "Q4",
+        "channel": "Organic",
+        "orders": 508,
+        "net_revenue_idr": 171033000.0,
+        "discount_idr": 12609600.0,
+        "active_customers": 340
+      },
+      {
+        "month": "2025-11",
+        "quarter": "Q4",
+        "channel": "Paid Search",
+        "orders": 302,
+        "net_revenue_idr": 95310900.0,
+        "discount_idr": 11374800.0,
+        "active_customers": 210
+      },
+      {
+        "month": "2025-11",
+        "quarter": "Q4",
+        "channel": "Paid Social",
+        "orders": 211,
+        "net_revenue_idr": 50939500.0,
+        "discount_idr": 10108400.0,
+        "active_customers": 171
+      },
+      {
+        "month": "2025-12",
+        "quarter": "Q4",
+        "channel": "Referral",
+        "orders": 377,
+        "net_revenue_idr": 141598000.0,
+        "discount_idr": 8098200.0,
+        "active_customers": 224
+      },
+      {
+        "month": "2025-12",
+        "quarter": "Q4",
+        "channel": "Organic",
+        "orders": 557,
+        "net_revenue_idr": 194706600.0,
+        "discount_idr": 14561400.0,
+        "active_customers": 381
+      },
+      {
+        "month": "2025-12",
+        "quarter": "Q4",
+        "channel": "Paid Search",
+        "orders": 308,
+        "net_revenue_idr": 100204500.0,
+        "discount_idr": 11882200.0,
+        "active_customers": 213
+      },
+      {
+        "month": "2025-12",
+        "quarter": "Q4",
+        "channel": "Paid Social",
+        "orders": 227,
+        "net_revenue_idr": 58687400.0,
+        "discount_idr": 11558000.0,
+        "active_customers": 161
+      }
+    ],
+    "rfm_by_channel": [
+      {
+        "channel": "Referral",
+        "segment": "Champions",
+        "customers": 124,
+        "revenue_idr": 421729600.0,
+        "avg_orders": 8.85,
+        "avg_spend_idr": 3401045.16
+      },
+      {
+        "channel": "Referral",
+        "segment": "Loyal",
+        "customers": 122,
+        "revenue_idr": 276594400.0,
+        "avg_orders": 6.06,
+        "avg_spend_idr": 2267167.21
+      },
+      {
+        "channel": "Referral",
+        "segment": "At Risk",
+        "customers": 103,
+        "revenue_idr": 262216800.0,
+        "avg_orders": 6.68,
+        "avg_spend_idr": 2545794.17
+      },
+      {
+        "channel": "Referral",
+        "segment": "Hibernating",
+        "customers": 67,
+        "revenue_idr": 28951800.0,
+        "avg_orders": 1.37,
+        "avg_spend_idr": 432116.42
+      },
+      {
+        "channel": "Organic",
+        "segment": "Champions",
+        "customers": 170,
+        "revenue_idr": 505220000.0,
+        "avg_orders": 8.56,
+        "avg_spend_idr": 2971882.35
+      },
+      {
+        "channel": "Organic",
+        "segment": "Loyal",
+        "customers": 234,
+        "revenue_idr": 450954300.0,
+        "avg_orders": 5.64,
+        "avg_spend_idr": 1927155.13
+      },
+      {
+        "channel": "Organic",
+        "segment": "At Risk",
+        "customers": 168,
+        "revenue_idr": 378653300.0,
+        "avg_orders": 6.31,
+        "avg_spend_idr": 2253888.69
+      },
+      {
+        "channel": "Organic",
+        "segment": "Hibernating",
+        "customers": 203,
+        "revenue_idr": 88601900.0,
+        "avg_orders": 1.43,
+        "avg_spend_idr": 436462.56
+      },
+      {
+        "channel": "Paid Search",
+        "segment": "Champions",
+        "customers": 85,
+        "revenue_idr": 208293900.0,
+        "avg_orders": 7.69,
+        "avg_spend_idr": 2450516.47
+      },
+      {
+        "channel": "Paid Search",
+        "segment": "Loyal",
+        "customers": 148,
+        "revenue_idr": 203272800.0,
+        "avg_orders": 4.5,
+        "avg_spend_idr": 1373464.86
+      },
+      {
+        "channel": "Paid Search",
+        "segment": "At Risk",
+        "customers": 129,
+        "revenue_idr": 222922800.0,
+        "avg_orders": 5.43,
+        "avg_spend_idr": 1728083.72
+      },
+      {
+        "channel": "Paid Search",
+        "segment": "Hibernating",
+        "customers": 261,
+        "revenue_idr": 110110000.0,
+        "avg_orders": 1.49,
+        "avg_spend_idr": 421877.39
+      },
+      {
+        "channel": "Paid Social",
+        "segment": "Champions",
+        "customers": 52,
+        "revenue_idr": 91345800.0,
+        "avg_orders": 6.92,
+        "avg_spend_idr": 1756650.0
+      },
+      {
+        "channel": "Paid Social",
+        "segment": "Loyal",
+        "customers": 116,
+        "revenue_idr": 116642800.0,
+        "avg_orders": 3.99,
+        "avg_spend_idr": 1005541.38
+      },
+      {
+        "channel": "Paid Social",
+        "segment": "At Risk",
+        "customers": 99,
+        "revenue_idr": 139230500.0,
+        "avg_orders": 5.27,
+        "avg_spend_idr": 1406368.69
+      },
+      {
+        "channel": "Paid Social",
+        "segment": "Hibernating",
+        "customers": 419,
+        "revenue_idr": 144874000.0,
+        "avg_orders": 1.41,
+        "avg_spend_idr": 345761.34
+      }
+    ],
+    "region_summary": [
+      {
+        "region": "Bandung & West Java",
+        "channel": "Referral",
+        "customers": 62,
+        "orders": 422,
+        "net_revenue_idr": 160849800.0
+      },
+      {
+        "region": "Bandung & West Java",
+        "channel": "Organic",
+        "customers": 143,
+        "orders": 776,
+        "net_revenue_idr": 262908500.0
+      },
+      {
+        "region": "Bandung & West Java",
+        "channel": "Paid Search",
+        "customers": 96,
+        "orders": 378,
+        "net_revenue_idr": 118398000.0
+      },
+      {
+        "region": "Bandung & West Java",
+        "channel": "Paid Social",
+        "customers": 97,
+        "orders": 279,
+        "net_revenue_idr": 70583400.0
+      },
+      {
+        "region": "Jabodetabek",
+        "channel": "Referral",
+        "customers": 199,
+        "orders": 1215,
+        "net_revenue_idr": 457727200.0
+      },
+      {
+        "region": "Jabodetabek",
+        "channel": "Organic",
+        "customers": 331,
+        "orders": 1747,
+        "net_revenue_idr": 602491100.0
+      },
+      {
+        "region": "Jabodetabek",
+        "channel": "Paid Search",
+        "customers": 292,
+        "orders": 1075,
+        "net_revenue_idr": 326434500.0
+      },
+      {
+        "region": "Jabodetabek",
+        "channel": "Paid Social",
+        "customers": 331,
+        "orders": 919,
+        "net_revenue_idr": 235436400.0
+      },
+      {
+        "region": "Medan & Sumatra",
+        "channel": "Referral",
+        "customers": 33,
+        "orders": 226,
+        "net_revenue_idr": 84811200.0
+      },
+      {
+        "region": "Medan & Sumatra",
+        "channel": "Organic",
+        "customers": 84,
+        "orders": 480,
+        "net_revenue_idr": 163642500.0
+      },
+      {
+        "region": "Medan & Sumatra",
+        "channel": "Paid Search",
+        "customers": 69,
+        "orders": 299,
+        "net_revenue_idr": 91364000.0
+      },
+      {
+        "region": "Medan & Sumatra",
+        "channel": "Paid Social",
+        "customers": 76,
+        "orders": 225,
+        "net_revenue_idr": 57451500.0
+      },
+      {
+        "region": "Other",
+        "channel": "Referral",
+        "customers": 35,
+        "orders": 244,
+        "net_revenue_idr": 94062100.0
+      },
+      {
+        "region": "Other",
+        "channel": "Organic",
+        "customers": 65,
+        "orders": 310,
+        "net_revenue_idr": 105402200.0
+      },
+      {
+        "region": "Other",
+        "channel": "Paid Search",
+        "customers": 52,
+        "orders": 239,
+        "net_revenue_idr": 73786000.0
+      },
+      {
+        "region": "Other",
+        "channel": "Paid Social",
+        "customers": 52,
+        "orders": 166,
+        "net_revenue_idr": 40962700.0
+      },
+      {
+        "region": "Surabaya & East Java",
+        "channel": "Referral",
+        "customers": 87,
+        "orders": 509,
+        "net_revenue_idr": 192042300.0
+      },
+      {
+        "region": "Surabaya & East Java",
+        "channel": "Organic",
+        "customers": 152,
+        "orders": 813,
+        "net_revenue_idr": 288985200.0
+      },
+      {
+        "region": "Surabaya & East Java",
+        "channel": "Paid Search",
+        "customers": 114,
+        "orders": 417,
+        "net_revenue_idr": 134617000.0
+      },
+      {
+        "region": "Surabaya & East Java",
+        "channel": "Paid Social",
+        "customers": 130,
+        "orders": 347,
+        "net_revenue_idr": 87659100.0
+      }
+    ],
+    "benchmarks": {
+      "revenue_target_idr": 4000000000.0,
+      "discount_cap_pct": 12.0,
+      "m6_survival_target_pct": 30.0
+    }
+  },
+  "generated_at": "2026-11-30T15:11:10Z"
 }

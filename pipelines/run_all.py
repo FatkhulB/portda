@@ -23,6 +23,7 @@ from pipelines.case4_idx_markowitz.analyze import run_case4
 from pipelines.common.schema import FORBIDDEN_PHONE_REGEX, validate_case_payload
 
 JS_BUNDLE_PREFIX = "window.PORTFOLIO_DATA = "
+MAX_BUNDLE_BYTES = 380 * 1024
 ALLOWED_CERT_CATEGORIES = frozenset({"data", "sql", "python", "excel", "finance", "other"})
 
 # (id, title, issuer, year, category, tag_label, image, verify_url)
@@ -400,6 +401,12 @@ def run_all(root_dir: Path, allow_network: bool = True) -> dict[str, Any]:
     if FORBIDDEN_PHONE_REGEX.search(serialized):
         raise ValueError("privacy violation: forbidden phone pattern detected in unified bundle")
 
+    bundle_bytes = len((serialized + "\n").encode("utf-8"))
+    if bundle_bytes >= MAX_BUNDLE_BYTES:
+        raise ValueError(
+            f"portfolio_data.json exceeds compact size budget: {bundle_bytes} >= {MAX_BUNDLE_BYTES} bytes"
+        )
+
     (data_dir / "portfolio_data.json").write_text(serialized + "\n", encoding="utf-8")
     (data_dir / "portfolio_data.js").write_text(
         f"{JS_BUNDLE_PREFIX}{serialized};\n",
@@ -421,10 +428,12 @@ def main(argv: list[str] | None = None) -> int:
     root_dir = Path(__file__).resolve().parent.parent
     bundle = run_all(root_dir=root_dir, allow_network=not args.offline)
     case4_mode = bundle["case_studies"][3]["data_source_mode"]
+    json_size = (root_dir / "data" / "portfolio_data.json").stat().st_size
     print(
         f"Portfolio bundle generated ({bundle['generated_at']}): "
         f"{len(bundle['case_studies'])} cases (case4={case4_mode}), "
-        f"{len(bundle['certificates'])} certificates -> "
+        f"{len(bundle['certificates'])} certificates, "
+        f"{json_size:,} bytes -> "
         f"data/portfolio_data.json & data/portfolio_data.js"
     )
     return 0

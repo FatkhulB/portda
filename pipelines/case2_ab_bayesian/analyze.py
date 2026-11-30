@@ -19,6 +19,9 @@ from pipelines.common.schema import write_strict_json
 
 SAMPLE_SIZES_PER_ARM: tuple[int, ...] = (1000, 2000, 4000, 6000, 8000, 10000, 12000, 15000)
 SEGMENTS_ORDER: tuple[str, ...] = ("Mobile", "Desktop")
+SPEND_TIER_ORDER: tuple[str, ...] = ("low", "mid", "high")
+VARIANT_ORDER: tuple[str, ...] = ("Control", "Treatment")
+LATENCY_GUARDRAIL_LIMIT_MS: float = 5.0
 BAYESIAN_MONTE_CARLO_DRAWS = 100_000
 BAYESIAN_GRID_POINTS = 60
 BAYESIAN_SEED = 202602
@@ -351,6 +354,103 @@ def _compute_bayesian_posterior(
     }
 
 
+def _build_dashboard(
+    arrays: dict[str, np.ndarray],
+    sql_rows: list[tuple[Any, ...]],
+    srm_p_value: float,
+    latency_diff_ms: float,
+    cuped_vr_pct: float,
+    prob_b_beats_a: float,
+) -> dict[str, Any]:
+    """Compute cross-filterable Device x Spend-Tier x Variant BI cube from experiment CSV."""
+    pre_spend = arrays["pre_spend_30d"]
+    conv = arrays["converted"]
+    revenue = arrays["revenue_idr"]
+    latency = arrays["page_latency_ms"]
+    devices_arr = arrays["device_tier"]
+    variants_arr = arrays["variant"]
+
+    q33 = float(np.quantile(pre_spend, 1.0 / 3.0))
+    q67 = float(np.quantile(pre_spend, 2.0 / 3.0))
+    cut1 = round(q33, -3)
+    cut2 = round(q67, -3)
+    if cut1 >= cut2:
+        cut1, cut2 = q33, q67
+
+    spend_tier_bounds = {
+        "low": f"<= Rp {int(round(cut1)):,}",
+        "mid": f"Rp {int(round(cut1)):,} - Rp {int(round(cut2)):,}",
+        "high": f"> Rp {int(round(cut2)):,}",
+    }
+    tier_masks: dict[str, np.ndarray] = {
+        "low": pre_spend <= cut1,
+        "mid": (pre_spend > cut1) & (pre_spend <= cut2),
+        "high": pre_spend > cut2,
+    }
+
+    fact_device_tier_variant: list[dict[str, Any]] = []
+    for device in SEGMENTS_ORDER:
+        dev_mask = devices_arr == device
+        for tier in SPEND_TIER_ORDER:
+            tier_mask = dev_mask & tier_masks[tier]
+            for variant in VARIANT_ORDER:
+                cell_mask = tier_mask & (variants_arr == variant)
+                n_cell = int(np.sum(cell_mask))
+                if n_cell > 0:
+                    conversions_n = int(np.sum(conv[cell_mask]))
+                    conv_rate_pct = round(100.0 * conversions_n / n_cell, 3)
+                    rev_total = round(float(np.sum(revenue[cell_mask])), 2)
+                    rev_per_sess = round(rev_total / n_cell, 2)
+                    mean_pre = round(float(np.mean(pre_spend[cell_mask])), 2)
+                    mean_lat = round(float(np.mean(latency[cell_mask])), 2)
+                    p95_lat = round(float(np.percentile(latency[cell_mask], 95)), 2)
+                else:
+                    conversions_n = 0
+                    conv_rate_pct = 0.0
+                    rev_total = 0.0
+                    rev_per_sess = 0.0
+                    mean_pre = 0.0
+                    mean_lat = 0.0
+                    p95_lat = 0.0
+
+                fact_device_tier_variant.append(
+                    {
+                        "device": device,
+                        "spend_tier": tier,
+                        "variant": variant,
+                        "n": n_cell,
+                        "conversions": conversions_n,
+                        "conversion_rate_pct": conv_rate_pct,
+                        "revenue_total_idr": rev_total,
+                        "rev_per_session_idr": rev_per_sess,
+                        "mean_pre_spend_idr": mean_pre,
+                        "mean_latency_ms": mean_lat,
+                        "p95_latency_ms": p95_lat,
+                    }
+                )
+
+    unique_users = len({row[1] for row in sql_rows})
+    return {
+        "total_records": {
+            "sessions": len(sql_rows),
+            "users": unique_users,
+        },
+        "devices": list(SEGMENTS_ORDER),
+        "spend_tiers": list(SPEND_TIER_ORDER),
+        "spend_tier_bounds": spend_tier_bounds,
+        "fact_device_tier_variant": fact_device_tier_variant,
+        "guardrails": {
+            "srm_p_value": srm_p_value,
+            "srm_pass": bool(srm_p_value >= 0.01),
+            "latency_delta_ms": latency_diff_ms,
+            "latency_limit_ms": LATENCY_GUARDRAIL_LIMIT_MS,
+            "latency_pass": bool(abs(latency_diff_ms) < LATENCY_GUARDRAIL_LIMIT_MS),
+            "cuped_variance_reduction_pct": cuped_vr_pct,
+            "prob_b_beats_a_pct": round(100.0 * prob_b_beats_a, 2),
+        },
+    }
+
+
 def run_case2(csv_path: Path, out_json: Path) -> dict[str, Any]:
     """Execute Case Study 2 statistical & Bayesian A/B pipeline and write strict JSON."""
     csv_file = Path(csv_path)
@@ -562,6 +662,15 @@ def run_case2(csv_path: Path, out_json: Path) -> dict[str, Any]:
         "decision": decision,
     }
 
+    dashboard = _build_dashboard(
+        arrays=arrays,
+        sql_rows=sql_rows,
+        srm_p_value=srm_p_value,
+        latency_diff_ms=latency_diff_ms,
+        cuped_vr_pct=cuped_vr_pct,
+        prob_b_beats_a=prob_b_beats_a,
+    )
+
     payload: dict[str, Any] = {
         "id": "case-2",
         "slug": "ab-testing-bayesian-cuped",
@@ -630,6 +739,7 @@ def run_case2(csv_path: Path, out_json: Path) -> dict[str, Any]:
             "segment_table": segment_table,
             "summary_metrics": summary_metrics,
         },
+        "dashboard": dashboard,
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 

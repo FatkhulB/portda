@@ -236,3 +236,95 @@ def test_segment_breakdown_has_mobile_and_desktop_without_simpson_reversal(
         total_sessions += row["n_control"] + row["n_treatment"]
 
     assert total_sessions == 24_000
+
+
+def test_case2_dashboard_cross_filter_reconciliation(tmp_path: Path) -> None:
+    csv_path = tmp_path / "case2_experiment.csv"
+    out_json = tmp_path / "case2_ab_bayesian.json"
+    generate_experiment_csv(csv_path, seed=202602)
+    payload = run_case2(csv_path, out_json)
+
+    dash = payload["dashboard"]
+    assert {
+        "total_records",
+        "devices",
+        "spend_tiers",
+        "spend_tier_bounds",
+        "fact_device_tier_variant",
+        "guardrails",
+    }.issubset(dash.keys())
+
+    assert dash["total_records"] == {"sessions": 24_000, "users": 24_000}
+    assert dash["devices"] == ["Mobile", "Desktop"]
+    assert dash["spend_tiers"] == ["low", "mid", "high"]
+    assert set(dash["spend_tier_bounds"].keys()) == {"low", "mid", "high"}
+    assert all(isinstance(v, str) and len(v) > 0 for v in dash["spend_tier_bounds"].values())
+
+    facts = dash["fact_device_tier_variant"]
+    assert len(facts) == 2 * 3 * 2
+    required_fact_keys = {
+        "device",
+        "spend_tier",
+        "variant",
+        "n",
+        "conversions",
+        "conversion_rate_pct",
+        "revenue_total_idr",
+        "rev_per_session_idr",
+        "mean_pre_spend_idr",
+        "mean_latency_ms",
+        "p95_latency_ms",
+    }
+    for row in facts:
+        assert required_fact_keys.issubset(row.keys())
+        assert row["n"] > 0
+        assert 0 <= row["conversions"] <= row["n"]
+        assert row["conversion_rate_pct"] == pytest.approx(100.0 * row["conversions"] / row["n"], abs=0.01)
+        assert row["rev_per_session_idr"] == pytest.approx(row["revenue_total_idr"] / row["n"], abs=0.05)
+        assert row["p95_latency_ms"] >= row["mean_latency_ms"] > 0.0
+
+    # Reconcile total sessions, conversion rates, raw RPU diff, and latency diff with summary_metrics.
+    summary = payload["tables"]["summary_metrics"]
+    ctrl_rows = [r for r in facts if r["variant"] == "Control"]
+    treat_rows = [r for r in facts if r["variant"] == "Treatment"]
+    n_ctrl = sum(r["n"] for r in ctrl_rows)
+    n_treat = sum(r["n"] for r in treat_rows)
+    assert n_ctrl + n_treat == 24_000
+
+    cr_ctrl = 100.0 * sum(r["conversions"] for r in ctrl_rows) / n_ctrl
+    cr_treat = 100.0 * sum(r["conversions"] for r in treat_rows) / n_treat
+    assert cr_ctrl == pytest.approx(summary["cr_control_pct"], abs=0.005)
+    assert cr_treat == pytest.approx(summary["cr_treatment_pct"], abs=0.005)
+
+    rpu_ctrl = sum(r["revenue_total_idr"] for r in ctrl_rows) / n_ctrl
+    rpu_treat = sum(r["revenue_total_idr"] for r in treat_rows) / n_treat
+    assert (rpu_treat - rpu_ctrl) == pytest.approx(summary["raw_rpu_diff_idr"], abs=0.1)
+
+    lat_ctrl = sum(r["mean_latency_ms"] * r["n"] for r in ctrl_rows) / n_ctrl
+    lat_treat = sum(r["mean_latency_ms"] * r["n"] for r in treat_rows) / n_treat
+    assert (lat_treat - lat_ctrl) == pytest.approx(summary["latency_diff_ms"], abs=0.02)
+
+    # Reconcile device-level aggregates with tables.segment_table.
+    for seg_row in payload["tables"]["segment_table"]:
+        dev = seg_row["segment"]
+        dev_c = [r for r in ctrl_rows if r["device"] == dev]
+        dev_t = [r for r in treat_rows if r["device"] == dev]
+        assert sum(r["n"] for r in dev_c) == seg_row["n_control"]
+        assert sum(r["n"] for r in dev_t) == seg_row["n_treatment"]
+        assert 100.0 * sum(r["conversions"] for r in dev_c) / seg_row["n_control"] == pytest.approx(
+            seg_row["cr_control_pct"], abs=0.005
+        )
+        assert 100.0 * sum(r["conversions"] for r in dev_t) / seg_row["n_treatment"] == pytest.approx(
+            seg_row["cr_treatment_pct"], abs=0.005
+        )
+
+    guardrails = dash["guardrails"]
+    assert guardrails["srm_p_value"] == summary["srm_p_value"]
+    assert guardrails["srm_pass"] is True
+    assert guardrails["latency_delta_ms"] == summary["latency_diff_ms"]
+    assert guardrails["latency_limit_ms"] == 5.0
+    assert guardrails["latency_pass"] is True
+    assert guardrails["cuped_variance_reduction_pct"] == summary["cuped_variance_reduction_pct"]
+    assert guardrails["prob_b_beats_a_pct"] == pytest.approx(
+        100.0 * summary["bayesian_prob_b_beats_a"], abs=0.01
+    )

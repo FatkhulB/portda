@@ -96,6 +96,9 @@ def _sample_valid_payload() -> dict:
                 {"cohort": "2025-01", "customers": 420, "retention_m3": 0.45}
             ]
         },
+        "dashboard": {
+            "total_records": {"customers": 420},
+        },
         "generated_at": "2026-11-28T15:00:00Z",
     }
 
@@ -165,6 +168,28 @@ def test_rejects_empty_required_list_and_invalid_kpi() -> None:
         validate_case_payload(empty_charts)
 
 
+def test_rejects_missing_empty_or_nonfinite_dashboard() -> None:
+    missing_dash = copy.deepcopy(_sample_valid_payload())
+    del missing_dash["dashboard"]
+    with pytest.raises(ValueError, match="missing required key: dashboard"):
+        validate_case_payload(missing_dash)
+
+    empty_dash = copy.deepcopy(_sample_valid_payload())
+    empty_dash["dashboard"] = {}
+    with pytest.raises(ValueError, match="dashboard must be a non-empty dict"):
+        validate_case_payload(empty_dash)
+
+    non_dict_dash = copy.deepcopy(_sample_valid_payload())
+    non_dict_dash["dashboard"] = ["invalid"]
+    with pytest.raises(ValueError, match="dashboard must be a non-empty dict"):
+        validate_case_payload(non_dict_dash)
+
+    nan_dash = copy.deepcopy(_sample_valid_payload())
+    nan_dash["dashboard"]["bad_metric"] = math.nan
+    with pytest.raises(ValueError, match="non-finite"):
+        validate_case_payload(nan_dash)
+
+
 def test_rejects_phone_number_leak() -> None:
     leaked_variants = [
         "-".join(["822", "3454", "3407"]),
@@ -227,6 +252,11 @@ def _assert_bundle_contract(bundle: dict, json_path: Path, js_path: Path, asset_
     assert [c["slug"] for c in cases] == EXPECTED_SLUGS
     for case in cases:
         validate_case_payload(case)
+        assert isinstance(case["dashboard"], dict) and len(case["dashboard"]) > 0
+
+    assert json_path.stat().st_size < 380 * 1024, (
+        f"portfolio_data.json exceeds 380 KB compact limit: {json_path.stat().st_size} bytes"
+    )
 
     profile = bundle["profile"]
     assert profile["name"] == "Fatkhul Barri"
