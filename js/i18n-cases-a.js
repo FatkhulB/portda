@@ -190,7 +190,115 @@
           all_categories: "All Categories",
           reset: "Reset Filters",
           records_label: "Completed Orders"
+        },
+        panel_guides: {
+          "bi-c1-trend": {
+            how_to_read: "Bars show completed monthly net revenue (left axis) while the line tracks order count (right axis), measured against the dashed monthly target line.",
+            look_for: "Check whether revenue bars cross the target line on volume alone or widen apart from order count due to heavier discounts."
+          },
+          "bi-c1-cat": {
+            how_to_read: "Horizontal bars rank product categories by completed net revenue under your active filters. Click any bar to filter the dashboard to that category.",
+            look_for: "Spot which shelves lead rupiah sales and test whether that ranking shifts when you switch between Referral and Paid Social."
+          },
+          "bi-c1-ch-donut": {
+            how_to_read: "Each slice shows one acquisition channel's share of filtered net revenue, with the total displayed in the center. Click any slice to focus that channel.",
+            look_for: "Compare revenue share here against each channel's retention and payback in the other tabs — large top-line slices can still leak margin."
+          },
+          "bi-c1-treemap": {
+            how_to_read: "Rectangle area is proportional to each product category's share of net revenue under the active filters. Click any tile to drill into that category.",
+            look_for: "Quickly see how evenly sales spread across the five categories versus concentrating in one or two dominant lines."
+          },
+          "bi-c1-tbl-sales": {
+            how_to_read: "Each row breaks down completed orders, gross sales, discount percentage, and net revenue with inline data-bars for quick scanning.",
+            look_for: "Watch the discount rate column closely — rows flagged in amber or red signal channels giving away margin faster than the 12% cap."
+          },
+          "bi-c1-survival": {
+            how_to_read: "Lines trace the share of buyers still active month by month from signup (M0) to M11, adjusting fairly for newer cohorts that joined later.",
+            look_for: "Notice the sharp first-month plunge in Paid Social versus the gentle slope in Referral — that gap creates the payback divide."
+          },
+          "bi-c1-rfm": {
+            how_to_read: "Grouped bars compare each RFM tier's share of buyers against its share of net revenue under the active channel filter.",
+            look_for: "Whenever the revenue bar towers above the buyer bar (Champions and Loyal), that segment generates outsized value per person."
+          },
+          "bi-c1-funnel": {
+            how_to_read: "Step bars show how many registered buyers move from 1+ order to 2+, 3+, and 5+ completed orders inside the selected channel.",
+            look_for: "Compare the steepest drop between 1+ and 2+ orders across channels to pinpoint where first-time buyers fail to return."
+          },
+          "bi-c1-tbl-rfm": {
+            how_to_read: "Summarizes customer count, average orders, average spend, and total net revenue for each behavioral RFM segment.",
+            look_for: "Look at the At Risk row — high past order counts and spend make it the highest-return audience for CRM win-back offers."
+          },
+          "bi-c1-heatmap": {
+            how_to_read: "Rows are monthly signup cohorts and columns are months since signup (M0–M11); darker cells mean higher repeat rates, while dashes mark future unobserved months.",
+            look_for: "Scan diagonally down the right edge to see why newer cohorts have fewer observable columns — the exact bias corrected by Kaplan-Meier."
+          },
+          "bi-c1-ltv-cac": {
+            how_to_read: "Side-by-side bars weigh each channel's 12-month discounted Survival LTV against the marketing cost (CAC) required to win one buyer.",
+            look_for: "Wide spacing between tall LTV and low CAC marks scalable channels (Referral, Organic), whereas Paid Social barely clears its own ad cost."
+          },
+          "bi-c1-region": {
+            how_to_read: "Horizontal bars compare completed net revenue across Indonesian regions under your active channel filter.",
+            look_for: "Check whether growth channels rely on the same core regions or open up distinct geographic demand."
+          },
+          "bi-c1-tbl-econ": {
+            how_to_read: "Consolidates repeat rate, M6 survival, 12M LTV, CAC, LTV:CAC multiple, and discount leakage with status badges per channel.",
+            look_for: "Focus on channels showing both green LTV:CAC multiples and low discount leakage — those deserve incremental acquisition budget."
+          }
         }
+      },
+
+      infographic_copy: {
+        title: "How E-Commerce Retention Drives Channel Payback",
+        subtitle: "From first signup to repeat orders and yearly customer return, distilled into calm visual blocks.",
+        hero: [
+          {
+            label: "Completed Net Revenue",
+            meaning: "Realized cash collected after excluding cancelled and refunded orders across every monthly signup wave."
+          },
+          {
+            label: "Sixth-Month Survival Gap",
+            meaning: "Percentage-point lead of Referral over Paid Social once newer signups are measured fairly without early cutoffs."
+          },
+          {
+            label: "Top-Two RFM Revenue Share",
+            meaning: "Portion of net sales generated by Champions and Loyal repeat shoppers combined."
+          }
+        ],
+        flow_title: "Buyer Journey from Signup to Loyal Repeat Orders",
+        flow_steps: [
+          { label: "Registered buyers", note: "All shoppers who signed up across the full observation year." },
+          { label: "Ordered at least once", note: "Customers with at least one completed, non-refunded checkout." },
+          { label: "Repeat buyers", note: "Shoppers who came back for a second completed order or more." },
+          { label: "Loyal multi-order buyers", note: "Regular buyers completing three or more orders who anchor steady cash flow." }
+        ],
+        waffle_title: "Who Is Still Buying at Month Six? (Per Hundred Buyers)",
+        waffle_caption: "Each square stands for one buyer out of a hundred: {a} stay active at month six from Referral compared with only {b} from Paid Social.",
+        waffle_unit: "buyers per hundred",
+        waffle_groups: [
+          { label: "Referral" },
+          { label: "Paid Social" }
+        ],
+        compare_title: "Yearly Return for Every Rupiah of Acquisition Cost (LTV:CAC)",
+        compare_caption: "Longer bars mean stronger payback over a full year — led by {a} at {b}, far ahead of ad-heavy channels.",
+        compare_items: [],
+        concepts: [
+          {
+            term: "Cohort",
+            analogy: "Think of tracking school classmates by graduation year instead of mixing freshmen with seniors.",
+            one_liner: "Grouping buyers by signup month exposes whether repeat habits are improving or fading."
+          },
+          {
+            term: "Survival & right-censoring",
+            analogy: "Like timing marathon runners at each marker without marking late starters as dropouts before they reach it.",
+            one_liner: "Kaplan-Meier curves measure fair retention even when newer buyers have had less time to reorder."
+          },
+          {
+            term: "LTV:CAC",
+            analogy: "Like checking how many rupiah a loyal regular spends over a year for every rupiah spent inviting them in.",
+            one_liner: "Comparing discounted yearly customer value against acquisition cost separates winning channels from leaky ones."
+          }
+        ],
+        takeaway: "Headline revenue can grow while repeat buying quietly leaks underneath. Shifting budget from heavy-discount Paid Social into Referral incentives and winning back silent loyal buyers compounds profit fastest."
       },
 
       business_problem:
@@ -553,7 +661,115 @@
           all_categories: "Semua Kategori",
           reset: "Reset Filter",
           records_label: "Pesanan Selesai"
+        },
+        panel_guides: {
+          "bi-c1-trend": {
+            how_to_read: "Batang menunjukkan omzet bersih bulanan (sumbu kiri) sementara garis melacak jumlah pesanan selesai (sumbu kanan), dibandingkan terhadap garis target putus-putus.",
+            look_for: "Perhatikan apakah kenaikan batang melampaui target karena volume pesanan bertambah atau mulai melebar akibat diskon yang lebih dalam."
+          },
+          "bi-c1-cat": {
+            how_to_read: "Batang horizontal mengurutkan kategori produk berdasarkan pendapatan bersih pada filter aktif. Klik batang mana saja untuk menyaring dashboard ke kategori tersebut.",
+            look_for: "Lihat kategori mana yang menopang omzet utama dan uji apakah urutannya berubah saat berpindah antara Referral dan Paid Social."
+          },
+          "bi-c1-ch-donut": {
+            how_to_read: "Tiap irisan menunjukkan porsi omzet bersih per kanal akuisisi dengan total rupiah di tengah. Klik irisan mana pun untuk memfokuskan kanal tersebut.",
+            look_for: "Bandingkan porsi omzet di sini dengan ketahanan retensi di tab lain — kanal bervolume besar tetap bisa menggerus margin."
+          },
+          "bi-c1-treemap": {
+            how_to_read: "Luas tiap kotak sebanding dengan porsi pendapatan bersih masing-masing kategori produk pada filter aktif. Klik kotak mana pun untuk memfilter kategori tersebut.",
+            look_for: "Amati seberapa merata penjualan tersebar di lima kategori atau apakah terkonsentrasi pada satu atau dua lini dominan."
+          },
+          "bi-c1-tbl-sales": {
+            how_to_read: "Setiap baris merinci jumlah pesanan selesai, penjualan kotor, persentase diskon, dan pendapatan bersih lengkap dengan batang data sejajar.",
+            look_for: "Cermati kolom rasio diskon — tanda kuning atau merah menandakan kanal memberi potongan harga melebihi batas sehat 12%."
+          },
+          "bi-c1-survival": {
+            how_to_read: "Garis melacak porsi pembeli yang masih aktif bulan demi bulan sejak mendaftar (M0 s.d. M11), dengan koreksi adil bagi kohort baru.",
+            look_for: "Amati terjunan tajam bulan pertama di Paid Social dibanding landainya Referral — jurang inilah sumber perbedaan balik modal."
+          },
+          "bi-c1-rfm": {
+            how_to_read: "Batang berkelompok membandingkan porsi jumlah pembeli tiap segmen RFM dengan porsi pendapatan bersihnya pada kanal terpilih.",
+            look_for: "Saat batang pendapatan jauh lebih tinggi daripada batang pembeli (Champions dan Loyal), artinya segmen itu membawa nilai sangat besar per orang."
+          },
+          "bi-c1-funnel": {
+            how_to_read: "Tangga corong menunjukkan berapa pelanggan terdaftar yang naik ke 1+, 2+, 3+, dan 5+ pesanan selesai pada kanal aktif.",
+            look_for: "Bandingkan penyusutan paling curam antara pesanan ke-1 dan ke-2 antar kanal untuk menemukan titik lepas terbesar."
+          },
+          "bi-c1-tbl-rfm": {
+            how_to_read: "Merangkum jumlah pelanggan, rata-rata pesanan, rata-rata belanja, dan total omzet bersih tiap segmen perilaku RFM.",
+            look_for: "Perhatikan baris At Risk — frekuensi dan nilai belanja masa lalunya tinggi sehingga paling cepat dipulihkan lewat CRM win-back."
+          },
+          "bi-c1-heatmap": {
+            how_to_read: "Baris adalah bulan daftar dan kolom adalah jarak bulan belanja (M0–M11); sel makin gelap berarti retensi makin tinggi, sedangkan tanda strip menandakan bulan belum terjadi.",
+            look_for: "Telusuri sisi diagonal kanan bawah untuk melihat mengapa angkatan baru punya kolom lebih sedikit — bias inilah yang dikoreksi Kaplan-Meier."
+          },
+          "bi-c1-ltv-cac": {
+            how_to_read: "Batang berdampingan menimbang nilai pelanggan 12 bulan terdiskonto (LTV) terhadap biaya akuisisi (CAC) per satu pembeli di tiap kanal.",
+            look_for: "Jarak lebar antara LTV tinggi dan CAC rendah menandai kanal paling layak diperbesar (Referral, Organik), sedangkan Paid Social sangat tipis."
+          },
+          "bi-c1-region": {
+            how_to_read: "Batang horizontal membandingkan omzet bersih pesanan selesai antar wilayah Indonesia pada kanal yang dipilih.",
+            look_for: "Periksa apakah kanal pertumbuhan utama bertumpu pada wilayah yang sama atau membuka pasar geografis yang berbeda."
+          },
+          "bi-c1-tbl-econ": {
+            how_to_read: "Menyatukan repeat rate, survival M6, LTV 12 bulan, CAC, rasio LTV:CAC, dan rasio diskon lengkap dengan lencana status tiap kanal.",
+            look_for: "Fokuskan tambahan anggaran pada kanal berlencana hijau yang memadukan rasio LTV:CAC tinggi dan diskon terkendali."
+          }
         }
+      },
+
+      infographic_copy: {
+        title: "Cara Retensi Menggerakkan Balik Modal Kanal E-Commerce",
+        subtitle: "Dari pendaftaran pertama hingga belanja berulang dan nilai pelanggan tahunan dalam tampilan visual ringkas.",
+        hero: [
+          {
+            label: "Pendapatan Bersih Selesai",
+            meaning: "Uang riil yang masuk setelah pesanan batal dan pengembalian dana dikeluarkan di seluruh angkatan daftar."
+          },
+          {
+            label: "Selisih Bertahan Bulan Keenam",
+            meaning: "Keunggulan poin persentase Referral atas Paid Social setelah pembeli baru dihitung secara adil."
+          },
+          {
+            label: "Porsi Omzet Dua Segmen Teratas",
+            meaning: "Bagian pendapatan bersih yang disumbang gabungan pembeli Champions dan Loyal."
+          }
+        ],
+        flow_title: "Perjalanan Pembeli dari Daftar hingga Pelanggan Tetap",
+        flow_steps: [
+          { label: "Pelanggan terdaftar", note: "Seluruh akun pembeli yang masuk sepanjang satu tahun pengamatan." },
+          { label: "Minimal satu pesanan", note: "Pelanggan dengan sedikitnya satu transaksi selesai tanpa batal atau refund." },
+          { label: "Pembeli berulang", note: "Pelanggan yang kembali bertransaksi dua kali atau lebih." },
+          { label: "Pelanggan setia", note: "Pembeli rutin dengan tiga pesanan atau lebih yang menopang stabilitas omzet." }
+        ],
+        waffle_title: "Siapa yang Masih Belanja di Bulan Keenam? (Per Seratus Pembeli)",
+        waffle_caption: "Tiap kotak mewakili satu dari seratus pembeli: {a} masih aktif di bulan keenam pada Referral dibanding hanya {b} pada Paid Social.",
+        waffle_unit: "pembeli per seratus",
+        waffle_groups: [
+          { label: "Referral" },
+          { label: "Paid Social" }
+        ],
+        compare_title: "Pengembalian Tahunan per Rupiah Biaya Akuisisi (LTV:CAC)",
+        compare_caption: "Batang lebih panjang berarti balik modal setahun lebih kuat — dipimpin {a} sebesar {b}, jauh melampaui kanal iklan berdiskon.",
+        compare_items: [],
+        concepts: [
+          {
+            term: "Kohort",
+            analogy: "Seperti memantau siswa berdasarkan tahun masuk agar angkatan baru dan senior tidak tercampur.",
+            one_liner: "Mengelompokkan pembeli menurut bulan daftar menyingkap apakah belanja ulang benar-benar membaik."
+          },
+          {
+            term: "Survival & right-censoring",
+            analogy: "Ibarat mencatat pelari di tiap patok tanpa menganggap pelari yang start belakangan sudah gugur.",
+            one_liner: "Kurva Kaplan-Meier menghitung daya tahan secara adil meski pembeli terbaru belum lama diamati."
+          },
+          {
+            term: "LTV:CAC",
+            analogy: "Seperti menghitung berapa rupiah dibelanjakan pelanggan tetap selama setahun untuk setiap rupiah biaya mengajaknya masuk.",
+            one_liner: "Membandingkan nilai pelanggan tahunan terhadap biaya akuisisi memisahkan kanal sehat dari yang bocor."
+          }
+        ],
+        takeaway: "Omzet total bisa tampak tumbuh meski retensi di baliknya bocor. Mengalihkan sebagian anggaran Paid Social ke insentif Referral dan menjemput ulang pelanggan lama memberi dampak paling cepat."
       },
 
       business_problem:
@@ -926,7 +1142,106 @@
           metric_latency: "Page Latency (ms)",
           reset: "Reset Filters",
           records_label: "Checkout Sessions"
+        },
+        panel_guides: {
+          "bi-c2-compare": {
+            how_to_read: "Side-by-side bars compare Control against Treatment on your selected focus metric (conversion, revenue per session, or latency) inside the filtered slice.",
+            look_for: "For conversion and revenue, higher Treatment bars mean a win; for page latency, bars should stay nearly level to confirm zero slowdown."
+          },
+          "bi-c2-posterior": {
+            how_to_read: "Bell curves show plausible conversion rates for Control and Treatment after observing the experiment, with a reference marker highlighting separation.",
+            look_for: "Minimal overlap between the two bells signals high statistical certainty that Treatment beats Control rather than random noise."
+          },
+          "bi-c2-gauge": {
+            how_to_read: "Half-circle gauge displays the approximate Bayesian probability P(Treatment > Control) computed directly for your active device and spend-tier filter.",
+            look_for: "Readings above 95% support a confident ship call; watch how certainty behaves when narrowing down to smaller sub-segments."
+          },
+          "bi-c2-tbl-summary": {
+            how_to_read: "Summarizes Control and Treatment session counts, conversion rates, revenue per session, and directional status across active segments.",
+            look_for: "Verify that lift stays positive across rows and check sample sizes so small slices are interpreted with proper caution."
+          },
+          "bi-c2-seg-bar": {
+            how_to_read: "Grouped bars compare Control vs Treatment across device and prior spend segments. Click a device bar to filter the studio to Mobile or Desktop.",
+            look_for: "Confirm Treatment leads Control inside both Mobile and Desktop so overall lift is not an illusion caused by traffic mix (Simpson's Paradox)."
+          },
+          "bi-c2-lift-div": {
+            how_to_read: "Diverging bars plot the exact lift (Treatment minus Control) extending right for positive gains and left for negative drops across segments.",
+            look_for: "Every bar extending to the right means uniform gains; compare bar lengths to see which buyer tiers react most strongly to the bundle."
+          },
+          "bi-c2-tbl-segments": {
+            how_to_read: "Lists every Device × Prior-Spend cell with Control and Treatment conversion, revenue per session, and inline lift data-bars.",
+            look_for: "Check how higher prior-spend tiers earn much higher session revenue — explaining why pre_spend_30d works so well as a CUPED covariate."
+          },
+          "bi-c2-power": {
+            how_to_read: "Lines trace the probability of catching a true effect as sessions per arm grow, comparing standard raw analysis against CUPED.",
+            look_for: "Notice the CUPED line crossing the 80% target earlier on the left, meaning future tests can finish sooner with less traffic."
+          },
+          "bi-c2-cuped": {
+            how_to_read: "Grouped bars compare lift estimate, standard error, and 95% confidence half-width before (Raw) and after (CUPED) noise adjustment.",
+            look_for: "Shorter standard-error and confidence-width bars under CUPED visually confirm the 27.8% variance cut."
+          },
+          "bi-c2-tbl-guardrail": {
+            how_to_read: "Audits traffic-split fairness (SRM chi-square), page load delta against the 5.0 ms cap, CUPED variance cut, and Bayesian ship verdict with PASS/FAIL badges.",
+            look_for: "Every guardrail row must read PASS before trusting the revenue lift — a single FAIL invalidates an experiment."
+          }
         }
+      },
+
+      infographic_copy: {
+        title: "Did the New Checkout Rule Truly Lift Sales?",
+        subtitle: "Fair randomization, noise reduction, and Bayesian release risk translated into a clear ship call.",
+        hero: [
+          {
+            label: "Chance Treatment Beats Control",
+            meaning: "Bayesian posterior certainty that the lower free-shipping hurdle and bundle prompt outperform the legacy checkout."
+          },
+          {
+            label: "Checkout Conversion Lift",
+            meaning: "Extra percentage points of visitors finishing payment under the new checkout design."
+          },
+          {
+            label: "CUPED Variance Reduction",
+            meaning: "Share of random revenue wobble removed by adjusting for each shopper's prior spending habit."
+          }
+        ],
+        flow_title: "From Randomized Traffic to Clear Release Decision",
+        flow_steps: [
+          { label: "Total checkout sessions", note: "All randomized checkout visits audited for clean tracking." },
+          { label: "Control vs Treatment split", note: "Balanced traffic verified by a Sample Ratio Mismatch fairness audit." },
+          { label: "Completed orders per arm", note: "Visitors who paid successfully under each checkout version." },
+          { label: "Release verdict", note: "Final call combining statistical certainty, speed safety, and expected downside risk." }
+        ],
+        waffle_title: "Completed Checkouts per Hundred Visits",
+        waffle_caption: "Out of every hundred checkout sessions, {a} finish paying under the legacy threshold compared with {b} under the new threshold and bundle nudge.",
+        waffle_unit: "checkouts per hundred sessions",
+        waffle_groups: [
+          { label: "Control (legacy rule)" },
+          { label: "Treatment (new rule + bundle)" }
+        ],
+        compare_title: "Sharper Revenue Precision with CUPED (Standard Error)",
+        compare_caption: "Subtracting each shopper's predictable prior spending trims revenue standard error from {a} raw down to {b} — faster answers from the same traffic.",
+        compare_items: [
+          { label: "Without CUPED" },
+          { label: "With CUPED" }
+        ],
+        concepts: [
+          {
+            term: "A/B test",
+            analogy: "Like splitting a shop's entrance into two identical lanes so you compare two price signs under the exact same weather and crowd.",
+            one_liner: "Randomly dividing visitors isolates the true impact of a product change from outside trends."
+          },
+          {
+            term: "CUPED",
+            analogy: "Like judging a new running shoe after accounting for each runner's personal best from last month.",
+            one_liner: "Using prior shopping history cancels out natural spender differences so true revenue lifts stand out earlier."
+          },
+          {
+            term: "Bayesian probability",
+            analogy: "Instead of a cryptic pass/fail code, it answers directly: how likely is the new design better, and what do we lose if we are wrong?",
+            one_liner: "Posterior curves turn test counts into concrete ship-or-hold odds and expected loss."
+          }
+        ],
+        takeaway: "Every check points the same way: the lower free-shipping threshold with a cart-completion bundle lifts conversion and revenue across both Mobile and Desktop while keeping checkout fast — ready for full rollout."
       },
 
       business_problem:
@@ -1289,7 +1604,106 @@
           metric_latency: "Kecepatan Halaman (ms)",
           reset: "Reset Filter",
           records_label: "Sesi Checkout"
+        },
+        panel_guides: {
+          "bi-c2-compare": {
+            how_to_read: "Batang berdampingan membandingkan Kontrol dan Perlakuan pada fokus metrik terpilih (konversi, pendapatan per sesi, atau latensi) sesuai filter aktif.",
+            look_for: "Untuk konversi dan pendapatan, batang Perlakuan yang lebih tinggi berarti menang; untuk latensi halaman, keduanya harus sejajar agar checkout tetap cepat."
+          },
+          "bi-c2-posterior": {
+            how_to_read: "Dua kurva lonceng menunjukkan kisaran konversi yang masuk akal bagi Kontrol dan Perlakuan setelah eksperimen, lengkap dengan garis acuan pemisah.",
+            look_for: "Tumpang tindih yang sangat tipis menandakan kepastian tinggi bahwa Perlakuan benar-benar unggul dan bukan sekadar kebetulan."
+          },
+          "bi-c2-gauge": {
+            how_to_read: "Busur setengah lingkaran menampilkan aproksimasi probabilitas Bayesian P(Perlakuan > Kontrol) yang dihitung langsung untuk filter perangkat dan kelompok belanja aktif.",
+            look_for: "Angka di atas 95% mendukung keputusan rilis penuh; amati perubahan kepastian saat menyaring segmen yang lebih sempit."
+          },
+          "bi-c2-tbl-summary": {
+            how_to_read: "Merangkum jumlah sesi Kontrol dan Perlakuan, tingkat konversi, pendapatan per sesi, dan status arah kenaikan di segmen aktif.",
+            look_for: "Pastikan selisih tetap positif di seluruh baris dan perhatikan ukuran sampel agar irisan kecil tetap dibaca secara proporsional."
+          },
+          "bi-c2-seg-bar": {
+            how_to_read: "Batang berkelompok membandingkan Kontrol vs Perlakuan lintas perangkat dan segmen belanja. Klik batang perangkat untuk memfilter Mobile atau Desktop.",
+            look_for: "Pastikan Perlakuan menang di Mobile maupun Desktop agar hasil keseluruhan tidak tertipu komposisi trafik (Simpson's Paradox)."
+          },
+          "bi-c2-lift-div": {
+            how_to_read: "Batang menyebar menunjukkan selisih tepat (Perlakuan dikurangi Kontrol): menjulur ke kanan untuk kenaikan dan ke kiri bila turun.",
+            look_for: "Semua batang mengarah ke kanan menandakan dampak seragam positif; bandingkan panjangnya untuk melihat segmen paling responsif."
+          },
+          "bi-c2-tbl-segments": {
+            how_to_read: "Menampilkan setiap kombinasi Perangkat × Kelompok Belanja sebelumnya lengkap dengan konversi, RPU, dan batang data selisih.",
+            look_for: "Perhatikan bagaimana kelompok belanja masa lalu yang lebih tinggi menghasilkan RPU jauh lebih besar — alasan pre_spend_30d efektif bagi CUPED."
+          },
+          "bi-c2-power": {
+            how_to_read: "Garis melacak peluang tes menangkap efek nyata seiring bertambahnya sesi per kelompok, membandingkan metode mentah vs CUPED.",
+            look_for: "Lihat garis CUPED menembus target 80% lebih ke kiri, artinya eksperimen masa depan bisa selesai lebih cepat dengan trafik lebih hemat."
+          },
+          "bi-c2-cuped": {
+            how_to_read: "Batang berkelompok membandingkan estimasi lift, standard error, dan setengah lebar interval kepercayaan 95% sebelum (Mentah) dan sesudah CUPED.",
+            look_for: "Batang standard error dan interval kepercayaan yang lebih pendek di CUPED membuktikan pemangkasan varians 27,8%."
+          },
+          "bi-c2-tbl-guardrail": {
+            how_to_read: "Mengaudit kewajaran pembagian trafik (SRM chi-square), tambahan waktu muat terhadap batas 5,0 ms, reduksi varians CUPED, dan keputusan rilis dengan lencana LULUS/GAGAL.",
+            look_for: "Seluruh baris guardrail harus berstatus LULUS sebelum memercayai kenaikan omzet — satu saja GAGAL berarti eksperimen perlu diulang."
+          }
         }
+      },
+
+      infographic_copy: {
+        title: "Apakah Aturan Checkout Baru Benar-Benar Menaikkan Penjualan?",
+        subtitle: "Kewajaran pembagian trafik, penyaringan noise, dan risiko rilis Bayesian dalam satu pandangan ringkas.",
+        hero: [
+          {
+            label: "Peluang Perlakuan Mengungguli Kontrol",
+            meaning: "Tingkat kepastian model Bayesian bahwa ambang gratis ongkir baru plus saran paket lebih baik dari aturan lama."
+          },
+          {
+            label: "Kenaikan Konversi Checkout",
+            meaning: "Tambahan poin persentase pengunjung yang berhasil menyelesaikan pembayaran."
+          },
+          {
+            label: "Pemangkasan Varians CUPED",
+            meaning: "Porsi kebisingan acak pendapatan yang hilang setelah disesuaikan dengan kebiasaan belanja sebelumnya."
+          }
+        ],
+        flow_title: "Dari Pembagian Trafik Acak hingga Keputusan Rilis",
+        flow_steps: [
+          { label: "Total sesi checkout", note: "Seluruh kunjungan checkout teracak yang diaudit kebersihan pencatatannya." },
+          { label: "Pembagian Kontrol vs Perlakuan", note: "Keseimbangan trafik yang diverifikasi lewat uji kewajaran Sample Ratio Mismatch." },
+          { label: "Transaksi selesai tiap kelompok", note: "Jumlah pengunjung yang tuntas membayar pada masing-masing versi checkout." },
+          { label: "Keputusan rilis", note: "Keputusan akhir yang memadukan kepastian statistik, batas kecepatan halaman, dan risiko salah pilih." }
+        ],
+        waffle_title: "Transaksi Selesai per Seratus Kunjungan",
+        waffle_caption: "Dari setiap seratus sesi checkout, {a} selesai membayar pada aturan lama dibanding {b} dengan ambang gratis ongkir baru dan rekomendasi paket.",
+        waffle_unit: "transaksi per seratus sesi",
+        waffle_groups: [
+          { label: "Kontrol (aturan lama)" },
+          { label: "Perlakuan (aturan baru + paket)" }
+        ],
+        compare_title: "Estimasi Pendapatan Lebih Presisi dengan CUPED (Standard Error)",
+        compare_caption: "Mengurangi pola belanja sebelumnya memangkas standard error pendapatan per sesi dari {a} mentah menjadi {b} — kesimpulan lebih cepat dari trafik yang sama.",
+        compare_items: [
+          { label: "Tanpa CUPED" },
+          { label: "Dengan CUPED" }
+        ],
+        concepts: [
+          {
+            term: "A/B test",
+            analogy: "Seperti membagi pintu masuk toko menjadi dua jalur kembar agar dua papan promo diuji pada jam dan keramaian yang persis sama.",
+            one_liner: "Pengacakan pengunjung memisahkan dampak asli fitur baru dari kebetulan musiman."
+          },
+          {
+            term: "CUPED",
+            analogy: "Ibarat menilai sepatu lari baru setelah memperhitungkan catatan waktu terbaik tiap pelari bulan lalu.",
+            one_liner: "Memakai riwayat belanja pra-tes menghapus perbedaan alami antar pembeli agar kenaikan omzet lebih cepat terbaca."
+          },
+          {
+            term: "Probabilitas Bayesian",
+            analogy: "Alih-alih skor statistik kaku, metode ini menjawab langsung: seberapa yakin versi baru menang, dan berapa ruginya bila salah pilih?",
+            one_liner: "Kurva posterior mengubah data tes menjadi peluang menang dan taksiran risiko rilis yang lugas."
+          }
+        ],
+        takeaway: "Semua pengujian mengarah ke kesimpulan yang sama: batas gratis ongkir lebih ringan bersama saran paket menaikkan konversi dan pendapatan di Mobile maupun Desktop tanpa memperlambat halaman — layak dirilis penuh."
       },
 
       business_problem:

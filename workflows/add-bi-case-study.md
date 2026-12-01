@@ -67,7 +67,7 @@ Every case payload MUST emit a compact, deterministic `"dashboard"` dictionary c
 |---|---|---|
 | `total_records` | Dict of exact raw dataset counts shown in `.bi-dataset-foot` | C1 `{ customers, orders, line_items }` · C2 `{ sessions, users }` · C3 `{ total_apps, train_apps, holdout_apps }` · C4 `{ trading_days, tickers, mc_paths }` |
 | Dimension Arrays | Explicit filter option lists matching fact-table keys verbatim | C1 `channels`, `quarters`, `categories` · C2 `devices`, `spend_tiers` (+ `spend_tier_bounds`) · C3 `past_due_groups`, `risk_bands` · C4 `years`, `capital_presets_idr` |
-| Pre-Aggregated Fact / Cell Tables | Compact additive aggregations (counts, sums, weighted numerators/denominators) enabling exact ratio recomputation under any filter subset | C1 `fact_channel_quarter_cat`, `monthly_by_channel`, `rfm_by_channel`, `region_summary` · C2 `fact_device_tier_variant` · C3 `holdout_cells` · C4 `yearly_strategy_metrics`, `yearly_ticker_metrics`, `monthly_nav_series` |
+| Pre-Aggregated Fact / Cell Tables | Compact additive aggregations (counts, sums, weighted numerators/denominators) enabling exact ratio recomputation under any filter subset | C1 `fact_channel_quarter_cat`, `monthly_by_channel`, `rfm_by_channel`, `region_summary`, `funnel_by_channel` · C2 `fact_device_tier_variant` · C3 `holdout_cells` · C4 `yearly_strategy_metrics`, `yearly_ticker_metrics`, `monthly_nav_series`, `correlation_matrix` |
 | Benchmarks / Guardrails / Economics | Explicitly named policy targets, guardrails, or unit-economic constants | C1 `benchmarks` · C2 `guardrails` · C3 `unit_economics` |
 
 ### Additive Ratio Rule & Bundle Budget
@@ -94,8 +94,10 @@ Add the new `<slug>` object under both `en` and `id` with every key below:
 1. **Landing Page Discovery (`index.html`):**
    - `card_hook`: 1-sentence plain-language business hook (zero jargon; states the real operational stakes).
    - `dashboard_badge`: Concise studio tag (e.g., EN `"3 Dashboard Views · 3 Live Filters"` / ID `"3 Tampilan Dashboard · 3 Filter Aktif"`).
-2. **Overview & 30-Second Brief (`#sec-overview`):**
+2. **Overview & Visual Infographic Summary (`#sec-overview` + `#sec-infographic`):**
    - `title`, `subtitle`, `domain`, `provenance`, `tldr` (plain-language executive takeaway).
+   - `infographic_copy`: `{ title, subtitle, hero: [{ label, meaning } x3], flow_title, flow_steps: [{ label, note } x4], waffle_title, waffle_caption, waffle_unit, waffle_groups: [{ label } xN], compare_title, compare_caption, compare_items: [{ label } xN], concepts: [{ term, analogy, one_liner } x3], takeaway }`.
+     - **CRITICAL ZERO-DIGIT RULE:** No string anywhere inside `infographic_copy` may contain digits (`0-9`, enforced via regex `/\d/` in `tests/test_web_smoke.mjs`). Write numbers as words (`"seratus"`, `"enam"`, `"bulan keenam"`) or inject live pipeline figures through `{a}`, `{b}`, `{c}`, `{n}` placeholders hydrated in `js/infographic.js`.
 3. **Background & Problem Questions (`#sec-background`):**
    - `background_story`: `{ situation, challenge, business_impact, objective }` — 4 concrete paragraphs explaining *who* owns the decision, *what* is breaking day-to-day, *why* it costs money/risk, and *what* this analysis resolves.
    - `problem_questions`: 3–4 items `[{ code: "Q1", question, why_it_matters }, ...]`.
@@ -108,6 +110,7 @@ Add the new `<slug>` object under both `en` and `id` with every key below:
      - `subtitle`: 1-line subtitle inside `.bi-topbar`.
      - `tabs`: Exactly 3 objects `[{ id, label, desc }, ...]` matching the 3 views in `js/dashboard.js`.
      - `filter_labels`: Localized labels for all filter dropdowns/chips/sliders, `"all"` option, `"reset"` button, and any coded tier/band display labels.
+     - `panel_guides`: Dictionary keyed by every chart canvas ID, table panel key, heatmap, treemap, funnel, gauge, and matrix key rendered by that case, each shaped `{ how_to_read: "1-2 sentences", look_for: "1-2 sentences" }` (Cases 1–4 require 13 + 10 + 9 + 12 = 44 keys per language).
 6. **Key Findings (`#sec-findings`):**
    - `key_findings`: 3–4 items `[{ question_ref: "Q1", title, metric_badge, explanation, business_meaning }, ...]` mapping cleanly to `problem_questions` (what the numbers show -> why it happens -> what it means for the business).
 7. **Action Plan & Limitations (`#sec-recommendations`):**
@@ -125,24 +128,27 @@ Add the new `<slug>` object under both `en` and `id` with every key below:
 ### Design & Visual Invariants
 - **Theme Tokens:** Strictly reuse `css/tokens.css` — White (`#FFFFFF`) & Cobalt Blue (`#015FCC`) Light Mode + Matte Obsidian (`#0E1117`) & `#58A6FF` Dark Mode. Zero neon glow, zero external CDN URLs, zero emojis (use clean inline SVG icons).
 - **Typography & Alignment:** Self-hosted `Source Serif 4`, `IBM Plex Sans`, and `IBM Plex Mono`; apply `font-variant-numeric: tabular-nums` to all KPIs, deltas, axes, and table numbers.
-- **7-Part Page Layout (`case-study.html`):** Keep `#sec-overview` (with `#case-jump-dashboard-cta` and sticky `#case-jump-bar`), `#sec-background`, `#sec-data`, `#sec-dashboard` (`.container.container-wide` up to `1240px`, mounting `#bi-dashboard-mount`), `#sec-findings`, `#sec-recommendations`, and `#sec-technical` (`<details id="tech-appendix">` **WITHOUT** the `open` attribute so it stays collapsed by default).
+- **Page Layout (`case-study.html`):** Keep `#sec-overview` (with `#case-jump-dashboard-cta` and sticky `#case-jump-bar`), `#sec-infographic` (mounting `#case-infographic-mount` via `js/infographic.js` loaded strictly between `js/dashboard.js` and `js/case-viewer.js`), `#sec-background`, `#sec-data`, `#sec-dashboard` (`.container.container-wide` up to `1240px`, mounting `#bi-dashboard-mount`), `#sec-findings`, `#sec-recommendations`, and `#sec-technical` (`<details id="tech-appendix">` **WITHOUT** the `open` attribute so it stays collapsed by default). Respect `@media (prefers-reduced-motion: reduce)` across all animations.
 
 ### Wiring Checklist in `js/`
-1. **`js/dashboard.js` (`window.PortfolioDashboard`):**
+1. **`js/infographic.js` (`window.PortfolioInfographic`):**
+   - Register the new case slug inside `PortfolioInfographic.render(mountEl, cs, loc, lang)` computing all numbers live from `cs.kpis`, `cs.tables`, `cs.charts`, and `cs.dashboard` (zero hardcoded numbers), interpolating `{a}`, `{b}`, `{c}`, `{n}` placeholders from `loc.infographic_copy`.
+   - Render `.ig-hero-grid` (3 stats with verified SVG icons from `ICON_PATHS`), `.ig-flow` (4 proportional bars), `.ig-waffle-wrap` (10×10 or 5×4 `.is-20` waffle grid + exact numeric legend), `.ig-compare` bars (`.is-best` highlight), `.ig-concepts-grid` (3 cards with inline SVG mini-diagrams, zero emojis), and `.ig-takeaway` CTA linking to `#sec-dashboard`.
+2. **`js/dashboard.js` (`window.PortfolioDashboard`):**
    - Add a dedicated case renderer keyed by the new `slug` inside `js/dashboard.js`.
    - Render inside the shared `.bi-studio` frame:
-     - `.bi-topbar`: title, subtitle, live `#bi-active-scope` pill, and `#bi-reset-btn`.
+     - `.bi-topbar`: title, subtitle, live `#bi-active-scope` pill, `#bi-reset-btn`, and `.bi-toolbar` utilities (**Download CSV** with RFC-4180 escaping, **Copy view link** encoding `view` + `f_*` URL params with `.bi-toast` feedback + hydration on load, and **Focus mode** toggling `.bi-studio.is-focus` + `Escape` exit).
      - `.bi-sidebar`: 3 `.bi-nav-tab` buttons (`aria-selected`), 3 filter controls wired to live recomputation, and `.bi-dataset-foot` record count summary.
      - `.bi-main`:
-       - `.bi-kpi-strip`: 4 `.bi-kpi-card` tiles with mono values, directional delta badges (`.is-positive` / `.is-negative` / `.is-neutral`), and target progress bars where meaningful.
-       - `.bi-panels-grid`: 2–3 synchronized Chart.js canvases + conditional-formatted `.bi-table` (inline `.bi-databar-cell` bars + `.bi-status-pill` status badges).
+       - `.bi-kpi-strip`: 4 `.bi-kpi-card` tiles with `.bi-kpi-head` icon + label, mono values with reduced-motion-safe count-up, directional delta badges (`.is-positive` / `.is-negative` / `.is-neutral`), real `.bi-kpi-spark` inline SVG sparklines where series exist, and target progress bars where meaningful.
+       - `.bi-panels-grid`: 2–3 synchronized Chart.js canvases + conditional-formatted `.bi-table` (inline `.bi-databar-cell` bars + `.bi-status-pill` status badges) + specialized BI panels (`.bi-treemap`, `.bi-funnel`, `.bi-gauge-wrap`, `.bi-matrix` heatmap/cross-tab where relevant). Every panel MUST wire `guideKey` to render the collapsible `.bi-panel-guide-btn` ("How to read" / "Cara membaca") populated from `loc.dashboard_copy.panel_guides[guideKey]`, and primary interactive bars/slices/rows should support click-to-filter with `.bi-click-hint`.
        - `.bi-takeaways-row`: 2 live callout cards (`Insight` & `Kesimpulan`) dynamically computed from the *currently active filter and tab* in natural EN or ID.
-   - **State Preservation:** When `PortfolioDashboard.mount(...)` re-runs after a theme (`light` <-> `dark`) or language (`en` <-> `id`) toggle, preserve the user's active tab and filter selections while disposing all previous Chart.js instances cleanly.
-2. **`js/charts.js`:**
-   - Reuse shared BI chart primitives (`renderBiComboChart`, `renderBiHorizontalBar`, `renderBiDonutChart`, `renderBiGroupedBar`, `renderBiDivergingBar`, `renderBiLineChart`) using theme tokens from `getChartPalette()` and `transitions.resize.animation.duration = 0`.
+   - **State Preservation:** When `PortfolioDashboard.mount(...)` re-runs after a theme (`light` <-> `dark`) or language (`en` <-> `id`) toggle, preserve the user's active tab, filter selections, and URL parameters while disposing all previous Chart.js instances cleanly.
+3. **`js/charts.js`:**
+   - Reuse shared BI chart primitives (`renderBiComboChart`, `renderBiHorizontalBar`, `renderBiDonutChart`, `renderBiGroupedBar`, `renderBiDivergingBar`, `renderBiLineChart`) plus the zero-CDN `thresholdLines` Chart.js annotation plugin (`options.plugins.thresholdLines`) using theme tokens from `getChartPalette()` and `transitions.resize.animation.duration = 0`.
    - Add the new case slug to `renderMiniCaseChart()` for the `index.html` preview strip.
-3. **`js/case-viewer.js` & `js/app.js`:**
-   - Confirm `?id=<slug>` and `?case=<slug>` routing resolves the new case automatically from `window.PORTFOLIO_DATA.case_studies`.
+4. **`js/case-viewer.js` & `js/app.js`:**
+   - Confirm `?id=<slug>` and `?case=<slug>` routing resolves the new case automatically from `window.PORTFOLIO_DATA.case_studies` and invokes `PortfolioInfographic.render(...)` + `PortfolioDashboard.mount(...)` cleanly on initial load, language toggle, and theme toggle.
    - Confirm `index.html` renders the new case row with `card_hook`, `dashboard_badge`, mini chart, `"Open Dashboard & Analysis"` / `"Buka Dashboard & Analisis"` CTA, domain filter inclusion, and comparison matrix row.
    - If a new `js/i18n-cases-c.js` file is created, load it via `<script defer>` in both `index.html` and `case-study.html` right after `js/i18n-cases-b.js`.
 
@@ -169,14 +175,15 @@ Confirm **100% pass (0 failures, 0 skipped)** including:
 
 ### Step 4.3 — JavaScript Syntax Check
 ```bash
-node --check js/data-loader.js js/i18n.js js/i18n-cases-a.js js/i18n-cases-b.js js/charts.js js/dashboard.js js/app.js js/case-viewer.js data/portfolio_data.js
+node --check js/data-loader.js js/i18n.js js/i18n-cases-a.js js/i18n-cases-b.js js/charts.js js/dashboard.js js/infographic.js js/app.js js/case-viewer.js data/portfolio_data.js
 ```
 
 ### Step 4.4 — Update & Run Node ESM Smoke Suite
 Update `tests/test_web_smoke.mjs`:
 - Add the new slug to `REQUIRED_CASE_SLUGS` (and update expected case count).
 - Add a per-case `dashboard` shape assertion for the new slug's fact/cell tables and record counts.
-- Verify the new slug passes the EN/ID narrative completeness check (`background_story`, `problem_questions`, `data_prep_steps`, `key_findings`, `action_plan`, `card_hook`, `dashboard_copy`).
+- Add the new slug's exact `dashboard_copy.panel_guides` key list and verify zero digits (`/\d/`) in `infographic_copy` across both `en` and `id`.
+- Verify the new slug passes the EN/ID narrative completeness check (`background_story`, `problem_questions`, `data_prep_steps`, `key_findings`, `action_plan`, `card_hook`, `dashboard_copy`, `infographic_copy`).
 
 Run:
 ```bash
@@ -203,8 +210,9 @@ Execute interactive visual QA across **Light & Dark** and **EN & ID**:
 - **Landing (`index.html`):** Verify new case's 1-sentence `card_hook`, `dashboard_badge`, mini chart, and `"Buka Dashboard & Analisis"` / `"Open Dashboard & Analysis"` CTA; zero console or network errors.
 - **Case Page (`case-study.html?id=<slug>`):**
   - Navigate from `index.html` in `EN`, click `#lang-toggle` to switch to `ID` in-place (verifies `?lang=en` override regression stays fixed).
-  - Verify all 7 sections render in order and `<details id="tech-appendix">` starts **collapsed**.
-  - Click all 3 BI Studio tabs (`1`, `2`, `3`), toggle every filter control, confirm KPIs + charts + conditional table + `Insight`/`Kesimpulan` boxes recompute live with real figures, then click Reset Filter.
+  - Verify the Visual Infographic section (`#sec-infographic`) renders hero stats, proportional flow, waffle grid, comparison bars, 3 SVG concept cards, and takeaway CTA with zero `NaN`/`undefined`.
+  - Verify all sections render in order and `<details id="tech-appendix">` starts **collapsed**.
+  - Click all 3 BI Studio tabs (`1`, `2`, `3`), test per-panel `"How to read"` / `"Cara membaca"` guides, click-to-filter charts/rows, CSV export, Copy View Link URL reload restoration (`view=` & `f_*`), Focus Mode (`Escape` exit), and Reset Filter, confirming KPIs + sparklines + threshold annotation lines + charts + conditional table + `Insight`/`Kesimpulan` boxes recompute live with real figures.
   - Click `<summary>` on `#tech-appendix` and verify methodology, formulas + intuition, glossary, and SQL tabs expand cleanly.
 - **Mobile (`390×844`):** Verify `document.documentElement.scrollWidth <= window.innerWidth` on both `index.html?lang=id` and `case-study.html?id=<slug>&lang=id`.
 - Save 2 full-window `1440×900` verification screenshots (e.g., Light ID + Dark ID) for the review brief.

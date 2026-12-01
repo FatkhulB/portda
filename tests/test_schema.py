@@ -190,6 +190,62 @@ def test_rejects_missing_empty_or_nonfinite_dashboard() -> None:
         validate_case_payload(nan_dash)
 
 
+def test_validates_case1_funnel_and_case4_correlation_matrix_strictly() -> None:
+    # Missing funnel_by_channel on Case 1 slug must fail.
+    c1_missing = copy.deepcopy(_sample_valid_payload())
+    c1_missing["slug"] = "ecommerce-cohort-survival"
+    with pytest.raises(ValueError, match="funnel_by_channel"):
+        validate_case_payload(c1_missing)
+
+    # Non-monotonic funnel row must fail.
+    c1_bad_mono = copy.deepcopy(c1_missing)
+    c1_bad_mono["dashboard"]["total_records"] = {"customers": 100}
+    c1_bad_mono["dashboard"]["funnel_by_channel"] = [
+        {
+            "channel": "Referral",
+            "customers": 100,
+            "buyers_1plus": 90,
+            "buyers_2plus": 95,
+            "buyers_3plus": 50,
+            "buyers_5plus": 10,
+        }
+    ]
+    with pytest.raises(ValueError, match="funnel_by_channel"):
+        validate_case_payload(c1_bad_mono)
+
+    # Missing correlation_matrix on Case 4 slug must fail.
+    c4_missing = copy.deepcopy(_sample_valid_payload())
+    c4_missing["slug"] = "idx-markowitz-portfolio-risk"
+    with pytest.raises(ValueError, match="correlation_matrix"):
+        validate_case_payload(c4_missing)
+
+    # Asymmetric correlation_matrix must fail.
+    c4_asym = copy.deepcopy(c4_missing)
+    c4_asym["dashboard"]["correlation_matrix"] = {
+        "tickers": ["A", "B"],
+        "matrix": [[1.0, 0.5], [0.4, 1.0]],
+    }
+    with pytest.raises(ValueError, match="symmetric"):
+        validate_case_payload(c4_asym)
+
+    # Non-unit diagonal or out-of-range value must fail.
+    c4_diag = copy.deepcopy(c4_missing)
+    c4_diag["dashboard"]["correlation_matrix"] = {
+        "tickers": ["A", "B"],
+        "matrix": [[0.99, 0.2], [0.2, 1.0]],
+    }
+    with pytest.raises(ValueError, match="diagonal"):
+        validate_case_payload(c4_diag)
+
+    c4_oob = copy.deepcopy(c4_missing)
+    c4_oob["dashboard"]["correlation_matrix"] = {
+        "tickers": ["A", "B"],
+        "matrix": [[1.0, 1.2], [1.2, 1.0]],
+    }
+    with pytest.raises(ValueError, match=r"\[-1, 1\]"):
+        validate_case_payload(c4_oob)
+
+
 def test_rejects_phone_number_leak() -> None:
     leaked_variants = [
         "-".join(["822", "3454", "3407"]),

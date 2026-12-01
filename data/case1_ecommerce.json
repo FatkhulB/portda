@@ -2156,11 +2156,45 @@
         "net_revenue_idr": 87659100.0
       }
     ],
+    "funnel_by_channel": [
+      {
+        "channel": "Referral",
+        "customers": 416,
+        "buyers_1plus": 416,
+        "buyers_2plus": 358,
+        "buyers_3plus": 307,
+        "buyers_5plus": 236
+      },
+      {
+        "channel": "Organic",
+        "customers": 775,
+        "buyers_1plus": 775,
+        "buyers_2plus": 620,
+        "buyers_3plus": 515,
+        "buyers_5plus": 367
+      },
+      {
+        "channel": "Paid Search",
+        "customers": 623,
+        "buyers_1plus": 623,
+        "buyers_2plus": 445,
+        "buyers_3plus": 329,
+        "buyers_5plus": 186
+      },
+      {
+        "channel": "Paid Social",
+        "customers": 686,
+        "buyers_1plus": 686,
+        "buyers_2plus": 394,
+        "buyers_3plus": 251,
+        "buyers_5plus": 126
+      }
+    ],
     "benchmarks": {
       "revenue_target_idr": 4000000000.0,
       "discount_cap_pct": 12.0,
       "m6_survival_target_pct": 30.0
     }
   },
-  "generated_at": "2026-11-30T15:11:10Z"
+  "generated_at": "2026-11-30T16:07:11Z"
 }

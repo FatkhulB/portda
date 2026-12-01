@@ -532,3 +532,18 @@ def test_case4_dashboard_yearly_metrics_and_monthly_nav_reconciliation(
     for s_key in ("min_variance", "max_sharpe", "equal_weight"):
         expected_final_nav = 100.0 * (1.0 + strat_metrics["all"][s_key]["cum_return_pct"] / 100.0)
         assert last_nav[f"{s_key}_nav"] == pytest.approx(expected_final_nav, abs=0.05)
+
+    # Check correlation_matrix: 6x6 symmetric Pearson correlation of daily log returns, diag=1.0, in [-1, 1].
+    corr = dash["correlation_matrix"]
+    assert set(corr.keys()) == {"tickers", "matrix"}
+    assert corr["tickers"] == EXPECTED_TICKERS
+    matrix = corr["matrix"]
+    assert len(matrix) == len(EXPECTED_TICKERS)
+    for i, row in enumerate(matrix):
+        assert len(row) == len(EXPECTED_TICKERS)
+        assert row[i] == 1.0
+        for j, val in enumerate(row):
+            assert isinstance(val, (int, float)) and not isinstance(val, bool)
+            assert math.isfinite(val)
+            assert -1.0 <= val <= 1.0
+            assert matrix[i][j] == matrix[j][i]

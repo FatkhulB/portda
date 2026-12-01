@@ -31,6 +31,7 @@ const REQUIRED_FILES = [
   "js/i18n-cases-b.js",
   "js/charts.js",
   "js/dashboard.js",
+  "js/infographic.js",
   "js/app.js",
   "js/case-viewer.js",
   "data/portfolio_data.json",
@@ -54,6 +55,61 @@ const REQUIRED_CASE_SLUGS = [
   "fintech-credit-risk-cutoff",
   "idx-markowitz-portfolio-risk",
 ];
+
+const REQUIRED_PANEL_GUIDE_KEYS = {
+  "ecommerce-cohort-survival": [
+    "bi-c1-trend",
+    "bi-c1-cat",
+    "bi-c1-ch-donut",
+    "bi-c1-treemap",
+    "bi-c1-tbl-sales",
+    "bi-c1-survival",
+    "bi-c1-rfm",
+    "bi-c1-funnel",
+    "bi-c1-tbl-rfm",
+    "bi-c1-heatmap",
+    "bi-c1-ltv-cac",
+    "bi-c1-region",
+    "bi-c1-tbl-econ",
+  ],
+  "ab-testing-bayesian-cuped": [
+    "bi-c2-compare",
+    "bi-c2-posterior",
+    "bi-c2-gauge",
+    "bi-c2-tbl-summary",
+    "bi-c2-seg-bar",
+    "bi-c2-lift-div",
+    "bi-c2-tbl-segments",
+    "bi-c2-power",
+    "bi-c2-cuped",
+    "bi-c2-tbl-guardrail",
+  ],
+  "fintech-credit-risk-cutoff": [
+    "bi-c3-decile-dr",
+    "bi-c3-decile-vol",
+    "bi-c3-tbl-decile",
+    "bi-c3-iv",
+    "bi-c3-roc",
+    "bi-c3-risk-matrix",
+    "bi-c3-tbl-iv",
+    "bi-c3-profit-live",
+    "bi-c3-tbl-cutoff",
+  ],
+  "idx-markowitz-portfolio-risk": [
+    "bi-c4-nav",
+    "bi-c4-mret",
+    "bi-c4-tbl-strategy",
+    "bi-c4-frontier",
+    "bi-c4-mc-bars",
+    "bi-c4-ewma",
+    "bi-c4-dd",
+    "bi-c4-alloc-bar",
+    "bi-c4-alloc-treemap",
+    "bi-c4-ticker-ret",
+    "bi-c4-corr",
+    "bi-c4-tbl-ticker",
+  ],
+};
 
 const JS_BUNDLE_PREFIX = "window.PORTFOLIO_DATA = ";
 const MIN_VENDOR_CHARTJS_BYTES = 150 * 1024;
@@ -424,6 +480,28 @@ function checkCaseDashboardContract(cs) {
     assert.ok(Array.isArray(dash.rfm_by_channel) && dash.rfm_by_channel.length > 0, "Case 1 missing rfm_by_channel rows");
     assert.ok(Array.isArray(dash.region_summary) && dash.region_summary.length > 0, "Case 1 missing region_summary rows");
     assert.ok(dash.benchmarks && typeof dash.benchmarks === "object", "Case 1 missing dashboard.benchmarks");
+    assert.ok(
+      Array.isArray(dash.funnel_by_channel) && dash.funnel_by_channel.length === 4,
+      "Case 1 dashboard.funnel_by_channel must have exactly 4 rows"
+    );
+    let funnelCustomersTotal = 0;
+    for (const row of dash.funnel_by_channel) {
+      assert.ok(typeof row.channel === "string" && row.channel.length > 0, "Case 1 funnel_by_channel row missing channel");
+      const seq = [row.customers, row.buyers_1plus, row.buyers_2plus, row.buyers_3plus, row.buyers_5plus];
+      for (const n of seq) {
+        assert.ok(typeof n === "number" && Number.isFinite(n) && n >= 0, `Invalid funnel count in ${row.channel}`);
+      }
+      assert.ok(
+        seq[0] >= seq[1] && seq[1] >= seq[2] && seq[2] >= seq[3] && seq[3] >= seq[4] && seq[4] >= 0,
+        `Non-monotonic funnel_by_channel counts in ${row.channel}: ${JSON.stringify(seq)}`
+      );
+      funnelCustomersTotal += row.customers;
+    }
+    assert.equal(
+      funnelCustomersTotal,
+      dash.total_records.customers,
+      `Case 1 funnel_by_channel customers sum (${funnelCustomersTotal}) !== total_records.customers (${dash.total_records.customers})`
+    );
   } else if (cs.slug === "ab-testing-bayesian-cuped") {
     assert.ok(Array.isArray(dash.devices) && dash.devices.length === 2, "Case 2 dashboard.devices must have 2 entries");
     assert.ok(Array.isArray(dash.spend_tiers) && dash.spend_tiers.length === 3, "Case 2 dashboard.spend_tiers must have 3 entries");
@@ -447,6 +525,44 @@ function checkCaseDashboardContract(cs) {
       "Case 4 missing 6-ticker yearly_ticker_metrics.all"
     );
     assert.ok(Array.isArray(dash.monthly_nav_series) && dash.monthly_nav_series.length > 0, "Case 4 missing monthly_nav_series rows");
+    const corr = dash.correlation_matrix;
+    assert.ok(corr && typeof corr === "object", "Case 4 missing dashboard.correlation_matrix");
+    assert.ok(Array.isArray(corr.tickers) && corr.tickers.length === 6, "Case 4 correlation_matrix.tickers must have 6 entries");
+    assert.ok(Array.isArray(corr.matrix) && corr.matrix.length === 6, "Case 4 correlation_matrix.matrix must be 6x6");
+    for (let i = 0; i < 6; i++) {
+      assert.ok(Array.isArray(corr.matrix[i]) && corr.matrix[i].length === 6, `Case 4 correlation_matrix row ${i} must have length 6`);
+      assert.equal(corr.matrix[i][i], 1.0, `Case 4 correlation_matrix diagonal [${i}][${i}] must equal 1.0`);
+      for (let j = 0; j < 6; j++) {
+        const val = corr.matrix[i][j];
+        assert.ok(typeof val === "number" && Number.isFinite(val) && val >= -1 && val <= 1, `Case 4 correlation_matrix[${i}][${j}] out of [-1,1]`);
+        assert.equal(val, corr.matrix[j][i], `Case 4 correlation_matrix not symmetric at [${i}][${j}]`);
+      }
+    }
+  }
+}
+
+/**
+ * Recursively verify that NO string anywhere inside `infographic_copy` contains digits (0-9).
+ * @param {unknown} value
+ * @param {string} currentPath
+ */
+function assertZeroDigitsDeep(value, currentPath) {
+  if (typeof value === "string") {
+    assert.equal(
+      /\d/.test(value),
+      false,
+      `Forbidden digit found inside infographic_copy at ${currentPath}: ${JSON.stringify(value)}`
+    );
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item, idx) => assertZeroDigitsDeep(item, `${currentPath}[${idx}]`));
+    return;
+  }
+  if (value && typeof value === "object") {
+    for (const [k, v] of Object.entries(value)) {
+      assertZeroDigitsDeep(v, `${currentPath}.${k}`);
+    }
   }
 }
 
@@ -463,6 +579,7 @@ function checkInteractiveMarkersAndJsSyntax() {
   const i18nCasesBJs = fs.readFileSync(path.join(REPO_ROOT, "js/i18n-cases-b.js"), "utf8");
   const chartsJs = fs.readFileSync(path.join(REPO_ROOT, "js/charts.js"), "utf8");
   const dashboardJs = fs.readFileSync(path.join(REPO_ROOT, "js/dashboard.js"), "utf8");
+  const infographicJs = fs.readFileSync(path.join(REPO_ROOT, "js/infographic.js"), "utf8");
   const appJs = fs.readFileSync(path.join(REPO_ROOT, "js/app.js"), "utf8");
   const caseViewerJs = fs.readFileSync(path.join(REPO_ROOT, "js/case-viewer.js"), "utf8");
 
@@ -474,6 +591,7 @@ function checkInteractiveMarkersAndJsSyntax() {
     ["js/i18n-cases-b.js", i18nCasesBJs],
     ["js/charts.js", chartsJs],
     ["js/dashboard.js", dashboardJs],
+    ["js/infographic.js", infographicJs],
     ["js/app.js", appJs],
     ["js/case-viewer.js", caseViewerJs],
   ]) {
@@ -498,6 +616,21 @@ function checkInteractiveMarkersAndJsSyntax() {
     typeof dashboardCtx.PortfolioDashboard.getState,
     "function",
     "js/dashboard.js must expose window.PortfolioDashboard.getState()"
+  );
+
+  // Verify js/infographic.js loads cleanly in a VM context and exposes window.PortfolioInfographic API.
+  const infographicCtx = { window: null, globalThis: null, console };
+  infographicCtx.window = infographicCtx;
+  infographicCtx.globalThis = infographicCtx;
+  vm.runInNewContext(infographicJs, infographicCtx, { filename: "js/infographic.js" });
+  assert.ok(
+    infographicCtx.PortfolioInfographic && typeof infographicCtx.PortfolioInfographic.render === "function",
+    "js/infographic.js must expose window.PortfolioInfographic.render()"
+  );
+  assert.equal(
+    typeof infographicCtx.PortfolioInfographic.destroy,
+    "function",
+    "js/infographic.js must expose window.PortfolioInfographic.destroy()"
   );
 
   // Light/Dark theme toggle & EN/ID language toggle wired on both index.html and case-study.html.
@@ -619,6 +752,71 @@ function checkInteractiveMarkersAndJsSyntax() {
           Object.keys(locCase.dashboard_copy.filter_labels).length > 0,
         `Missing ${langCode} dashboard_copy.filter_labels for ${slug}`
       );
+
+      // Exact panel_guides contract (44 keys total per language: C1=13, C2=10, C3=9, C4=12).
+      const expectedGuideKeys = REQUIRED_PANEL_GUIDE_KEYS[slug];
+      const guides = locCase.dashboard_copy.panel_guides;
+      assert.ok(
+        guides && typeof guides === "object" && !Array.isArray(guides),
+        `Missing ${langCode} dashboard_copy.panel_guides for ${slug}`
+      );
+      for (const guideKey of expectedGuideKeys) {
+        const entry = guides[guideKey];
+        assert.ok(entry && typeof entry === "object", `Missing ${langCode} panel_guides["${guideKey}"] in ${slug}`);
+        assert.ok(
+          typeof entry.how_to_read === "string" && entry.how_to_read.trim().length > 0,
+          `Missing ${langCode} panel_guides["${guideKey}"].how_to_read in ${slug}`
+        );
+        assert.ok(
+          typeof entry.look_for === "string" && entry.look_for.trim().length > 0,
+          `Missing ${langCode} panel_guides["${guideKey}"].look_for in ${slug}`
+        );
+      }
+
+      // Complete infographic_copy contract + STRICT zero-digit (/\d/) enforcement.
+      const ig = locCase.infographic_copy;
+      assert.ok(ig && typeof ig === "object" && !Array.isArray(ig), `Missing ${langCode} infographic_copy for ${slug}`);
+      for (const igStrKey of [
+        "title",
+        "subtitle",
+        "flow_title",
+        "waffle_title",
+        "waffle_caption",
+        "waffle_unit",
+        "compare_title",
+        "compare_caption",
+        "takeaway",
+      ]) {
+        assert.ok(
+          typeof ig[igStrKey] === "string" && ig[igStrKey].trim().length > 0,
+          `Missing ${langCode} infographic_copy.${igStrKey} for ${slug}`
+        );
+      }
+      assert.ok(Array.isArray(ig.hero) && ig.hero.length === 3, `Expected 3 ${langCode} infographic_copy.hero items for ${slug}`);
+      for (const h of ig.hero) {
+        assert.ok(h.label && h.meaning, `Incomplete ${langCode} infographic_copy.hero item in ${slug}`);
+      }
+      assert.ok(Array.isArray(ig.flow_steps) && ig.flow_steps.length === 4, `Expected 4 ${langCode} infographic_copy.flow_steps for ${slug}`);
+      for (const fsItem of ig.flow_steps) {
+        assert.ok(fsItem.label && fsItem.note, `Incomplete ${langCode} infographic_copy.flow_steps item in ${slug}`);
+      }
+      const expectedWaffleGroups = slug === "idx-markowitz-portfolio-risk" ? 1 : 2;
+      assert.ok(
+        Array.isArray(ig.waffle_groups) && ig.waffle_groups.length === expectedWaffleGroups,
+        `Expected ${expectedWaffleGroups} ${langCode} infographic_copy.waffle_groups for ${slug}`
+      );
+      for (const wg of ig.waffle_groups) {
+        assert.ok(wg.label, `Incomplete ${langCode} infographic_copy.waffle_groups item in ${slug}`);
+      }
+      assert.ok(Array.isArray(ig.compare_items), `Expected array ${langCode} infographic_copy.compare_items for ${slug}`);
+      for (const ci of ig.compare_items) {
+        assert.ok(ci.label, `Incomplete ${langCode} infographic_copy.compare_items entry in ${slug}`);
+      }
+      assert.ok(Array.isArray(ig.concepts) && ig.concepts.length === 3, `Expected 3 ${langCode} infographic_copy.concepts for ${slug}`);
+      for (const c of ig.concepts) {
+        assert.ok(c.term && c.analogy && c.one_liner, `Incomplete ${langCode} infographic_copy.concepts item in ${slug}`);
+      }
+      assertZeroDigitsDeep(ig, `${langCode}.${slug}.infographic_copy`);
     }
   }
 
@@ -634,6 +832,7 @@ function checkInteractiveMarkersAndJsSyntax() {
     "js/i18n-cases-a.js",
     "js/i18n-cases-b.js",
     "js/dashboard.js",
+    "js/infographic.js",
     "js/app.js",
     "js/case-viewer.js",
   ]) {
@@ -645,19 +844,25 @@ function checkInteractiveMarkersAndJsSyntax() {
     );
   }
 
-  // Interactive BI Dashboard Studio, 7-part storytelling markers, and collapsed-by-default Technical Appendix.
+  // Interactive BI Dashboard Studio, Visual Infographic Summary, 7-part storytelling markers, and collapsed Technical Appendix.
   const dashScriptIdx = caseHtml.search(/<script[^>]+src\s*=\s*["']js\/dashboard\.js["'][^>]*>/i);
+  const infographicScriptIdx = caseHtml.search(/<script[^>]+src\s*=\s*["']js\/infographic\.js["'][^>]*>/i);
   const viewerScriptIdx = caseHtml.search(/<script[^>]+src\s*=\s*["']js\/case-viewer\.js["'][^>]*>/i);
   assert.ok(dashScriptIdx !== -1, "case-study.html must load js/dashboard.js");
+  assert.ok(infographicScriptIdx !== -1, "case-study.html must load js/infographic.js");
   assert.ok(viewerScriptIdx !== -1, "case-study.html must load js/case-viewer.js");
   assert.ok(
-    dashScriptIdx < viewerScriptIdx,
-    "case-study.html must load js/dashboard.js before js/case-viewer.js"
+    dashScriptIdx < infographicScriptIdx && infographicScriptIdx < viewerScriptIdx,
+    "case-study.html must load js/infographic.js strictly between js/dashboard.js and js/case-viewer.js"
   );
+  assert.match(caseHtml, /id\s*=\s*["']sec-infographic["']/, "case-study.html missing #sec-infographic");
+  assert.match(caseHtml, /id\s*=\s*["']case-infographic-mount["']/, "case-study.html missing #case-infographic-mount");
+  assert.match(caseHtml, /href\s*=\s*["']#sec-infographic["']/, 'case-study.html missing jump link href="#sec-infographic"');
   assert.match(caseHtml, /id\s*=\s*["']bi-dashboard-mount["']/, "case-study.html missing #bi-dashboard-mount");
   assert.match(caseHtml, /id\s*=\s*["']case-jump-bar["']/, "case-study.html missing #case-jump-bar");
   for (const secId of [
     "sec-overview",
+    "sec-infographic",
     "sec-background",
     "sec-data",
     "sec-dashboard",
@@ -668,7 +873,7 @@ function checkInteractiveMarkersAndJsSyntax() {
     assert.match(
       caseHtml,
       new RegExp(`id\\s*=\\s*["']${secId}["']`),
-      `case-study.html missing 7-part section #${secId}`
+      `case-study.html missing section #${secId}`
     );
   }
   const techDetailsMatch = caseHtml.match(/<details\b[^>]*id\s*=\s*["']tech-appendix["'][^>]*>/i);
@@ -679,6 +884,7 @@ function checkInteractiveMarkersAndJsSyntax() {
     '<details id="tech-appendix"> must be collapsed by default (no open attribute)'
   );
   assert.match(caseViewerJs, /PortfolioDashboard\.mount\s*\(/, "js/case-viewer.js missing PortfolioDashboard.mount wiring");
+  assert.match(caseViewerJs, /PortfolioInfographic\.render\s*\(/, "js/case-viewer.js missing PortfolioInfographic.render wiring");
   assert.match(dashboardJs, /id\s*:\s*["']bi-cutoff-slider["']/, "js/dashboard.js missing Case 3 #bi-cutoff-slider control");
 
   // Case 3 underwriting PD cutoff slider wired in case-study.html + js/case-viewer.js.

@@ -300,3 +300,29 @@ def test_case1_dashboard_cross_filter_reconciliation(tmp_path: Path) -> None:
     assert benchmarks["revenue_target_idr"] == 4_000_000_000.0
     assert benchmarks["discount_cap_pct"] == 12.0
     assert benchmarks["m6_survival_target_pct"] == 30.0
+
+    # Funnel by channel: 4 channels, total customers match, monotonically non-increasing, matches repeat rate.
+    funnel = dash["funnel_by_channel"]
+    assert len(funnel) == 4
+    assert [row["channel"] for row in funnel] == list(EXPECTED_CHANNELS)
+    assert sum(row["customers"] for row in funnel) == dash["total_records"]["customers"]
+    econ_by_channel = {r["channel"]: r for r in payload["tables"]["channel_economics"]}
+    for row in funnel:
+        assert {
+            "channel",
+            "customers",
+            "buyers_1plus",
+            "buyers_2plus",
+            "buyers_3plus",
+            "buyers_5plus",
+        }.issubset(row.keys())
+        assert (
+            row["customers"]
+            >= row["buyers_1plus"]
+            >= row["buyers_2plus"]
+            >= row["buyers_3plus"]
+            >= row["buyers_5plus"]
+            >= 0
+        )
+        repeat_pct = round(100.0 * row["buyers_2plus"] / row["customers"], 2)
+        assert repeat_pct == pytest.approx(econ_by_channel[row["channel"]]["repeat_rate_pct"], abs=0.01)

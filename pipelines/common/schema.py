@@ -41,10 +41,93 @@ NON_EMPTY_LIST_FIELDS: tuple[str, ...] = (
 )
 
 KPI_REQUIRED_KEYS: tuple[str, ...] = ("label", "value", "delta", "detail")
+FUNNEL_ROW_KEYS: tuple[str, ...] = (
+    "channel",
+    "customers",
+    "buyers_1plus",
+    "buyers_2plus",
+    "buyers_3plus",
+    "buyers_5plus",
+)
 
 FORBIDDEN_PHONE_REGEX = re.compile(
     r"(?:\+62\s*(?:822|851)|822[\s\-]?3454[\s\-]?3407|851[\s\-]?9832[\s\-]?3402)"
 )
+
+
+def _validate_funnel_by_channel(funnel: Any, total_records: Any) -> None:
+    """Validate Case 1 dashboard.funnel_by_channel structure, monotonicity, and totals."""
+    if not isinstance(funnel, list) or len(funnel) == 0:
+        raise ValueError("dashboard.funnel_by_channel must be a non-empty list")
+
+    total_customers = 0
+    for idx, row in enumerate(funnel):
+        if not isinstance(row, dict):
+            raise ValueError(f"dashboard.funnel_by_channel[{idx}] must be a dict")
+        for key in FUNNEL_ROW_KEYS:
+            if key not in row:
+                raise ValueError(f"dashboard.funnel_by_channel[{idx}] missing key: {key}")
+        if not isinstance(row["channel"], str) or not row["channel"]:
+            raise ValueError(f"dashboard.funnel_by_channel[{idx}].channel must be a non-empty str")
+
+        counts = [row[k] for k in FUNNEL_ROW_KEYS[1:]]
+        if any(isinstance(val, bool) or not isinstance(val, int) for val in counts):
+            raise ValueError(f"dashboard.funnel_by_channel[{idx}] counts must be integers")
+        c0, c1, c2, c3, c5 = counts
+        if not (c0 >= c1 >= c2 >= c3 >= c5 >= 0):
+            raise ValueError(
+                f"dashboard.funnel_by_channel[{idx}] counts must be monotonically non-increasing"
+            )
+        total_customers += c0
+
+    if isinstance(total_records, dict) and isinstance(total_records.get("customers"), int):
+        if total_customers != total_records["customers"]:
+            raise ValueError(
+                "dashboard.funnel_by_channel customer sum must match dashboard.total_records.customers"
+            )
+
+
+def _validate_correlation_matrix(corr: Any) -> None:
+    """Validate Case 4 dashboard.correlation_matrix symmetry, unit diagonal, and [-1, 1] bounds."""
+    if not isinstance(corr, dict):
+        raise ValueError("dashboard.correlation_matrix must be a dict")
+    tickers = corr.get("tickers")
+    matrix = corr.get("matrix")
+    if not isinstance(tickers, list) or len(tickers) < 2 or not all(
+        isinstance(t, str) and t for t in tickers
+    ):
+        raise ValueError("dashboard.correlation_matrix.tickers must be a list of >=2 strings")
+
+    n = len(tickers)
+    if not isinstance(matrix, list) or len(matrix) != n:
+        raise ValueError(f"dashboard.correlation_matrix.matrix must be {n}x{n}")
+
+    for i, row in enumerate(matrix):
+        if not isinstance(row, list) or len(row) != n:
+            raise ValueError(f"dashboard.correlation_matrix.matrix[{i}] must have length {n}")
+        for j, val in enumerate(row):
+            if isinstance(val, bool) or not isinstance(val, (int, float)):
+                raise ValueError(
+                    f"dashboard.correlation_matrix.matrix[{i}][{j}] must be a finite number"
+                )
+            fval = float(val)
+            if not math.isfinite(fval):
+                raise ValueError(f"non-finite float detected at dashboard.correlation_matrix[{i}][{j}]")
+            if fval < -1.0 or fval > 1.0:
+                raise ValueError(
+                    f"dashboard.correlation_matrix.matrix[{i}][{j}]={fval} outside [-1, 1]"
+                )
+
+    for i in range(n):
+        if float(matrix[i][i]) != 1.0:
+            raise ValueError(
+                f"dashboard.correlation_matrix diagonal entry [{i}][{i}] must equal 1.0"
+            )
+        for j in range(i + 1, n):
+            if float(matrix[i][j]) != float(matrix[j][i]):
+                raise ValueError(
+                    f"dashboard.correlation_matrix must be symmetric at [{i}][{j}] vs [{j}][{i}]"
+                )
 
 
 def _assert_finite_numbers(value: Any, path: str = "payload") -> None:
@@ -91,6 +174,19 @@ def validate_case_payload(payload: dict) -> None:
         raise ValueError("tables must be a dict")
     if not isinstance(payload["dashboard"], dict) or len(payload["dashboard"]) == 0:
         raise ValueError("dashboard must be a non-empty dict")
+
+    dashboard = payload["dashboard"]
+    if payload["slug"] == "ecommerce-cohort-survival" or "funnel_by_channel" in dashboard:
+        if "funnel_by_channel" not in dashboard:
+            raise ValueError("dashboard missing required key: funnel_by_channel")
+        _validate_funnel_by_channel(
+            dashboard["funnel_by_channel"],
+            dashboard.get("total_records"),
+        )
+    if payload["slug"] == "idx-markowitz-portfolio-risk" or "correlation_matrix" in dashboard:
+        if "correlation_matrix" not in dashboard:
+            raise ValueError("dashboard missing required key: correlation_matrix")
+        _validate_correlation_matrix(dashboard["correlation_matrix"])
 
     _assert_finite_numbers(payload)
 

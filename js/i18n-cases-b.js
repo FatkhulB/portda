@@ -195,7 +195,102 @@
           risk_high: "High Risk (Deciles 1–3)",
           reset: "Reset to Optimal (20%)",
           records_label: "Holdout Loans"
+        },
+        panel_guides: {
+          "bi-c3-decile-dr": {
+            how_to_read: "Bars show actual default rates across risk deciles from riskiest (D1) to safest (D10), with a horizontal reference line marking the overall holdout average. Click any decile bar to filter its risk band.",
+            look_for: "Look for a steep staircase dropping smoothly from left to right — confirming the scorecard separates high-risk applicants cleanly."
+          },
+          "bi-c3-decile-vol": {
+            how_to_read: "Stacked or grouped bars display how many holdout loans are approved versus declined inside each risk decile at your chosen PD cutoff.",
+            look_for: "Slide the PD cutoff left and right to watch approvals disappear from the riskiest left-hand deciles first while keeping safe deciles intact."
+          },
+          "bi-c3-tbl-decile": {
+            how_to_read: "Lists holdout loan count, defaults, default rate, cumulative bad capture, and risk lift per decile under active filters.",
+            look_for: "Notice how Deciles 1 and 2 together capture over half of all defaults despite representing only one-fifth of applicants."
+          },
+          "bi-c3-iv": {
+            how_to_read: "Horizontal bars rank each borrower attribute by train-only Information Value (IV) — longer bars carry stronger power to separate payers from defaulters.",
+            look_for: "Debt-to-income ratio and credit utilization stand well above other features, marking them as top data-quality priorities."
+          },
+          "bi-c3-roc": {
+            how_to_read: "Plots true-positive default capture (vertical) against false-alarm rate (horizontal) on 2,000 unseen holdout loans; the diagonal marks random coin-flip guessing.",
+            look_for: "The wide bow above the diagonal reflects an AUC of 0.809 and KS of 46.0% achieved without any test leakage."
+          },
+          "bi-c3-risk-matrix": {
+            how_to_read: "Cross-tabulates prior past-due history (rows: 0, 1, 2+) against model risk bands (columns: Low, Medium, High), displaying default rate and approved loan count in each cell.",
+            look_for: "Watch darker high-default cells cluster in the High Risk + repeated past-due corner — and vanish as you tighten the PD cutoff."
+          },
+          "bi-c3-tbl-iv": {
+            how_to_read: "Reports each predictor's exact train-only IV value alongside its standard credit-scoring strength tier (Medium, Strong, Very Strong).",
+            look_for: "Focus bureau validation and monthly drift monitoring on features rated Strong or Very Strong first."
+          },
+          "bi-c3-profit-live": {
+            how_to_read: "Curves compare expected profit and realized holdout profit across 25 candidate PD cutoffs, annotated with both the break-even PD line and your active cutoff marker.",
+            look_for: "Notice profit peaks right near the theoretical 20.45% break-even line — approving riskier loans to the right destroys net rupiah value."
+          },
+          "bi-c3-tbl-cutoff": {
+            how_to_read: "Compares approval rate, expected NPL, realized NPL, expected profit, and realized profit across candidate cutoff rows, highlighting your active threshold.",
+            look_for: "Compare the 20% optimal row against the 45% or approve-all rows to see how declining the riskiest 20% boosts profit by +20.2%."
+          }
         }
+      },
+
+      infographic_copy: {
+        title: "Turning Credit Risk Scores into Higher Portfolio Profit",
+        subtitle: "How zero-leakage scoring and break-even economics cut bad loans nearly in half while keeping approvals healthy.",
+        hero: [
+          {
+            label: "Holdout ROC-AUC",
+            meaning: "How cleanly the frozen scorecard ranks defaulters ahead of reliable payers on unseen applications."
+          },
+          {
+            label: "Optimal PD Approval Cutoff",
+            meaning: "Maximum predicted default chance still worth approving once interest margin and default loss are balanced."
+          },
+          {
+            label: "Expected Profit Gain vs Approve-All",
+            meaning: "Extra rupiah earned on the holdout book simply by declining the riskiest slice of applicants."
+          }
+        ],
+        flow_title: "What Happens to Untouched Holdout Loans at the Optimal Cutoff",
+        flow_steps: [
+          { label: "Holdout applications", note: "Fresh loan applications locked aside before any model fitting began." },
+          { label: "Approved loans", note: "Applicants passing the automated probability-of-default cutoff." },
+          { label: "Repaid loans", note: "Approved borrowers who repaid in full and generated net interest margin." },
+          { label: "Defaulted loans", note: "Remaining defaults kept tightly controlled well below the approve-all baseline." }
+        ],
+        waffle_title: "Bad Loans per Hundred Approved Applications",
+        waffle_caption: "Red squares show defaults out of every hundred approved loans: bad loans fall from {a} when approving everyone down to {b} at the optimal cutoff.",
+        waffle_unit: "defaults per hundred loans",
+        waffle_groups: [
+          { label: "Approve all" },
+          { label: "Optimal cutoff" }
+        ],
+        compare_title: "Expected Holdout Profit: Approve All vs Optimal Cutoff",
+        compare_caption: "Filtering out high-risk applicants lifts expected portfolio profit from {a} under approve-all up to {b} — earning more money from fewer loans.",
+        compare_items: [
+          { label: "Approve all" },
+          { label: "Optimal cutoff" }
+        ],
+        concepts: [
+          {
+            term: "Probability of Default",
+            analogy: "Think of a weather rain chance for a loan: a clear percentage showing how likely a borrower is to miss repayment.",
+            one_liner: "Replacing rigid pass-fail rules with a calibrated default probability lets credit teams price and filter risk smoothly."
+          },
+          {
+            term: "WoE & IV",
+            analogy: "Like a report card grading each applicant clue on whether it leans safer or riskier than the typical borrower.",
+            one_liner: "Weight of Evidence and Information Value keep scorecards transparent, auditable, and free of black-box surprises."
+          },
+          {
+            term: "Cutoff & break-even",
+            analogy: "Because one defaulted loan erases the interest from several repaid loans, there is an exact risk line where approving stops paying off.",
+            one_liner: "Setting the approval line right beside break-even maximizes total rupiah profit instead of chasing raw loan volume."
+          }
+        ],
+        takeaway: "Smart underwriting is not about rejecting everyone — declining just the riskiest fifth of applicants removes most defaults and lifts net rupiah profit substantially."
       },
 
       business_problem:
@@ -551,7 +646,102 @@
           risk_high: "Risiko Tinggi (Desil 1–3)",
           reset: "Reset ke Optimal (20%)",
           records_label: "Pinjaman Holdout"
+        },
+        panel_guides: {
+          "bi-c3-decile-dr": {
+            how_to_read: "Batang menampilkan tingkat gagal bayar aktual per desil risiko dari terberisiko (D1) ke teraman (D10), lengkap dengan garis horizontal rata-rata holdout. Klik batang desil untuk memfilter kelompok risikonya.",
+            look_for: "Cari pola tangga menurun tajam dari kiri ke kanan — bukti bahwa scorecard memeringkat calon peminjam macet dengan rapi."
+          },
+          "bi-c3-decile-vol": {
+            how_to_read: "Batang menunjukkan jumlah pinjaman holdout yang disetujui dibanding ditolak pada tiap desil risiko sesuai posisi cutoff PD aktif.",
+            look_for: "Geser slider cutoff PD ke kiri dan kanan untuk melihat penolakan menyasar desil paling berisiko terlebih dahulu sementara desil aman tetap lolos."
+          },
+          "bi-c3-tbl-decile": {
+            how_to_read: "Merinci jumlah pinjaman, kasus gagal bayar, tingkat default, tangkapan gagal bayar kumulatif, dan risk lift per desil sesuai filter aktif.",
+            look_for: "Perhatikan bagaimana Desil 1 dan 2 saja menangkap lebih dari separuh gagal bayar meski hanya berisi seperlima total pemohon."
+          },
+          "bi-c3-iv": {
+            how_to_read: "Batang horizontal mengurutkan tiap sinyal peminjam menurut Information Value (IV) khusus data latih — makin panjang berarti daya pemisah makin kuat.",
+            look_for: "Rasio cicilan utang dan pemakaian limit kredit unggul jauh di atas fitur lain sehingga menjadi prioritas utama kualitas data."
+          },
+          "bi-c3-roc": {
+            how_to_read: "Memetakan tingkat penangkapan gagal bayar (vertikal) terhadap alarm palsu (horizontal) pada 2.000 pinjaman holdout; garis diagonal melambangkan tebakan acak.",
+            look_for: "Lengkungan tinggi di atas diagonal mencerminkan AUC 0,809 dan KS 46,0% tanpa kebocoran data uji."
+          },
+          "bi-c3-risk-matrix": {
+            how_to_read: "Tabel silang antara riwayat telat bayar (baris: 0, 1, 2+) dan kelompok risiko model (kolom: Rendah, Menengah, Tinggi), menampilkan tingkat gagal bayar serta jumlah pinjaman disetujui.",
+            look_for: "Amati sel gelap berisiko tinggi berkumpul di sudut Risiko Tinggi + sering telat bayar — lalu lihat sel itu tersaring saat cutoff PD diperketat."
+          },
+          "bi-c3-tbl-iv": {
+            how_to_read: "Menampilkan nilai IV persis dari data latih beserta kategori kekuatan prediktif standar industri (Sedang, Kuat, Sangat Kuat).",
+            look_for: "Prioritaskan validasi data biro dan pantauan drift bulanan pada fitur berkategori Kuat dan Sangat Kuat."
+          },
+          "bi-c3-profit-live": {
+            how_to_read: "Kurva membandingkan laba ekspektasi dan laba realisasi holdout di 25 batas PD, diberi garis vertikal titik impas PD serta penanda cutoff aktif Anda.",
+            look_for: "Perhatikan puncak laba tepat di sebelah garis impas 20,45% — menyetujui peminjam lebih berisiko di sebelah kanan justru menggerus keuntungan."
+          },
+          "bi-c3-tbl-cutoff": {
+            how_to_read: "Membandingkan tingkat persetujuan, estimasi NPL, NPL realisasi, laba ekspektasi, dan laba realisasi antar kandidat cutoff sambil menyorot posisi aktif.",
+            look_for: "Bandingkan baris optimal 20% dengan baris 45% atau setujui-semua untuk melihat bagaimana menolak 20% terberisiko mengangkat laba +20,2%."
+          }
         }
+      },
+
+      infographic_copy: {
+        title: "Mengubah Skor Risiko Kredit Menjadi Laba Portofolio Lebih Tinggi",
+        subtitle: "Bagaimana skoring bebas kebocoran dan batas impas memangkas kredit macet hampir separuhnya sambil menjaga persetujuan tetap sehat.",
+        hero: [
+          {
+            label: "ROC-AUC Data Holdout",
+            meaning: "Seberapa bersih scorecard yang dibekukan menempatkan calon gagal bayar di depan pembayar lancar pada pinjaman baru."
+          },
+          {
+            label: "Cutoff Persetujuan PD Optimal",
+            meaning: "Batas maksimal peluang gagal bayar yang masih layak disetujui setelah menimbang margin bunga dan kerugian pokok."
+          },
+          {
+            label: "Tambahan Laba vs Setujui Semua",
+            meaning: "Tambahan rupiah pada buku holdout semata dengan menyaring lapisan pemohon paling berisiko."
+          }
+        ],
+        flow_title: "Alur Pinjaman Holdout pada Batas Persetujuan Optimal",
+        flow_steps: [
+          { label: "Pengajuan holdout", note: "Aplikasi pinjaman terpisah yang dikunci rapat sebelum pelatihan model dimulai." },
+          { label: "Pinjaman disetujui", note: "Pemohon yang lolos batas otomatis peluang gagal bayar." },
+          { label: "Pinjaman lunas", note: "Peminjam disetujui yang melunasi penuh dan memberi margin bunga bersih." },
+          { label: "Pinjaman macet", note: "Sisa gagal bayar yang berhasil ditekan jauh di bawah baseline setujui semua." }
+        ],
+        waffle_title: "Kredit Macet per Seratus Pinjaman yang Disetujui",
+        waffle_caption: "Kotak merah menunjukkan kasus gagal bayar per seratus pinjaman disetujui: kredit macet turun dari {a} bila menyetujui semua menjadi {b} pada cutoff optimal.",
+        waffle_unit: "gagal bayar per seratus pinjaman",
+        waffle_groups: [
+          { label: "Setujui semua" },
+          { label: "Cutoff optimal" }
+        ],
+        compare_title: "Ekspektasi Laba Holdout: Setujui Semua vs Cutoff Optimal",
+        compare_caption: "Menyaring pemohon berisiko tinggi menaikkan ekspektasi laba portofolio dari {a} pada setujui semua menjadi {b} — laba lebih besar dari pinjaman lebih selektif.",
+        compare_items: [
+          { label: "Setujui semua" },
+          { label: "Cutoff optimal" }
+        ],
+        concepts: [
+          {
+            term: "Probability of Default",
+            analogy: "Seperti prakiraan peluang hujan untuk pinjaman: angka persen jelas yang menunjukkan seberapa besar kemungkinan peminjam gagal melunasi.",
+            one_liner: "Mengganti aturan kaku dengan peluang gagal bayar terkalibrasi memudahkan tim risiko menyaring pengajuan secara halus."
+          },
+          {
+            term: "WoE & IV",
+            analogy: "Ibarat rapor yang menilai apakah setiap ciri peminjam cenderung lebih aman atau lebih berisiko daripada rata-rata.",
+            one_liner: "Weight of Evidence dan Information Value menjaga scorecard tetap transparan, bisa diaudit, dan bebas kejutan kotak hitam."
+          },
+          {
+            term: "Cutoff & titik impas",
+            analogy: "Karena satu kredit macet menghapus bunga dari beberapa kredit lancar, ada batas risiko persis tempat persetujuan berhenti menguntungkan.",
+            one_liner: "Menempatkan garis persetujuan tepat di dekat titik impas memaksimalkan laba rupiah alih-alih sekadar mengejar volume."
+          }
+        ],
+        takeaway: "Underwriting yang cerdas bukan berarti menolak semua orang — cukup menyaring seperlima pemohon paling berisiko untuk membuang mayoritas kredit macet dan mengangkat laba bersih."
       },
 
       business_problem:
@@ -907,7 +1097,114 @@
           equal_weight: "Equal-Weight (1/6 Each)",
           reset: "Reset Filters",
           records_label: "Trading Days"
+        },
+        panel_guides: {
+          "bi-c4-nav": {
+            how_to_read: "Lines track compounded portfolio value starting from base 100 (dashed reference line) across all three strategies over the selected calendar period.",
+            look_for: "Watch how closely Min-Variance and Equal-Weight move compared with the wider upward and downward swings of concentrated Max-Sharpe."
+          },
+          "bi-c4-mret": {
+            how_to_read: "Bars show month-by-month percentage gains (above zero) and losses (below zero) for your currently selected portfolio strategy and period.",
+            look_for: "Count the deepest negative monthly bars to feel the real short-term turbulence hidden behind annualized averages."
+          },
+          "bi-c4-tbl-strategy": {
+            how_to_read: "Compares annualized return, volatility, Sharpe ratio, and max drawdown across all three strategies. Click any strategy row to switch the dashboard focus.",
+            look_for: "Weigh Max-Sharpe's higher historical return against its steeper volatility and drawdown compared with defensive Min-Variance."
+          },
+          "bi-c4-frontier": {
+            how_to_read: "Plots annualized volatility (horizontal) against expected return (vertical): the curve marks the best long-only combinations of the six IDX blue chips.",
+            look_for: "Notice diversified portfolios sit further left (lower risk) than every individual stock, with Min-Variance anchoring the left-most tip."
+          },
+          "bi-c4-mc-bars": {
+            how_to_read: "Grouped bars show simulated 1-month crash losses (95% VaR, 95% CVaR, and 99% CVaR) from 10,000 correlated paths, scaled live to your chosen capital.",
+            look_for: "Compare Min-Variance against Max-Sharpe in rupiah to see how much extra worst-case tail capital a single-stock bet puts at risk."
+          },
+          "bi-c4-ewma": {
+            how_to_read: "Lines show RiskMetrics exponentially weighted volatility (lambda = 0.94), reacting rapidly whenever recent trading days turn turbulent.",
+            look_for: "Spikes rising above the 23.37% Min-Variance baseline act as a practical warning to trim equity exposure and hold cash."
+          },
+          "bi-c4-dd": {
+            how_to_read: "Measures how far each strategy has fallen below its running peak value (0% means a fresh high; deeper valleys mean heavier peak-to-trough pain).",
+            look_for: "Check both depth and duration underwater — even low-volatility stock mixes face deep dips during market-wide sell-offs."
+          },
+          "bi-c4-alloc-bar": {
+            how_to_read: "Horizontal bars display target weight percentage and rupiah allocation across the six IDX blue-chip tickers for the selected strategy and capital.",
+            look_for: "Contrast Min-Variance's six-stock spread against Max-Sharpe's single 100% bar on ASII.JK."
+          },
+          "bi-c4-alloc-treemap": {
+            how_to_read: "Tile sizes show proportional rupiah capital placed in each blue-chip stock under your active strategy and capital mandate.",
+            look_for: "Instantly spot concentration risk: a balanced quilt signals diversification, while one solid block reveals single-issuer exposure."
+          },
+          "bi-c4-ticker-ret": {
+            how_to_read: "Bars compare individual stock returns across the six IDX blue chips during your selected calendar period.",
+            look_for: "See which tickers carried positive momentum versus which dragged index performance during specific years."
+          },
+          "bi-c4-corr": {
+            how_to_read: "Six-by-six grid displays daily return Pearson correlation between every pair of IDX stocks (1.00 on the diagonal; stronger shading means tighter co-movement).",
+            look_for: "Notice high correlation among the three major banks (BBCA, BBRI, BMRI) — explaining why Markowitz shifts weight toward ICBP and ASII to cut risk."
+          },
+          "bi-c4-tbl-ticker": {
+            how_to_read: "Lists each blue-chip stock's period return, annualized volatility, maximum drawdown, target weight, and rupiah capital allocation.",
+            look_for: "Check how stocks with lower correlation and calmer volatility earn larger allocations inside the Min-Variance portfolio."
+          }
         }
+      },
+
+      infographic_copy: {
+        title: "Balancing Return and Crash Risk Across IDX Blue-Chip Stocks",
+        subtitle: "Why spreading capital by correlation cuts tail loss — and why unconstrained return chasing carries hidden concentration risk.",
+        hero: [
+          {
+            label: "Max-Sharpe Ratio",
+            meaning: "Best historical excess return per unit of volatility above the safe BI-Rate hurdle, achieved by concentrating into one stock."
+          },
+          {
+            label: "Min-Variance Volatility",
+            meaning: "Yearly price swing of the calmest diversified six-stock mix — smoother than splitting capital equally."
+          },
+          {
+            label: "Average Pairwise Correlation",
+            meaning: "How tightly the six Indonesian blue-chip stocks move together on typical trading days."
+          }
+        ],
+        flow_title: "How Real IDX Prices Become a Tail-Risk Budget",
+        flow_steps: [
+          { label: "Reference capital mandate", note: "Illustrative rupiah portfolio scaled cleanly across treasury sizes." },
+          { label: "Liquid IDX blue-chip tickers", note: "Six bellwether stocks spanning banking, telecom, automotive, and staples." },
+          { label: "Aligned market trading days", note: "Common historical exchange sessions shared cleanly across all tickers." },
+          { label: "Monte Carlo market paths", note: "Correlated one-month stress simulations estimating worst-tail rupiah losses." }
+        ],
+        waffle_title: "Picture One-Month Tail Risk: One Bad Month in Twenty",
+        waffle_caption: "Out of twenty simulated months, nineteen stay calmer while one stressed month crosses the ninety-five-percent VaR line of {a} ({b} of capital).",
+        waffle_unit: "one stressed month out of twenty",
+        waffle_groups: [
+          { label: "One worst month in twenty" }
+        ],
+        compare_title: "Risk-Adjusted Performance Across Strategies (Sharpe Ratio)",
+        compare_caption: "Sharpe ratio grades excess return above the safe BI-Rate per unit of volatility — {a} leads on paper, yet sacrifices diversification.",
+        compare_items: [
+          { label: "Min-Variance" },
+          { label: "Max-Sharpe" },
+          { label: "Equal-Weight" }
+        ],
+        concepts: [
+          {
+            term: "Diversification & correlation",
+            analogy: "Carrying both an umbrella and sunglasses beats buying six identical umbrellas that all fail in the same wind.",
+            one_liner: "Combining stocks that do not tumble in lockstep shrinks portfolio swings more effectively than equal weights."
+          },
+          {
+            term: "VaR & CVaR",
+            analogy: "VaR is the flood height exceeded only in rare storm months; CVaR is the average water depth when that storm actually hits.",
+            one_liner: "Measuring worst-tail rupiah losses turns abstract volatility into hard capital risk limits."
+          },
+          {
+            term: "Sharpe ratio",
+            analogy: "Like grading a road trip by extra speed gained above the safe speed limit per bump endured along the way.",
+            one_liner: "Comparing excess return per unit of volatility reveals whether taking equity risk beats parking cash safely."
+          }
+        ],
+        takeaway: "Optimization without guardrails chases yesterday's sole winner into a risky single-stock bet. Pairing a diversified Min-Variance core with single-issuer caps, live EWMA alerts, and hard CVaR limits keeps risk disciplined."
       },
 
       business_problem:
@@ -1265,7 +1562,114 @@
           equal_weight: "Bobot Merata (1/6 Tiap Saham)",
           reset: "Reset Filter",
           records_label: "Hari Bursa"
+        },
+        panel_guides: {
+          "bi-c4-nav": {
+            how_to_read: "Garis melacak pertumbuhan nilai portofolio majemuk mulai dari indeks 100 (garis acuan putus-putus) untuk ketiga strategi pada periode terpilih.",
+            look_for: "Bandingkan kestabilan Min-Variance dan Bobot Merata terhadap ayunan naik-turun yang jauh lebih lebar pada Max-Sharpe."
+          },
+          "bi-c4-mret": {
+            how_to_read: "Batang menunjukkan imbal hasil bulanan positif (di atas nol) dan negatif (di bawah nol) untuk strategi serta periode yang sedang aktif.",
+            look_for: "Perhatikan batang merah terdalam untuk merasakan besarnya guncangan bulanan yang kerap tertutup rata-rata tahunan."
+          },
+          "bi-c4-tbl-strategy": {
+            how_to_read: "Membandingkan return tahunan, volatilitas, Sharpe ratio, dan max drawdown ketiga strategi. Klik baris strategi mana pun untuk mengganti fokus dashboard.",
+            look_for: "Timbang return historis Max-Sharpe yang lebih tinggi melawan lonjakan volatilitas dan drawdown dibanding Min-Variance."
+          },
+          "bi-c4-frontier": {
+            how_to_read: "Memetakan volatilitas tahunan (horizontal) terhadap return ekspektasi (vertikal): kurva menunjukkan kombinasi long-only terbaik dari enam saham IDX.",
+            look_for: "Lihat portofolio terdiversifikasi berada lebih ke kiri (risiko lebih rendah) daripada tiap saham tunggal, dengan Min-Variance di ujung paling kiri."
+          },
+          "bi-c4-mc-bars": {
+            how_to_read: "Batang berkelompok menampilkan potensi rugi 1 bulan (VaR 95%, CVaR 95%, dan CVaR 99%) dari 10.000 simulasi berkorelasi yang otomatis menyesuaikan pilihan modal Anda.",
+            look_for: "Bandingkan selisih rupiah antara Min-Variance dan Max-Sharpe untuk melihat biaya risiko ekstrem dari bertaruh pada satu emiten."
+          },
+          "bi-c4-ewma": {
+            how_to_read: "Garis menampilkan volatilitas berbobot eksponensial RiskMetrics (lambda = 0,94) yang bereaksi cepat begitu hari bursa terakhir bergejolak.",
+            look_for: "Lonjakan di atas baseline Min-Variance 23,37% berfungsi sebagai sinyal dini untuk mengurangi porsi saham dan menahan kas."
+          },
+          "bi-c4-dd": {
+            how_to_read: "Mengukur seberapa dalam nilai portofolio jatuh dari rekor puncaknya (0% berarti puncak baru; lembah lebih dalam berarti tekanan kerugian lebih berat).",
+            look_for: "Amati kedalaman sekaligus lamanya masa pemulihan — bahkan portofolio berisiko rendah tetap memerlukan batas rugi saat pasar turun serempak."
+          },
+          "bi-c4-alloc-bar": {
+            how_to_read: "Batang horizontal merinci bobot target (%) dan pembagian rupiah di keenam saham blue-chip IDX sesuai strategi dan modal terpilih.",
+            look_for: "Bandingkan sebaran enam saham pada Min-Variance dengan satu batang tunggal 100% pada ASII.JK di strategi Max-Sharpe."
+          },
+          "bi-c4-alloc-treemap": {
+            how_to_read: "Luas tiap kotak menggambarkan proporsi rupiah yang ditanam di masing-masing emiten sesuai strategi dan mandat modal aktif.",
+            look_for: "Langsung kenali risiko konsentrasi: beberapa kotak seimbang menandakan diversifikasi, sedangkan satu blok penuh berarti eksposur tunggal."
+          },
+          "bi-c4-ticker-ret": {
+            how_to_read: "Batang membandingkan imbal hasil masing-masing dari enam saham blue-chip IDX pada periode tahun yang dipilih.",
+            look_for: "Identifikasi emiten mana yang menopang kinerja positif dan mana yang paling tertekan pada tahun tertentu."
+          },
+          "bi-c4-corr": {
+            how_to_read: "Matriks enam kali enam menampilkan korelasi Pearson return harian antar pasangan saham IDX (1,00 di diagonal; warna makin pekat berarti gerak makin serempak).",
+            look_for: "Perhatikan tingginya korelasi tiga bank besar (BBCA, BBRI, BMRI) — alasan utama Markowitz memberi porsi lebih besar ke ICBP dan ASII demi meredam risiko."
+          },
+          "bi-c4-tbl-ticker": {
+            how_to_read: "Merinci return periode, volatilitas tahunan, drawdown terdalam, bobot target, dan alokasi rupiah untuk setiap saham blue-chip.",
+            look_for: "Lihat bagaimana saham dengan korelasi lebih longgar dan volatilitas lebih tenang memperoleh bobot lebih besar di Min-Variance."
+          }
         }
+      },
+
+      infographic_copy: {
+        title: "Menyeimbangkan Imbal Hasil dan Risiko Jatuh Saham Blue-Chip IDX",
+        subtitle: "Mengapa menyebar modal menurut korelasi menekan kerugian ekor — dan mengapa mengejar satu pemenang menyimpan risiko konsentrasi.",
+        hero: [
+          {
+            label: "Rasio Max-Sharpe",
+            meaning: "Kelebihan imbal hasil historis tertinggi per satuan volatilitas di atas acuan BI-Rate, namun terpusat pada satu saham."
+          },
+          {
+            label: "Volatilitas Min-Variance",
+            meaning: "Ayunan harga tahunan dari campuran enam saham paling tenang — lebih stabil daripada membagi rata."
+          },
+          {
+            label: "Rata-Rata Korelasi Antar Saham",
+            meaning: "Seberapa erat keenam saham blue-chip Indonesia bergerak searah pada hari bursa biasa."
+          }
+        ],
+        flow_title: "Bagaimana Data Harga IDX Riil Menjadi Anggaran Risiko Ekor",
+        flow_steps: [
+          { label: "Mandat modal acuan", note: "Nilai portofolio rupiah yang dapat diskalakan untuk berbagai ukuran dana treasury." },
+          { label: "Saham blue-chip likuid IDX", note: "Enam emiten unggulan dari sektor perbankan, telekomunikasi, otomotif, dan konsumer." },
+          { label: "Hari bursa selaras", note: "Tanggal perdagangan bersama yang tercatat rapi di seluruh emiten." },
+          { label: "Simulasi pasar Monte Carlo", note: "Lintasan stres satu bulan berkorelasi untuk menaksir kerugian ekor dalam rupiah." }
+        ],
+        waffle_title: "Gambaran Risiko Ekor Satu Bulan: Satu Bulan Buruk dari Dua Puluh",
+        waffle_caption: "Dari dua puluh bulan simulasi, sembilan belas berjalan lebih tenang sementara satu bulan tertekan menembus batas VaR sembilan puluh lima persen sebesar {a} ({b} dari modal).",
+        waffle_unit: "satu bulan tertekan dari dua puluh",
+        waffle_groups: [
+          { label: "Satu bulan terburuk dari dua puluh" }
+        ],
+        compare_title: "Kinerja Terkoreksi Risiko Antar Strategi (Sharpe Ratio)",
+        compare_caption: "Sharpe ratio menilai kelebihan return di atas BI-Rate per satuan volatilitas — {a} unggul di atas kertas namun mengorbankan diversifikasi.",
+        compare_items: [
+          { label: "Min-Variance" },
+          { label: "Max-Sharpe" },
+          { label: "Bobot Merata" }
+        ],
+        concepts: [
+          {
+            term: "Diversifikasi & korelasi",
+            analogy: "Membawa payung sekaligus kacamata hitam jauh lebih bijak daripada membawa enam payung kembar yang semuanya patah di angin yang sama.",
+            one_liner: "Memadukan saham yang tidak jatuh serempak meredam guncangan portofolio lebih baik daripada sekadar membagi rata."
+          },
+          {
+            term: "VaR & CVaR",
+            analogy: "VaR adalah tinggi banjir yang jarang terlampaui; CVaR adalah rata-rata kedalaman air ketika badai besar benar-benar datang.",
+            one_liner: "Menghitung kerugian rupiah di skenario terburuk mengubah volatilitas abstrak menjadi batas modal risiko yang tegas."
+          },
+          {
+            term: "Sharpe ratio",
+            analogy: "Seperti menilai perjalanan dari tambahan kecepatan di atas batas aman per setiap guncangan jalan yang harus dilalui.",
+            one_liner: "Membandingkan kelebihan imbal hasil per satuan risiko menunjukkan apakah risiko saham sepadan dibanding bunga aman."
+          }
+        ],
+        takeaway: "Optimasi tanpa batas bobot hanya mengejar pemenang tunggal masa lalu ke dalam taruhan satu saham berisiko tinggi. Memadukan inti Min-Variance, plafon emiten, alarm EWMA, dan batas CVaR menjaga modal tetap disiplin."
       },
 
       business_problem:

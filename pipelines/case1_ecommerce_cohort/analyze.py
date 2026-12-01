@@ -476,6 +476,44 @@ def _build_dashboard(
         )
     ]
 
+    funnel_raw = _fetch_dicts(
+        conn,
+        """
+        WITH completed_counts AS (
+            SELECT
+                customer_id,
+                COUNT(*) AS completed_orders
+            FROM orders
+            WHERE status = 'completed'
+            GROUP BY customer_id
+        )
+        SELECT
+            c.channel,
+            COUNT(*) AS customers,
+            SUM(CASE WHEN COALESCE(cc.completed_orders, 0) >= 1 THEN 1 ELSE 0 END) AS buyers_1plus,
+            SUM(CASE WHEN COALESCE(cc.completed_orders, 0) >= 2 THEN 1 ELSE 0 END) AS buyers_2plus,
+            SUM(CASE WHEN COALESCE(cc.completed_orders, 0) >= 3 THEN 1 ELSE 0 END) AS buyers_3plus,
+            SUM(CASE WHEN COALESCE(cc.completed_orders, 0) >= 5 THEN 1 ELSE 0 END) AS buyers_5plus
+        FROM customers c
+        LEFT JOIN completed_counts cc ON cc.customer_id = c.customer_id
+        GROUP BY c.channel
+        """,
+    )
+    funnel_by_channel = [
+        {
+            "channel": str(row["channel"]),
+            "customers": int(row["customers"]),
+            "buyers_1plus": int(row["buyers_1plus"]),
+            "buyers_2plus": int(row["buyers_2plus"]),
+            "buyers_3plus": int(row["buyers_3plus"]),
+            "buyers_5plus": int(row["buyers_5plus"]),
+        }
+        for row in sorted(
+            funnel_raw,
+            key=lambda r: channel_rank.get(str(r["channel"]), 99),
+        )
+    ]
+
     return {
         "total_records": {
             "customers": total_customers,
@@ -490,6 +528,7 @@ def _build_dashboard(
         "monthly_by_channel": monthly_by_channel,
         "rfm_by_channel": rfm_by_channel,
         "region_summary": region_summary,
+        "funnel_by_channel": funnel_by_channel,
         "benchmarks": {
             "revenue_target_idr": BENCHMARK_REVENUE_TARGET_IDR,
             "discount_cap_pct": BENCHMARK_DISCOUNT_CAP_PCT,

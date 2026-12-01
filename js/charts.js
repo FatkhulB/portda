@@ -378,13 +378,158 @@
     });
   }
 
+  /* ------------------------------------------------------------------------ */
+  /* Zero-CDN Threshold / Reference Line Annotation Plugin                    */
+  /* ------------------------------------------------------------------------ */
+
+  function resolveThresholdPixel(scale, line) {
+    if (!scale) return null;
+    if (typeof line.index === "number" && Number.isFinite(line.index)) {
+      return scale.getPixelForValue(line.index);
+    }
+    if (Array.isArray(line.numericValues) && line.numericValues.length >= 2) {
+      const target = Number(line.value);
+      const vals = line.numericValues;
+      if (target <= vals[0]) return scale.getPixelForValue(0);
+      if (target >= vals[vals.length - 1]) return scale.getPixelForValue(vals.length - 1);
+      for (let i = 0; i < vals.length - 1; i += 1) {
+        const a = Number(vals[i]);
+        const b = Number(vals[i + 1]);
+        if ((target >= a && target <= b) || (target <= a && target >= b)) {
+          const frac = b !== a ? (target - a) / (b - a) : 0;
+          const p0 = scale.getPixelForValue(i);
+          const p1 = scale.getPixelForValue(i + 1);
+          return p0 + (p1 - p0) * frac;
+        }
+      }
+    }
+    return scale.getPixelForValue(line.value);
+  }
+
+  function drawRoundedPill(ctx, x, y, w, h, r, bg, border, textColor, text) {
+    ctx.save();
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(x, y, w, h, r);
+    } else {
+      ctx.rect(x, y, w, h);
+    }
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = textColor;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, x + w / 2, y + h / 2 + 0.5);
+    ctx.restore();
+  }
+
+  const thresholdLinesPlugin = {
+    id: "thresholdLines",
+    afterDatasetsDraw: function (chart) {
+      const cfgLines = chart && chart.options && chart.options.plugins && chart.options.plugins.thresholdLines;
+      if (!Array.isArray(cfgLines) || !cfgLines.length) return;
+      const area = chart.chartArea;
+      if (!area) return;
+      const palette = getChartPalette();
+      const ctx = chart.ctx;
+
+      cfgLines.forEach(function (line, idx) {
+        if (!line || (line.value === undefined && line.index === undefined)) return;
+        const axisKey = line.scaleId || (line.axis === "x" ? "x" : "y");
+        const scale = chart.scales && chart.scales[axisKey];
+        if (!scale) return;
+        const px = resolveThresholdPixel(scale, line);
+        if (!Number.isFinite(px)) return;
+
+        const strokeColor = line.color || palette.chart3;
+        const dash = Array.isArray(line.dash) ? line.dash : [5, 4];
+        const pillH = 18;
+        const padX = 7;
+
+        ctx.save();
+        ctx.font = "600 10.5px " + palette.fontMono;
+        const labelText = line.label ? String(line.label) : "";
+        const pillW = labelText ? Math.ceil(ctx.measureText(labelText).width + padX * 2) : 0;
+
+        if (line.axis === "x") {
+          if (px < area.left - 2 || px > area.right + 2) {
+            ctx.restore();
+            return;
+          }
+          const atBottom = line.labelPosition === "bottom";
+          const lineTop = atBottom ? area.top : (labelText ? area.top + pillH + 5 : area.top);
+          const lineBottom = atBottom && labelText ? area.bottom - pillH - 5 : area.bottom;
+          ctx.beginPath();
+          ctx.setLineDash(dash);
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = line.lineWidth || 1.7;
+          ctx.moveTo(px, lineTop);
+          ctx.lineTo(px, lineBottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (labelText) {
+            const minX = area.left + 4;
+            const maxX = Math.max(minX, area.right - pillW - 4);
+            const pillX = Math.max(minX, Math.min(maxX, Math.round(px - pillW / 2)));
+            const pillY = atBottom
+              ? Math.round(area.bottom - pillH - 3)
+              : Math.round(area.top + 3 + (line.offsetY || 0));
+            drawRoundedPill(ctx, pillX, pillY, pillW, pillH, 4, withAlpha(palette.bgSurface, 0.94), strokeColor, strokeColor, labelText);
+          }
+        } else {
+          if (px < area.top - 2 || px > area.bottom + 2) {
+            ctx.restore();
+            return;
+          }
+          ctx.beginPath();
+          ctx.setLineDash(dash);
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = line.lineWidth || 1.6;
+          ctx.moveTo(area.left, px);
+          ctx.lineTo(area.right, px);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (labelText) {
+            const atLeft = line.labelPosition === "left";
+            const pillX = atLeft ? Math.round(area.left + 6) : Math.round(area.right - pillW - 6);
+            const preferredY = px - pillH - 4;
+            const pillY = preferredY >= area.top + 2
+              ? Math.round(preferredY)
+              : Math.min(Math.round(area.bottom - pillH - 2), Math.round(px + 4 + idx * 2));
+            drawRoundedPill(ctx, pillX, pillY, pillW, pillH, 4, withAlpha(palette.bgSurface, 0.94), strokeColor, strokeColor, labelText);
+          }
+        }
+        ctx.restore();
+      });
+    }
+  };
+
   function createChart(canvasId, config) {
     if (typeof document === "undefined" || !global.Chart) return null;
     const canvas = document.getElementById(canvasId);
     if (!canvas) return null;
     destroyChart(canvasId);
     const ctx = canvas.getContext("2d");
-    const instance = new global.Chart(ctx, config);
+    const cfgCopy = Object.assign({}, config);
+    const hasThresholds = Boolean(
+      cfgCopy.options &&
+      cfgCopy.options.plugins &&
+      Array.isArray(cfgCopy.options.plugins.thresholdLines) &&
+      cfgCopy.options.plugins.thresholdLines.length > 0
+    );
+    if (hasThresholds) {
+      const existingPlugins = Array.isArray(cfgCopy.plugins) ? cfgCopy.plugins.slice() : [];
+      if (!existingPlugins.some(function (pl) { return pl && pl.id === "thresholdLines"; })) {
+        existingPlugins.push(thresholdLinesPlugin);
+      }
+      cfgCopy.plugins = existingPlugins;
+    }
+    const instance = new global.Chart(ctx, cfgCopy);
     chartInstances.set(canvasId, instance);
     return instance;
   }
@@ -725,8 +870,13 @@
   /* Case 2 Full Charts                                                       */
   /* ------------------------------------------------------------------------ */
 
-  function renderCase2Posterior(canvasId, posterior) {
+  function renderCase2Posterior(canvasId, posterior, extraOpts) {
     const palette = getChartPalette();
+    const ext = extraOpts || {};
+    const pluginOverrides = {};
+    if (Array.isArray(ext.thresholdLines) && ext.thresholdLines.length) {
+      pluginOverrides.thresholdLines = ext.thresholdLines;
+    }
     return createChart(canvasId, {
       type: "line",
       data: {
@@ -756,6 +906,7 @@
         ]
       },
       options: baseOptions(palette, {
+        plugins: pluginOverrides,
         scales: baseScales(palette, tChart("chart.conversion_rate_pct"), tChart("chart.posterior_density"), {
           x: { ticks: { maxTicksLimit: 8 } }
         })
@@ -1319,6 +1470,31 @@
     ];
   }
 
+  function attachInteractiveOptions(baseObj, opts) {
+    if (opts && typeof opts.onClick === "function") {
+      const userOnClick = opts.onClick;
+      baseObj.onClick = function (event, elements, chart) {
+        const snapshot = Array.isArray(elements) ? elements.slice() : [];
+        if (!snapshot.length) return;
+        // Defer click callback so Chart.js v4 completes _eventHandler/afterEvent before chart.destroy().
+        setTimeout(function () {
+          userOnClick(event, snapshot, chart);
+        }, 0);
+      };
+      baseObj.onHover = function (event, elements) {
+        const target = event && event.native && event.native.target;
+        if (target && target.style) {
+          target.style.cursor = elements && elements.length ? "pointer" : "default";
+        }
+      };
+    }
+    if (opts && Array.isArray(opts.thresholdLines) && opts.thresholdLines.length) {
+      baseObj.plugins = baseObj.plugins || {};
+      baseObj.plugins.thresholdLines = opts.thresholdLines;
+    }
+    return baseObj;
+  }
+
   /**
    * Render a combo bar + line chart (supports optional dual Y-axis).
    */
@@ -1362,6 +1538,9 @@
       x: { ticks: { maxTicksLimit: opts.maxXTicks || 12 } },
       y: { beginAtZero: opts.beginAtZero !== false }
     };
+    if (typeof opts.ySuggestedMax === "number") {
+      scaleExtra.y.suggestedMax = opts.ySuggestedMax;
+    }
     if (typeof opts.yTickFormat === "function") {
       scaleExtra.y.ticks = { callback: opts.yTickFormat };
     }
@@ -1397,14 +1576,19 @@
       pluginOverrides.legend = { display: false };
     }
 
-    return createChart(canvasId, {
-      type: "bar",
-      data: { labels: opts.labels || [], datasets: datasets },
-      options: baseOptions(palette, {
+    const chartOpts = attachInteractiveOptions(
+      {
         animation: opts.animation === false ? false : undefined,
         plugins: pluginOverrides,
         scales: baseScales(palette, opts.xTitle || "", opts.yTitle || "", scaleExtra)
-      })
+      },
+      opts
+    );
+
+    return createChart(canvasId, {
+      type: "bar",
+      data: { labels: opts.labels || [], datasets: datasets },
+      options: baseOptions(palette, chartOpts)
     });
   }
 
@@ -1443,6 +1627,19 @@
       pluginOverrides.tooltip = { callbacks: opts.tooltipCallbacks };
     }
 
+    const chartOpts = attachInteractiveOptions(
+      {
+        indexAxis: "y",
+        animation: opts.animation === false ? false : undefined,
+        plugins: pluginOverrides,
+        scales: baseScales(palette, opts.xTitle || "", opts.yTitle || "", {
+          x: xAxis,
+          y: { grid: { display: false } }
+        })
+      },
+      opts
+    );
+
     return createChart(canvasId, {
       type: "bar",
       data: {
@@ -1457,15 +1654,7 @@
           }
         ]
       },
-      options: baseOptions(palette, {
-        indexAxis: "y",
-        animation: opts.animation === false ? false : undefined,
-        plugins: pluginOverrides,
-        scales: baseScales(palette, opts.xTitle || "", opts.yTitle || "", {
-          x: xAxis,
-          y: { grid: { display: false } }
-        })
-      })
+      options: baseOptions(palette, chartOpts)
     });
   }
 
@@ -1524,6 +1713,15 @@
       pluginOverrides.tooltip = { callbacks: opts.tooltipCallbacks };
     }
 
+    const chartOpts = attachInteractiveOptions(
+      {
+        cutout: opts.cutout || "64%",
+        interaction: { mode: "nearest", intersect: true },
+        plugins: pluginOverrides
+      },
+      opts
+    );
+
     return createChart(canvasId, {
       type: "doughnut",
       data: {
@@ -1538,12 +1736,48 @@
           }
         ]
       },
-      options: baseOptions(palette, {
-        cutout: opts.cutout || "64%",
-        interaction: { mode: "nearest", intersect: true },
-        plugins: pluginOverrides
-      }),
+      options: baseOptions(palette, chartOpts),
       plugins: [centerTextPlugin]
+    });
+  }
+
+  /**
+   * Render a half-doughnut probability gauge (0-100%) with clean Light/Dark contrast.
+   */
+  function renderBiHalfGauge(canvasId, cfg) {
+    const palette = getChartPalette();
+    const opts = cfg || {};
+    const pct = Math.max(0, Math.min(100, Number(opts.valuePct) || 0));
+    const fillColor = opts.color || (pct >= 95 ? palette.posInk : (pct >= 80 ? palette.chart1 : palette.chart3));
+    return createChart(canvasId, {
+      type: "doughnut",
+      data: {
+        labels: [opts.activeLabel || "P(B > A)", opts.restLabel || "Uncertainty"],
+        datasets: [
+          {
+            data: [+pct.toFixed(2), +(100 - pct).toFixed(2)],
+            backgroundColor: [fillColor, palette.borderHairline],
+            borderWidth: 0,
+            hoverOffset: 0
+          }
+        ]
+      },
+      options: baseOptions(palette, {
+        animation: opts.animation === false ? false : undefined,
+        rotation: -90,
+        circumference: 180,
+        cutout: "74%",
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (ctx) {
+                return ctx.label + ": " + fmtNum(ctx.parsed, 1) + "%";
+              }
+            }
+          }
+        }
+      })
     });
   }
 
@@ -1583,17 +1817,22 @@
       pluginOverrides.tooltip = { callbacks: opts.tooltipCallbacks };
     }
 
-    return createChart(canvasId, {
-      type: "bar",
-      data: { labels: opts.labels || [], datasets: datasets },
-      options: baseOptions(palette, {
+    const chartOpts = attachInteractiveOptions(
+      {
         animation: opts.animation === false ? false : undefined,
         plugins: pluginOverrides,
         scales: baseScales(palette, opts.xTitle || "", opts.yTitle || "", {
           x: { stacked: Boolean(opts.stacked) },
           y: yAxis
         })
-      })
+      },
+      opts
+    );
+
+    return createChart(canvasId, {
+      type: "bar",
+      data: { labels: opts.labels || [], datasets: datasets },
+      options: baseOptions(palette, chartOpts)
     });
   }
 
@@ -1622,6 +1861,18 @@
       pluginOverrides.tooltip = { callbacks: opts.tooltipCallbacks };
     }
 
+    const chartOpts = attachInteractiveOptions(
+      {
+        animation: opts.animation === false ? false : undefined,
+        plugins: pluginOverrides,
+        scales: baseScales(palette, opts.xTitle || "", opts.yTitle || "", {
+          x: { ticks: { maxTicksLimit: opts.maxXTicks || 10 } },
+          y: yAxis
+        })
+      },
+      opts
+    );
+
     return createChart(canvasId, {
       type: "bar",
       data: {
@@ -1636,19 +1887,12 @@
           }
         ]
       },
-      options: baseOptions(palette, {
-        animation: opts.animation === false ? false : undefined,
-        plugins: pluginOverrides,
-        scales: baseScales(palette, opts.xTitle || "", opts.yTitle || "", {
-          x: { ticks: { maxTicksLimit: opts.maxXTicks || 10 } },
-          y: yAxis
-        })
-      })
+      options: baseOptions(palette, chartOpts)
     });
   }
 
   /**
-   * Render a multi-series BI line chart with optional active vertical marker pill.
+   * Render a multi-series BI line chart with optional active vertical marker pill & threshold lines.
    */
   function renderBiLineChart(canvasId, cfg) {
     const palette = getChartPalette();
@@ -1706,22 +1950,7 @@
           ctx.stroke();
           ctx.setLineDash([]);
 
-          ctx.fillStyle = withAlpha(palette.bgSurface, 0.94);
-          ctx.strokeStyle = palette.chart3;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          if (typeof ctx.roundRect === "function") {
-            ctx.roundRect(pillX, pillY, pillW, pillH, 4);
-          } else {
-            ctx.rect(pillX, pillY, pillW, pillH);
-          }
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = palette.chart3;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(mText, pillX + pillW / 2, pillY + pillH / 2 + 0.5);
+          drawRoundedPill(ctx, pillX, pillY, pillW, pillH, 4, withAlpha(palette.bgSurface, 0.94), palette.chart3, palette.chart3, mText);
           ctx.restore();
         }
       });
@@ -1741,17 +1970,22 @@
       pluginOverrides.legend = { display: false };
     }
 
-    return createChart(canvasId, {
-      type: "line",
-      data: { labels: opts.labels || [], datasets: datasets },
-      options: baseOptions(palette, {
+    const chartOpts = attachInteractiveOptions(
+      {
         animation: opts.animation === false ? false : undefined,
         plugins: pluginOverrides,
         scales: baseScales(palette, opts.xTitle || "", opts.yTitle || "", {
           x: { ticks: { maxTicksLimit: opts.maxXTicks || 8 } },
           y: yAxis
         })
-      }),
+      },
+      opts
+    );
+
+    return createChart(canvasId, {
+      type: "line",
+      data: { labels: opts.labels || [], datasets: datasets },
+      options: baseOptions(palette, chartOpts),
       plugins: plugins
     });
   }
@@ -1768,6 +2002,7 @@
     renderBiComboChart: renderBiComboChart,
     renderBiHorizontalBar: renderBiHorizontalBar,
     renderBiDonutChart: renderBiDonutChart,
+    renderBiHalfGauge: renderBiHalfGauge,
     renderBiGroupedBar: renderBiGroupedBar,
     renderBiDivergingBar: renderBiDivergingBar,
     renderBiLineChart: renderBiLineChart,

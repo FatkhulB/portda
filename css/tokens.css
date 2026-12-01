@@ -114,6 +114,13 @@
   --bi-insight-border: #BFDBFE;
   --bi-conclusion-bg: #F0FDF4;
   --bi-conclusion-border: #BBF7D0;
+  --bi-matrix-pos-rgb: 1, 95, 204;
+  --bi-matrix-neg-rgb: 185, 28, 28;
+  --ig-waffle-off: #E5E9F0;
+  --ig-waffle-on: #015FCC;
+  --ig-waffle-alert: #B91C1C;
+  --ig-diagram-stroke: #015FCC;
+  --ig-diagram-muted: #94A3B8;
 
   /* Subtle semantic status tints */
   --status-positive-bg: #F0FDF4;
@@ -206,6 +213,13 @@
   --bi-insight-border: rgba(88, 166, 255, 0.24);
   --bi-conclusion-bg: rgba(63, 185, 80, 0.08);
   --bi-conclusion-border: rgba(63, 185, 80, 0.24);
+  --bi-matrix-pos-rgb: 88, 166, 255;
+  --bi-matrix-neg-rgb: 248, 81, 73;
+  --ig-waffle-off: rgba(232, 237, 244, 0.14);
+  --ig-waffle-on: #58A6FF;
+  --ig-waffle-alert: #F85149;
+  --ig-diagram-stroke: #58A6FF;
+  --ig-diagram-muted: #64748B;
 
   --status-positive-bg: rgba(22, 101, 52, 0.24);
   --status-positive-ink: #86EFAC;

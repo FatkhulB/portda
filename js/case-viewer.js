@@ -2232,6 +2232,9 @@
       if (!loadedData) return;
       renderTopBar(loadedData, activeCase);
       if (!activeCase) {
+        if (global.PortfolioInfographic && typeof global.PortfolioInfographic.destroy === "function") {
+          global.PortfolioInfographic.destroy();
+        }
         renderNotFoundState(loadedData, requestedSlug || "");
         return;
       }
@@ -2239,6 +2242,14 @@
       const loc = getCaseContent(activeCase);
       renderCaseHeaderAndNarrative(activeCase, loc);
       renderTldrAndPipeline(activeCase, loc);
+      if (global.PortfolioInfographic && typeof global.PortfolioInfographic.render === "function") {
+        global.PortfolioInfographic.render(
+          document.getElementById("case-infographic-mount"),
+          activeCase,
+          loc,
+          getLang()
+        );
+      }
       renderBackgroundAndQuestions(activeCase, loc);
       renderDataPrepSteps(loc);
       renderDatasetProfile(activeCase, loc);
@@ -2276,6 +2287,14 @@
     }
 
     L.initThemeToggle(document.getElementById("theme-toggle"), function () {
+      if (activeCase && global.PortfolioInfographic && typeof global.PortfolioInfographic.render === "function") {
+        global.PortfolioInfographic.render(
+          document.getElementById("case-infographic-mount"),
+          activeCase,
+          getCaseContent(activeCase),
+          getLang()
+        );
+      }
       if (dashboardHandle && typeof dashboardHandle.redraw === "function") {
         dashboardHandle.redraw({ noAnim: true });
       } else if (typeof redrawActiveCharts === "function") {

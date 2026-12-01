@@ -35,6 +35,7 @@ body {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-name: none !important;
   }
 }
 
@@ -77,7 +78,14 @@ a:hover {
 .bi-dataset-foot-val,
 .bi-filter-value,
 .bi-progress-caption,
-.finding-metric-badge {
+.finding-metric-badge,
+.ig-hero-value,
+.ig-flow-value,
+.ig-compare-val,
+.bi-treemap-val,
+.bi-funnel-meta,
+.bi-matrix-cell,
+.bi-gauge-center {
   font-variant-numeric: tabular-nums;
 }
 
@@ -2247,6 +2255,7 @@ a:hover {
 /* ========================================================================== */
 
 #sec-overview,
+#sec-infographic,
 #sec-background,
 #sec-data,
 #sec-dashboard,
@@ -3545,6 +3554,893 @@ a:hover {
 }
 
 /* ========================================================================== */
+/* Visual Infographic Summary (.ig-*)                                         */
+/* ========================================================================== */
+
+@keyframes bi-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bi-panel,
+.bi-kpi-card,
+.ig-block {
+  animation: bi-fade-up 0.28s ease both;
+}
+
+.ig-section {
+  background: var(--bg-canvas);
+}
+
+.ig-mount {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  min-width: 0;
+}
+
+.ig-mount:empty {
+  display: none;
+}
+
+.ig-block {
+  padding: 1.35rem 1.45rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.ig-block-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+}
+
+.ig-block-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.14rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.25;
+}
+
+.ig-block-head p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+  max-width: 72ch;
+}
+
+/* Infographic Hero Stats (3-Column Desktop, 1-Column Mobile) */
+.ig-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ig-hero-stat {
+  padding: 1.15rem 1.25rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-top: 2px solid var(--accent-primary);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  min-width: 0;
+}
+
+.ig-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--status-info-border);
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.ig-icon svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.ig-hero-value {
+  font-family: var(--font-mono);
+  font-size: clamp(1.42rem, 2.2vw, 1.88rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.ig-hero-label {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.35;
+}
+
+.ig-hero-meaning {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  line-height: 1.52;
+}
+
+/* Infographic Flow Visual */
+.ig-flow {
+  display: flex;
+  align-items: stretch;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.ig-flow-step {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0.95rem 1rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.36rem;
+}
+
+.ig-flow-bar {
+  height: 6px;
+  min-width: 8%;
+  max-width: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent-primary);
+  transition: width 0.25s ease;
+}
+
+.ig-flow-value {
+  font-family: var(--font-mono);
+  font-size: 1.06rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.ig-flow-label {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.35;
+}
+
+.ig-flow-note {
+  margin: 0;
+  font-size: 0.77rem;
+  color: var(--ink-muted);
+  line-height: 1.46;
+}
+
+.ig-flow-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--border-strong);
+  flex-shrink: 0;
+}
+
+.ig-flow-arrow svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Infographic Waffle Grids (10x10 and 5x4 .is-20) */
+.ig-waffle-wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+  min-width: 0;
+}
+
+.ig-waffle-group {
+  padding: 1rem 1.1rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.ig-waffle-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+}
+
+.ig-waffle-group-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.ig-waffle-group-stat {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+.ig-waffle {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  max-width: 240px;
+}
+
+.ig-waffle.is-20 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 200px;
+}
+
+.ig-waffle-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 3px;
+  background: var(--ig-waffle-off);
+}
+
+.ig-waffle-cell.is-on {
+  background: var(--ig-waffle-on);
+}
+
+.ig-waffle-cell.is-alert {
+  background: var(--ig-waffle-alert);
+}
+
+.ig-waffle-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  line-height: 1.48;
+}
+
+.ig-waffle-swatch {
+  display: inline-block;
+  width: 0.68rem;
+  height: 0.68rem;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-right: 0.32rem;
+  background: var(--ig-waffle-off);
+}
+
+.ig-waffle-swatch.is-on {
+  background: var(--ig-waffle-on);
+}
+
+.ig-waffle-swatch.is-alert {
+  background: var(--ig-waffle-alert);
+}
+
+/* Infographic Comparison Bars */
+.ig-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  min-width: 0;
+}
+
+.ig-compare-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 165px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.ig-compare-label {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.ig-compare-track {
+  width: 100%;
+  height: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+}
+
+.ig-compare-bar {
+  height: 100%;
+  min-width: 3%;
+  max-width: 100%;
+  border-radius: 2px;
+  background: var(--chart-2);
+  transition: width 0.28s ease;
+}
+
+.ig-compare-bar.is-best {
+  background: var(--accent-primary);
+}
+
+.ig-compare-val {
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* Infographic Concept Cards & Takeaway CTA */
+.ig-concepts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ig-concept-card {
+  padding: 1.15rem 1.2rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+  min-width: 0;
+}
+
+.ig-concept-diagram {
+  width: 100%;
+  height: 68px;
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ig-diagram-stroke);
+}
+
+.ig-concept-card svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ig-concept-term {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.3;
+}
+
+.ig-concept-analogy {
+  margin: 0;
+  font-size: 0.84rem;
+  font-style: italic;
+  color: var(--accent-primary);
+  line-height: 1.5;
+}
+
+.ig-concept-line {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+  line-height: 1.54;
+}
+
+.ig-takeaway {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.5rem;
+  padding: 1.15rem 1.35rem;
+  border-radius: var(--radius-md);
+  background: var(--bi-insight-bg);
+  border: 1px solid var(--bi-insight-border);
+  border-left: 3px solid var(--accent-primary);
+}
+
+.ig-takeaway p {
+  margin: 0;
+  flex: 1 1 280px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--ink-primary);
+}
+
+.ig-takeaway a,
+.ig-takeaway .btn {
+  flex-shrink: 0;
+}
+
+/* ========================================================================== */
+/* BI Dashboard Studio Upgrades: KPI Sparklines, Reading Guides, Toolbar,     */
+/* Focus Mode, Treemap, Funnel, Matrix & Half-Doughnut Gauge                  */
+/* ========================================================================== */
+
+.bi-kpi-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.bi-kpi-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.48rem;
+  height: 1.48rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.bi-kpi-icon svg {
+  width: 0.86rem;
+  height: 0.86rem;
+}
+
+.bi-kpi-spark {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin-top: 0.24rem;
+  overflow: visible;
+}
+
+.bi-kpi-spark svg {
+  display: block;
+  width: 100%;
+  height: 28px;
+}
+
+/* Per-Panel Reading Guide Toggle */
+.bi-panel-head-right {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.bi-panel-guide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.54rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.bi-panel-guide-btn:hover,
+.bi-panel-guide-btn[aria-expanded="true"] {
+  background: var(--accent-soft);
+  border-color: var(--status-info-border);
+  color: var(--accent-primary);
+}
+
+.bi-panel-guide-btn svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  flex-shrink: 0;
+}
+
+.bi-panel-guide {
+  padding: 0.72rem 0.88rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-left: 2px solid var(--accent-primary);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1.1rem;
+}
+
+.bi-panel-guide[hidden] {
+  display: none;
+}
+
+.bi-panel-guide-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
+.bi-panel-guide-row strong,
+.bi-panel-guide-label {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-primary);
+}
+
+.bi-panel-guide-row p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+/* BI Toolbar, Toast, Click Hint & Focus Mode */
+.bi-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.bi-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0.32rem 0.62rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.77rem;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.bi-tool-btn:hover {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+.bi-tool-btn[aria-pressed="true"] {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--accent-ink);
+}
+
+.bi-tool-btn svg {
+  width: 0.84rem;
+  height: 0.84rem;
+  flex-shrink: 0;
+}
+
+.bi-toast {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1400;
+  padding: 0.56rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: var(--ink-primary);
+  color: var(--bg-canvas);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-elevated);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.bi-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bi-click-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  margin-top: -0.25rem;
+}
+
+.bi-click-hint svg {
+  width: 0.76rem;
+  height: 0.76rem;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.bi-table tr.is-clickable {
+  cursor: pointer;
+}
+
+.bi-table tr.is-clickable:hover td {
+  background: var(--accent-soft);
+}
+
+.bi-studio.is-focus {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  overflow-y: auto;
+  border-radius: 0;
+  border: 0;
+  background: var(--bg-canvas);
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.bi-studio.is-focus .bi-body {
+  flex: 1 1 auto;
+}
+
+/* CSS Proportional Treemap (.bi-treemap*) */
+.bi-treemap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  min-height: 210px;
+  align-content: stretch;
+  min-width: 0;
+}
+
+.bi-treemap-cell {
+  position: relative;
+  flex-grow: 1;
+  min-width: 105px;
+  min-height: 82px;
+  padding: 0.72rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--accent-soft);
+  color: var(--ink-primary);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.3rem;
+  text-align: left;
+  font-family: var(--font-sans);
+  cursor: default;
+  overflow: hidden;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+button.bi-treemap-cell,
+.bi-treemap-cell.is-clickable {
+  cursor: pointer;
+}
+
+button.bi-treemap-cell:hover,
+.bi-treemap-cell.is-clickable:hover {
+  border-color: var(--accent-primary);
+}
+
+.bi-treemap-cell.is-active {
+  border: 2px solid var(--accent-primary);
+  background: var(--accent-primary);
+  color: var(--accent-ink);
+}
+
+.bi-treemap-cell.is-active .bi-treemap-label,
+.bi-treemap-cell.is-active .bi-treemap-val {
+  color: var(--accent-ink);
+}
+
+.bi-treemap-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.bi-treemap-val {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  line-height: 1.3;
+}
+
+/* Horizontal Retention Funnel (.bi-funnel*) */
+.bi-funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.bi-funnel-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-width: 0;
+}
+
+.bi-funnel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 0.65rem;
+  font-size: 0.8rem;
+  color: var(--ink-primary);
+}
+
+.bi-funnel-bar-track {
+  width: 100%;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+}
+
+.bi-funnel-bar {
+  height: 22px;
+  min-width: 4%;
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--accent-primary);
+  color: var(--accent-ink);
+  display: flex;
+  align-items: center;
+  padding: 0 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: width 0.25s ease;
+}
+
+/* Cross-Tab Risk Matrix & 6x6 Correlation Heatmap (.bi-matrix*) */
+.bi-matrix-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+}
+
+table.bi-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+div.bi-matrix {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.bi-matrix th,
+.bi-matrix td,
+.bi-matrix-head,
+.bi-matrix-cell {
+  padding: 0.5rem 0.55rem;
+  border: 1px solid var(--border-hairline);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.bi-matrix-head,
+.bi-matrix th {
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bi-matrix-cell {
+  font-family: var(--font-mono);
+  font-size: 0.77rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.bi-matrix-cell small {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.69rem;
+  font-weight: 400;
+  color: var(--ink-secondary);
+  margin-top: 0.1rem;
+}
+
+/* Half-Doughnut Bayesian Probability Gauge (.bi-gauge-*) */
+.bi-gauge-wrap {
+  position: relative;
+  height: 215px;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.bi-gauge-center {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  transform: translateX(-50%);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.14rem;
+  pointer-events: none;
+}
+
+.bi-gauge-center strong,
+.bi-gauge-val {
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink-primary);
+}
+
+.bi-gauge-center span,
+.bi-gauge-sub {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* ========================================================================== */
 /* Responsive Breakpoints (1024px Tablet & 680px/600px/390px Mobile)          */
 /* ========================================================================== */
 
@@ -3579,8 +4475,20 @@ a:hover {
   .action-plan-grid,
   .bi-body,
   .bi-panels-grid,
-  .bi-takeaways-row {
+  .bi-takeaways-row,
+  .ig-hero-grid,
+  .ig-concepts-grid,
+  .bi-panel-guide {
     grid-template-columns: 1fr;
+  }
+
+  .ig-flow {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .ig-flow-arrow {
+    transform: rotate(90deg);
   }
 
   .bi-sidebar {
@@ -3681,6 +4589,7 @@ a:hover {
   }
 
   #sec-overview,
+  #sec-infographic,
   #sec-background,
   #sec-data,
   #sec-dashboard,
@@ -3771,8 +4680,44 @@ a:hover {
     grid-template-columns: 1fr;
   }
 
+  .ig-block {
+    padding: 1rem;
+  }
+
+  .ig-hero-stat {
+    padding: 1rem;
+  }
+
+  .ig-waffle-wrap {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .ig-compare-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 0.65rem;
+  }
+
+  .ig-compare-track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  .ig-takeaway {
+    padding: 1rem;
+  }
+
   .bi-topbar {
     padding: 0.85rem 0.9rem;
+  }
+
+  .bi-toolbar {
+    width: 100%;
+  }
+
+  .bi-tool-btn {
+    padding: 0.3rem 0.52rem;
+    font-size: 0.74rem;
   }
 
   .bi-sidebar {
@@ -3819,6 +4764,23 @@ a:hover {
   .bi-canvas-wrap.is-tall,
   .bi-canvas-wrap.is-compact {
     height: 235px;
+  }
+
+  .bi-treemap-cell {
+    min-width: 120px;
+    min-height: 74px;
+    padding: 0.62rem 0.68rem;
+  }
+
+  .bi-gauge-wrap {
+    height: 195px;
+  }
+
+  .bi-toast {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    text-align: center;
   }
 
   .tech-appendix-summary {

@@ -81,6 +81,7 @@
     <nav id="case-jump-bar" class="case-jump-bar" aria-label="Case study sections">
       <div class="case-jump-bar-inner">
         <a class="case-jump-link" href="#sec-overview" data-i18n="case.jump_overview">Overview</a>
+        <a class="case-jump-link" href="#sec-infographic" data-i18n="case.jump_infographic">Infographic</a>
         <a class="case-jump-link" href="#sec-background" data-i18n="case.jump_background">Background</a>
         <a class="case-jump-link" href="#sec-data" data-i18n="case.jump_data">Dataset &amp; Prep</a>
         <a class="case-jump-link is-featured" href="#sec-dashboard" data-i18n="case.jump_dashboard">BI Dashboard</a>
@@ -89,6 +90,22 @@
         <a class="case-jump-link" href="#sec-technical" data-i18n="case.jump_technical">Technical Appendix</a>
       </div>
     </nav>
+
+    <!-- Visual Infographic Summary -->
+    <section class="section ig-section" id="sec-infographic" aria-labelledby="ig-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="ig-heading" data-i18n="case.ig_title">Visual Summary</h2>
+            <p class="section-subtitle" data-i18n="case.ig_sub">
+              Key numbers, data flow, and core concepts explained visually before diving into the full analysis.
+            </p>
+          </div>
+        </div>
+
+        <div id="case-infographic-mount" class="ig-mount"></div>
+      </div>
+    </section>
 
     <!-- Section 2: Background & Problem Framing -->
     <section class="section section-alt" id="sec-background" aria-labelledby="bg-heading">
@@ -270,6 +287,7 @@
   <script src="js/i18n-cases-b.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/dashboard.js" defer></script>
+  <script src="js/infographic.js" defer></script>
   <script src="js/case-viewer.js" defer></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 window.PORTFOLIO_DATA = {
-  "generated_at": "2026-11-30T15:11:11Z",
+  "generated_at": "2026-11-30T16:07:12Z",
   "profile": {
     "name": "Fatkhul Barri",
     "title": "Mathematics Student · ITS — Data Analyst & Quantitative Problem Solver",
@@ -2405,13 +2405,47 @@ window.PORTFOLIO_DATA = {
             "net_revenue_idr": 87659100.0
           }
         ],
+        "funnel_by_channel": [
+          {
+            "channel": "Referral",
+            "customers": 416,
+            "buyers_1plus": 416,
+            "buyers_2plus": 358,
+            "buyers_3plus": 307,
+            "buyers_5plus": 236
+          },
+          {
+            "channel": "Organic",
+            "customers": 775,
+            "buyers_1plus": 775,
+            "buyers_2plus": 620,
+            "buyers_3plus": 515,
+            "buyers_5plus": 367
+          },
+          {
+            "channel": "Paid Search",
+            "customers": 623,
+            "buyers_1plus": 623,
+            "buyers_2plus": 445,
+            "buyers_3plus": 329,
+            "buyers_5plus": 186
+          },
+          {
+            "channel": "Paid Social",
+            "customers": 686,
+            "buyers_1plus": 686,
+            "buyers_2plus": 394,
+            "buyers_3plus": 251,
+            "buyers_5plus": 126
+          }
+        ],
         "benchmarks": {
           "revenue_target_idr": 4000000000.0,
           "discount_cap_pct": 12.0,
           "m6_survival_target_pct": 30.0
         }
       },
-      "generated_at": "2026-11-30T15:11:10Z"
+      "generated_at": "2026-11-30T16:07:11Z"
     },
     {
       "id": "case-2",
@@ -3016,7 +3050,7 @@ window.PORTFOLIO_DATA = {
           "prob_b_beats_a_pct": 100.0
         }
       },
-      "generated_at": "2026-11-30T15:11:10Z"
+      "generated_at": "2026-11-30T16:07:11Z"
     },
     {
       "id": "case-3",
@@ -5001,7 +5035,7 @@ window.PORTFOLIO_DATA = {
           "lgd": 0.7
         }
       },
-      "generated_at": "2026-11-30T15:11:11Z"
+      "generated_at": "2026-11-30T16:07:12Z"
     },
     {
       "id": "case-4",
@@ -6578,7 +6612,67 @@ window.PORTFOLIO_DATA = {
             "max_sharpe_ret_pct": 19.79,
             "equal_weight_ret_pct": 15.18
           }
-        ]
+        ],
+        "correlation_matrix": {
+          "tickers": [
+            "BBCA.JK",
+            "BBRI.JK",
+            "BMRI.JK",
+            "TLKM.JK",
+            "ASII.JK",
+            "ICBP.JK"
+          ],
+          "matrix": [
+            [
+              1.0,
+              0.6362,
+              0.6383,
+              0.4655,
+              0.4587,
+              0.3102
+            ],
+            [
+              0.6362,
+              1.0,
+              0.7245,
+              0.4296,
+              0.4543,
+              0.2702
+            ],
+            [
+              0.6383,
+              0.7245,
+              1.0,
+              0.4567,
+              0.435,
+              0.3001
+            ],
+            [
+              0.4655,
+              0.4296,
+              0.4567,
+              1.0,
+              0.3442,
+              0.2776
+            ],
+            [
+              0.4587,
+              0.4543,
+              0.435,
+              0.3442,
+              1.0,
+              0.2283
+            ],
+            [
+              0.3102,
+              0.2702,
+              0.3001,
+              0.2776,
+              0.2283,
+              1.0
+            ]
+          ]
+        }
       },
       "metadata": {
         "tickers": [
@@ -6600,7 +6694,7 @@ window.PORTFOLIO_DATA = {
         "ewma_lambda": 0.94,
         "seed": 202604
       },
-      "generated_at": "2026-11-30T15:11:11Z"
+      "generated_at": "2026-11-30T16:07:12Z"
     }
   ]
 };

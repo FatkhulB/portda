@@ -541,10 +541,23 @@ def _build_dashboard(
             }
         )
 
+    # Pearson correlation matrix of daily log returns across the full snapshot window.
+    raw_corr = np.corrcoef(log_returns, rowvar=False)
+    sym_corr = np.clip(0.5 * (raw_corr + raw_corr.T), -1.0, 1.0)
+    np.fill_diagonal(sym_corr, 1.0)
+    n_tickers = len(tickers)
+    corr_matrix = [
+        [
+            1.0 if i == j else round(float(sym_corr[i, j]), 4)
+            for j in range(n_tickers)
+        ]
+        for i in range(n_tickers)
+    ]
+
     return {
         "total_records": {
             "trading_days": len(dates),
-            "tickers": len(tickers),
+            "tickers": n_tickers,
             "mc_paths": N_MC_SIMULATIONS,
         },
         "years": years,
@@ -552,6 +565,10 @@ def _build_dashboard(
         "yearly_strategy_metrics": yearly_strategy_metrics,
         "yearly_ticker_metrics": yearly_ticker_metrics,
         "monthly_nav_series": monthly_nav_series,
+        "correlation_matrix": {
+            "tickers": list(tickers),
+            "matrix": corr_matrix,
+        },
     }
 
 

@@ -1,16 +1,22 @@
 /* Interactive BI Dashboard Studio (window.PortfolioDashboard) for all 4 portfolio case studies.
  * 100% local Chart.js, theme-aware (Light/Dark), bilingual (EN/ID), zero invented numbers.
+ * Features: per-panel reading guides, KPI icons/sparklines/count-up, click-to-filter,
+ * threshold annotations, CSV export, deep-link URL state sync, focus mode, and 6 advanced panels.
  */
 
 (function (global) {
   "use strict";
 
+  const SVG_NS = "http://www.w3.org/2000/svg";
   const activeChartIds = new Set();
+  const activeAnimFrames = new Set();
   const stateBySlug = {};
   let activeMount = null;
+  let toastTimer = null;
+  let focusKeyHandlerBound = false;
 
   /* ------------------------------------------------------------------------ */
-  /* Localization, Formatting & Safe DOM Helpers                              */
+  /* Localization, Formatting & Math Helpers                                  */
   /* ------------------------------------------------------------------------ */
 
   function getLang() {
@@ -84,7 +90,7 @@
   }
 
   /**
-   * Standard normal CDF approximation (Abramowitz & Stegun 7.1.26) for live filtered Z-tests.
+   * Standard normal CDF approximation (Abramowitz & Stegun 7.1.26) for live filtered Z-tests & Beta normal approx.
    */
   function normalCdf(z) {
     const x = Math.abs(Number(z)) / Math.SQRT2;
@@ -109,6 +115,24 @@
     return { z: z, p: clamp(p, 0, 1) };
   }
 
+  /**
+   * Normal approximation to P(Beta(1+convB, 1+nB-convB) > Beta(1+convA, 1+nA-convA)) in [0, 100].
+   */
+  function betaApproxProbBBeatsA(convA, nA, convB, nB) {
+    if (nA <= 0 || nB <= 0) return 50;
+    const aA = 1 + Math.max(0, convA);
+    const bA = 1 + Math.max(0, nA - convA);
+    const aB = 1 + Math.max(0, convB);
+    const bB = 1 + Math.max(0, nB - convB);
+    const muA = aA / (aA + bA);
+    const muB = aB / (aB + bB);
+    const varA = (aA * bA) / (Math.pow(aA + bA, 2) * (aA + bA + 1));
+    const varB = (aB * bB) / (Math.pow(aB + bB, 2) * (aB + bB + 1));
+    const denom = Math.sqrt(varA + varB);
+    if (denom <= 0) return muB > muA ? 100 : 0;
+    return clamp(normalCdf((muB - muA) / denom) * 100, 0, 100);
+  }
+
   function clearDashboardCharts() {
     const C = global.PortfolioCharts;
     if (C && typeof C.destroyChart === "function") {
@@ -119,21 +143,343 @@
     activeChartIds.clear();
   }
 
+  function cancelAllAnimations() {
+    if (typeof global.cancelAnimationFrame === "function") {
+      activeAnimFrames.forEach(function (rafId) {
+        global.cancelAnimationFrame(rafId);
+      });
+    }
+    activeAnimFrames.clear();
+  }
+
   function trackChart(canvasId, instance) {
     if (instance) activeChartIds.add(canvasId);
     return instance;
   }
 
+  function prefersReducedMotion() {
+    try {
+      return Boolean(global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    } catch (_err) {
+      return false;
+    }
+  }
+
   /* ------------------------------------------------------------------------ */
-  /* Shared BI Studio UI Builders                                             */
+  /* Utilities: CSV Export (RFC-4180), Clipboard, Toast & URL State Sync      */
   /* ------------------------------------------------------------------------ */
 
-  function buildKpiCard(cfg) {
+  function escapeCsvCell(val) {
+    const str = val === null || val === undefined ? "" : String(val);
+    if (/[",\r\n]/.test(str)) {
+      return "\"" + str.replace(/"/g, "\"\"") + "\"";
+    }
+    return str;
+  }
+
+  function downloadCsvExport(csvExport) {
+    if (!csvExport || !Array.isArray(csvExport.headers) || !Array.isArray(csvExport.rows)) return false;
+    const lines = [csvExport.headers.map(escapeCsvCell).join(",")];
+    csvExport.rows.forEach(function (row) {
+      lines.push((row || []).map(escapeCsvCell).join(","));
+    });
+    const csvContent = "\uFEFF" + lines.join("\r\n");
+    try {
+      if (typeof Blob !== "function" || !global.URL || typeof global.URL.createObjectURL !== "function" || typeof document === "undefined") {
+        return false;
+      }
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = global.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", csvExport.filename || "dashboard-export.csv");
+      link.style.display = "none";
+      if (document.body) {
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+      setTimeout(function () {
+        try { global.URL.revokeObjectURL(url); } catch (_e) {}
+      }, 400);
+      return true;
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  function copyTextSafely(text) {
+    if (global.PortfolioCaseViewer && typeof global.PortfolioCaseViewer.copyTextSafely === "function") {
+      return global.PortfolioCaseViewer.copyTextSafely(text);
+    }
+    const clip = global.navigator && global.navigator.clipboard;
+    if (clip && typeof clip.writeText === "function") {
+      return Promise.resolve(clip.writeText(text)).catch(function () {
+        return fallbackCopyText(text);
+      });
+    }
+    return fallbackCopyText(text);
+  }
+
+  function fallbackCopyText(text) {
+    return new Promise(function (resolve, reject) {
+      let ta = null;
+      try {
+        if (typeof document === "undefined" || !document.body) {
+          reject(new Error("No document body"));
+          return;
+        }
+        ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = typeof document.execCommand === "function" ? document.execCommand("copy") : false;
+        if (!ok) {
+          reject(new Error("execCommand copy failed"));
+          return;
+        }
+        resolve();
+      } catch (err) {
+        reject(err);
+      } finally {
+        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+      }
+    });
+  }
+
+  function showToast(message) {
+    if (typeof document === "undefined") return;
+    let toast = document.getElementById("bi-studio-toast");
+    if (!toast) {
+      toast = global.PortfolioLoader.createEl("div", {
+        className: "bi-toast",
+        attrs: { id: "bi-studio-toast", role: "status", "aria-live": "polite" }
+      });
+      if (document.body) {
+        document.body.appendChild(toast);
+      } else if (activeMount && activeMount.containerEl) {
+        activeMount.containerEl.appendChild(toast);
+      }
+    }
+    global.PortfolioLoader.setText(toast, message);
+    toast.classList.add("is-visible");
+    if (toastTimer !== null) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastTimer = null;
+      if (toast && toast.classList) toast.classList.remove("is-visible");
+    }, 2400);
+  }
+
+  function buildShareUrl(cs, state) {
+    try {
+      const locObj = global.location || {};
+      const params = new URLSearchParams(typeof locObj.search === "string" ? locObj.search : "");
+      params.set("id", cs.slug);
+      params.set("lang", getLang());
+      params.set("view", state.tab);
+      Array.from(params.keys()).forEach(function (k) {
+        if (k.startsWith("f_")) params.delete(k);
+      });
+      Object.keys(state).forEach(function (k) {
+        if (k === "tab") return;
+        params.set("f_" + k, String(state[k]));
+      });
+      const qs = "?" + params.toString();
+      const rel = (locObj.pathname || "case-study.html") + qs + "#sec-dashboard";
+      if (global.history && typeof global.history.replaceState === "function") {
+        try {
+          global.history.replaceState(null, "", rel);
+        } catch (_e) {
+          // Safe fallback under file:// security origin.
+        }
+      }
+      if (locObj.origin && locObj.origin !== "null") {
+        return locObj.origin + rel;
+      }
+      if (locObj.href) {
+        return String(locObj.href).split("?")[0].split("#")[0] + qs + "#sec-dashboard";
+      }
+      return rel;
+    } catch (_err) {
+      return "";
+    }
+  }
+
+  function hydrateStateFromUrl(cs, state) {
+    try {
+      const search = global.location && typeof global.location.search === "string" ? global.location.search : "";
+      if (!search) return state;
+      const params = new URLSearchParams(search);
+      const urlId = params.get("id") || params.get("case");
+      if (urlId && urlId !== cs.slug) return state;
+
+      const db = cs.dashboard || {};
+      const validTabsBySlug = {
+        "ecommerce-cohort-survival": ["overview", "retention", "economics"],
+        "ab-testing-bayesian-cuped": ["overview", "segments", "validity"],
+        "fintech-credit-risk-cutoff": ["overview", "factors", "cutoff"],
+        "idx-markowitz-portfolio-risk": ["overview", "tail_risk", "allocation"]
+      };
+      const viewParam = params.get("view");
+      if (viewParam && (validTabsBySlug[cs.slug] || []).indexOf(viewParam) >= 0) {
+        state.tab = viewParam;
+      }
+
+      if (cs.slug === "ecommerce-cohort-survival") {
+        const ch = params.get("f_channel");
+        if (ch && (ch === "all" || (db.channels || []).indexOf(ch) >= 0)) state.channel = ch;
+        const q = params.get("f_quarter");
+        if (q && (q === "all" || (db.quarters || []).indexOf(q) >= 0)) state.quarter = q;
+        const cat = params.get("f_category");
+        if (cat && (cat === "all" || (db.categories || []).indexOf(cat) >= 0)) state.category = cat;
+      } else if (cs.slug === "ab-testing-bayesian-cuped") {
+        const dev = params.get("f_device");
+        if (dev && (dev === "all" || (db.devices || []).indexOf(dev) >= 0)) state.device = dev;
+        const tier = params.get("f_spend_tier");
+        if (tier && (tier === "all" || (db.spend_tiers || []).indexOf(tier) >= 0)) state.spend_tier = tier;
+        const met = params.get("f_metric");
+        if (met && ["conversion", "revenue", "latency"].indexOf(met) >= 0) state.metric = met;
+      } else if (cs.slug === "fintech-credit-risk-cutoff") {
+        const cutRaw = params.get("f_cutoff");
+        if (cutRaw !== null && cutRaw !== "") {
+          const cutNum = Math.round(Number(cutRaw));
+          if (Number.isFinite(cutNum) && cutNum >= 5 && cutNum <= 45) state.cutoff = cutNum;
+        }
+        const pd = params.get("f_past_due");
+        if (pd && ["all", "0", "1", "2+"].indexOf(pd) >= 0) state.past_due = pd;
+        const rb = params.get("f_risk_band");
+        if (rb && ["all", "low", "medium", "high"].indexOf(rb) >= 0) state.risk_band = rb;
+      } else if (cs.slug === "idx-markowitz-portfolio-risk") {
+        const strat = params.get("f_strategy");
+        if (strat && ["min_variance", "max_sharpe", "equal_weight"].indexOf(strat) >= 0) state.strategy = strat;
+        const capRaw = params.get("f_capital");
+        if (capRaw !== null && capRaw !== "") {
+          const capNum = Number(capRaw);
+          const presets = Array.isArray(db.capital_presets_idr) ? db.capital_presets_idr : [1e8, 5e8, 1e9, 5e9];
+          if (presets.indexOf(capNum) >= 0) state.capital = capNum;
+        }
+        const yr = params.get("f_year");
+        if (yr && (db.years || ["all", "2024", "2025", "2026"]).indexOf(yr) >= 0) state.year = yr;
+      }
+    } catch (_err) {
+      // Ignore malformed query strings silently.
+    }
+    return state;
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Shared BI Studio UI Builders (KPI Sparklines, Panel Guides, New Visuals) */
+  /* ------------------------------------------------------------------------ */
+
+  function buildSparklineSvg(values, tone) {
+    if (!Array.isArray(values) || values.length < 2 || typeof document === "undefined") return null;
+    const nums = values.map(function (v) { return Number(v); }).filter(function (v) { return Number.isFinite(v); });
+    if (nums.length < 2) return null;
+
+    const w = 120;
+    const h = 28;
+    const padY = 3.5;
+    const minV = Math.min.apply(null, nums);
+    const maxV = Math.max.apply(null, nums);
+    const span = maxV - minV || 1;
+
+    const pts = nums.map(function (v, idx) {
+      const x = (idx / (nums.length - 1)) * w;
+      const y = h - padY - ((v - minV) / span) * (h - padY * 2);
+      return [x, y];
+    });
+    const linePoints = pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+    const areaPoints = "0," + h + " " + linePoints + " " + w + "," + h;
+    const strokeVar = tone === "positive"
+      ? "var(--bi-delta-pos-ink)"
+      : tone === "negative"
+        ? "var(--bi-delta-neg-ink)"
+        : "var(--accent-primary)";
+
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("aria-hidden", "true");
+
+    const area = document.createElementNS(SVG_NS, "polygon");
+    area.setAttribute("points", areaPoints);
+    area.setAttribute("fill", strokeVar);
+    area.setAttribute("fill-opacity", "0.12");
+    svg.appendChild(area);
+
+    const line = document.createElementNS(SVG_NS, "polyline");
+    line.setAttribute("points", linePoints);
+    line.setAttribute("fill", "none");
+    line.setAttribute("stroke", strokeVar);
+    line.setAttribute("stroke-width", "1.8");
+    line.setAttribute("stroke-linecap", "round");
+    line.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(line);
+
+    const last = pts[pts.length - 1];
+    const dot = document.createElementNS(SVG_NS, "circle");
+    dot.setAttribute("cx", last[0].toFixed(1));
+    dot.setAttribute("cy", last[1].toFixed(1));
+    dot.setAttribute("r", "2.4");
+    dot.setAttribute("fill", strokeVar);
+    svg.appendChild(dot);
+
+    return global.PortfolioLoader.createEl("div", {
+      className: "bi-kpi-spark",
+      children: [svg]
+    });
+  }
+
+  function animateKpiValue(el, finalText, animCfg, renderOpts) {
+    if (!el || !animCfg || !Number.isFinite(Number(animCfg.target)) || typeof animCfg.format !== "function") {
+      return;
+    }
+    if ((renderOpts && renderOpts.noAnim) || prefersReducedMotion() || typeof global.requestAnimationFrame !== "function") {
+      el.textContent = finalText;
+      return;
+    }
+    const target = Number(animCfg.target);
+    const startVal = Number.isFinite(Number(animCfg.from)) ? Number(animCfg.from) : 0;
+    const duration = 560;
+    const startTime = (global.performance && typeof global.performance.now === "function") ? global.performance.now() : Date.now();
+
+    function step(now) {
+      const ts = typeof now === "number" ? now : Date.now();
+      const progress = clamp((ts - startTime) / duration, 0, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      if (progress >= 1) {
+        el.textContent = finalText;
+        return;
+      }
+      const cur = startVal + (target - startVal) * eased;
+      el.textContent = animCfg.format(cur);
+      const id = global.requestAnimationFrame(step);
+      activeAnimFrames.add(id);
+    }
+    const firstId = global.requestAnimationFrame(step);
+    activeAnimFrames.add(firstId);
+  }
+
+  function buildKpiCard(cfg, renderOpts) {
     const L = global.PortfolioLoader;
-    const children = [
-      L.createEl("div", { className: "bi-kpi-label", text: cfg.label }),
-      L.createEl("div", { className: "bi-kpi-value", text: cfg.value })
-    ];
+    const head = L.createEl("div", {
+      className: "bi-kpi-head",
+      children: [
+        L.createEl("span", {
+          className: "bi-kpi-icon",
+          children: [L.createSvgIcon(cfg.icon || "activity")]
+        }),
+        L.createEl("div", { className: "bi-kpi-label", text: cfg.label })
+      ]
+    });
+
+    const valEl = L.createEl("div", { className: "bi-kpi-value", text: cfg.value });
+    animateKpiValue(valEl, cfg.value, cfg.anim, renderOpts);
+
+    const children = [head, valEl];
     if (cfg.deltaText) {
       const tone = cfg.deltaTone === "positive"
         ? "is-positive"
@@ -150,6 +496,10 @@
     }
     if (cfg.sub) {
       children.push(L.createEl("div", { className: "bi-kpi-sub", text: cfg.sub }));
+    }
+    if (Array.isArray(cfg.spark) && cfg.spark.length >= 2) {
+      const sparkEl = buildSparklineSvg(cfg.spark, cfg.deltaTone);
+      if (sparkEl) children.push(sparkEl);
     }
     if (cfg.progress && Number.isFinite(cfg.progress.pct)) {
       const fillTone = cfg.progress.tone === "positive"
@@ -174,37 +524,138 @@
     return L.createEl("article", { className: "bi-kpi-card", children: children });
   }
 
-  function buildChartPanel(cfg) {
+  /**
+   * Build standardized panel header + collapsible per-panel reading guide ("How to read" / "Cara membaca").
+   */
+  function buildPanelHeadAndGuide(cfg, panelGuides) {
     const L = global.PortfolioLoader;
-    const wrapClass = "bi-canvas-wrap" + (cfg.height === "tall" ? " is-tall" : cfg.height === "compact" ? " is-compact" : "");
-    return L.createEl("article", {
-      className: "bi-panel" + (cfg.wide ? " is-wide" : ""),
+    const gKey = cfg.guideKey || cfg.canvasId || null;
+    const guide = (panelGuides && gKey && panelGuides[gKey]) ? panelGuides[gKey] : null;
+    const rightChildren = [];
+
+    if (cfg.tag) {
+      rightChildren.push(L.createEl("span", { className: "bi-panel-tag", text: cfg.tag }));
+    }
+
+    let guidePanel = null;
+    if (guide && (guide.how_to_read || guide.look_for)) {
+      const guideId = "guide-" + String(gKey).replace(/[^a-zA-Z0-9_-]/g, "");
+      const guideBtn = L.createEl("button", {
+        className: "bi-panel-guide-btn",
+        attrs: {
+          type: "button",
+          "aria-expanded": "false",
+          "aria-controls": guideId
+        },
+        children: [
+          L.createSvgIcon("info"),
+          L.createEl("span", { text: tKey("case.bi_how_to_read", tr("How to read", "Cara membaca")) })
+        ]
+      });
+
+      guidePanel = L.createEl("div", {
+        className: "bi-panel-guide",
+        attrs: { id: guideId, hidden: "" },
+        children: [
+          guide.how_to_read
+            ? L.createEl("div", {
+                className: "bi-panel-guide-row",
+                children: [
+                  L.createEl("span", { className: "bi-panel-guide-label", text: tKey("case.bi_how_to_read", tr("How to read", "Cara membaca")) }),
+                  L.createEl("p", { text: guide.how_to_read })
+                ]
+              })
+            : null,
+          guide.look_for
+            ? L.createEl("div", {
+                className: "bi-panel-guide-row",
+                children: [
+                  L.createEl("span", { className: "bi-panel-guide-label", text: tKey("case.bi_look_for", tr("What to look for", "Yang perlu diperhatikan")) }),
+                  L.createEl("p", { text: guide.look_for })
+                ]
+              })
+            : null
+        ]
+      });
+      guidePanel.hidden = true;
+
+      guideBtn.addEventListener("click", function () {
+        const nextOpen = guideBtn.getAttribute("aria-expanded") !== "true";
+        guideBtn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        guidePanel.hidden = !nextOpen;
+        if (nextOpen) guidePanel.removeAttribute("hidden");
+        else guidePanel.setAttribute("hidden", "");
+      });
+
+      rightChildren.push(guideBtn);
+    }
+
+    const head = L.createEl("div", {
+      className: "bi-panel-head",
       children: [
         L.createEl("div", {
-          className: "bi-panel-head",
           children: [
-            L.createEl("div", {
-              children: [
-                L.createEl("h4", { className: "bi-panel-title", text: cfg.title }),
-                cfg.subtitle ? L.createEl("p", { className: "bi-panel-sub", text: cfg.subtitle }) : null
-              ]
-            }),
-            cfg.tag ? L.createEl("span", { className: "bi-panel-tag", text: cfg.tag }) : null
+            L.createEl("h4", { className: "bi-panel-title", text: cfg.title }),
+            cfg.subtitle ? L.createEl("p", { className: "bi-panel-sub", text: cfg.subtitle }) : null
           ]
         }),
+        rightChildren.length
+          ? L.createEl("div", { className: "bi-panel-head-right", children: rightChildren })
+          : null
+      ]
+    });
+
+    const out = [head];
+    if (cfg.clickHint) {
+      out.push(
         L.createEl("div", {
-          className: wrapClass,
+          className: "bi-click-hint",
           children: [
-            L.createEl("canvas", {
-              attrs: {
-                id: cfg.canvasId,
-                role: "img",
-                "aria-label": cfg.title
-              }
+            L.createSvgIcon("filter"),
+            L.createEl("span", {
+              text: typeof cfg.clickHint === "string"
+                ? cfg.clickHint
+                : tKey("case.bi_click_hint", tr("Click a bar or slice to filter", "Klik batang atau irisan untuk memfilter"))
             })
           ]
         })
-      ]
+      );
+    }
+    if (guidePanel) out.push(guidePanel);
+    return out;
+  }
+
+  function buildChartPanel(cfg, panelGuides) {
+    const L = global.PortfolioLoader;
+    const wrapClass = "bi-canvas-wrap" + (cfg.height === "tall" ? " is-tall" : cfg.height === "compact" ? " is-compact" : "");
+    const children = buildPanelHeadAndGuide(cfg, panelGuides);
+    children.push(
+      L.createEl("div", {
+        className: wrapClass,
+        children: [
+          L.createEl("canvas", {
+            attrs: {
+              id: cfg.canvasId,
+              role: "img",
+              "aria-label": cfg.title
+            }
+          })
+        ]
+      })
+    );
+    return L.createEl("article", {
+      className: "bi-panel" + (cfg.wide ? " is-wide" : ""),
+      children: children
+    });
+  }
+
+  function buildCustomPanel(cfg, bodyEl, panelGuides) {
+    const L = global.PortfolioLoader;
+    const children = buildPanelHeadAndGuide(cfg, panelGuides);
+    if (bodyEl) children.push(bodyEl);
+    return L.createEl("article", {
+      className: "bi-panel" + (cfg.wide ? " is-wide" : ""),
+      children: children
     });
   }
 
@@ -232,7 +683,7 @@
     });
   }
 
-  function buildTablePanel(cfg) {
+  function buildTablePanel(cfg, panelGuides) {
     const L = global.PortfolioLoader;
     const headRow = L.createEl("tr");
     (cfg.columns || []).forEach(function (col) {
@@ -245,13 +696,27 @@
     });
 
     const rows = Array.isArray(cfg.rows) ? cfg.rows : [];
+    const clickableRow = typeof cfg.onRowClick === "function";
     const bodyEl = rows.length
       ? (function () {
           const tbody = L.createEl("tbody");
           rows.forEach(function (row) {
-            const tr = L.createEl("tr", {
-              className: cfg.highlightFn && cfg.highlightFn(row) ? "is-highlighted" : ""
+            const clsParts = [];
+            if (cfg.highlightFn && cfg.highlightFn(row)) clsParts.push("is-highlighted");
+            if (clickableRow) clsParts.push("is-clickable");
+            const trEl = L.createEl("tr", {
+              className: clsParts.join(" "),
+              attrs: clickableRow ? { tabindex: "0", role: "button" } : null
             });
+            if (clickableRow) {
+              trEl.addEventListener("click", function () { cfg.onRowClick(row); });
+              trEl.addEventListener("keydown", function (ev) {
+                if (ev && (ev.key === "Enter" || ev.key === " ")) {
+                  if (typeof ev.preventDefault === "function") ev.preventDefault();
+                  cfg.onRowClick(row);
+                }
+              });
+            }
             cfg.columns.forEach(function (col) {
               const raw = row[col.key];
               if (col.databar) {
@@ -259,17 +724,17 @@
                 const numVal = Math.abs(Number(typeof col.barValue === "function" ? col.barValue(row) : raw) || 0);
                 const pct = maxVal > 0 ? (numVal / maxVal) * 100 : 0;
                 const formatted = typeof col.format === "function" ? col.format(raw, row) : String(raw ?? "—");
-                tr.appendChild(buildDataBarCell(formatted, pct));
+                trEl.appendChild(buildDataBarCell(formatted, pct));
               } else if (col.status) {
                 const statusInfo = col.status(raw, row);
-                tr.appendChild(
+                trEl.appendChild(
                   L.createEl("td", {
                     children: [buildStatusPill(statusInfo.text, statusInfo.tone)]
                   })
                 );
               } else {
                 const formatted = typeof col.format === "function" ? col.format(raw, row) : String(raw ?? "—");
-                tr.appendChild(
+                trEl.appendChild(
                   L.createEl("td", {
                     className: col.numeric ? "num-cell" : "",
                     text: formatted
@@ -277,7 +742,7 @@
                 );
               }
             });
-            tbody.appendChild(tr);
+            tbody.appendChild(trEl);
           });
           return L.createEl("div", {
             className: "bi-table-scroll",
@@ -294,20 +759,7 @@
           text: cfg.emptyText || tr("No records match the current filter combination.", "Tidak ada data yang cocok dengan kombinasi filter saat ini.")
         });
 
-    const children = [
-      L.createEl("div", {
-        className: "bi-panel-head",
-        children: [
-          L.createEl("div", {
-            children: [
-              L.createEl("h4", { className: "bi-panel-title", text: cfg.title }),
-              cfg.subtitle ? L.createEl("p", { className: "bi-panel-sub", text: cfg.subtitle }) : null
-            ]
-          }),
-          cfg.tag ? L.createEl("span", { className: "bi-panel-tag", text: cfg.tag }) : null
-        ]
-      })
-    ];
+    const children = buildPanelHeadAndGuide(cfg, panelGuides);
     if (cfg.extraTopEl) children.push(cfg.extraTopEl);
     children.push(bodyEl);
 
@@ -317,7 +769,7 @@
     });
   }
 
-  function buildHeatmapPanel(heatmap, title, subtitle) {
+  function buildHeatmapPanel(heatmap, cfg, panelGuides) {
     const L = global.PortfolioLoader;
     const cohorts = Array.isArray(heatmap && heatmap.cohorts) ? heatmap.cohorts : [];
     const headRow = L.createEl("tr", {
@@ -346,30 +798,22 @@
       tbody.appendChild(trEl);
     });
 
+    const children = buildPanelHeadAndGuide(cfg, panelGuides);
+    children.push(
+      L.createEl("div", {
+        className: "heatmap-wrap",
+        children: [
+          L.createEl("table", {
+            className: "heatmap-table",
+            children: [L.createEl("thead", { children: [headRow] }), tbody]
+          })
+        ]
+      })
+    );
+
     return L.createEl("article", {
       className: "bi-panel is-wide",
-      children: [
-        L.createEl("div", {
-          className: "bi-panel-head",
-          children: [
-            L.createEl("div", {
-              children: [
-                L.createEl("h4", { className: "bi-panel-title", text: title }),
-                subtitle ? L.createEl("p", { className: "bi-panel-sub", text: subtitle }) : null
-              ]
-            })
-          ]
-        }),
-        L.createEl("div", {
-          className: "heatmap-wrap",
-          children: [
-            L.createEl("table", {
-              className: "heatmap-table",
-              children: [L.createEl("thead", { children: [headRow] }), tbody]
-            })
-          ]
-        })
-      ]
+      children: children
     });
   }
 
@@ -464,7 +908,7 @@
   }
 
   /* ------------------------------------------------------------------------ */
-  /* Default State Factory                                                    */
+  /* Default State Factory & URL Hydration                                    */
   /* ------------------------------------------------------------------------ */
 
   function createDefaultState(cs) {
@@ -496,7 +940,8 @@
       return providedState;
     }
     if (!stateBySlug[cs.slug]) {
-      stateBySlug[cs.slug] = createDefaultState(cs);
+      const fresh = createDefaultState(cs);
+      stateBySlug[cs.slug] = hydrateStateFromUrl(cs, fresh);
     }
     return stateBySlug[cs.slug];
   }
@@ -506,12 +951,16 @@
   /* ------------------------------------------------------------------------ */
 
   function buildCase1Model(cs, loc, state) {
+    const L = global.PortfolioLoader;
     const db = cs.dashboard || {};
-    const fl = (loc && loc.dashboard_copy && loc.dashboard_copy.filter_labels) || {};
+    const dc = (loc && loc.dashboard_copy) || {};
+    const fl = dc.filter_labels || {};
+    const guides = dc.panel_guides || {};
     const factAll = Array.isArray(db.fact_channel_quarter_cat) ? db.fact_channel_quarter_cat : [];
     const monthlyAll = Array.isArray(db.monthly_by_channel) ? db.monthly_by_channel : [];
     const rfmAll = Array.isArray(db.rfm_by_channel) ? db.rfm_by_channel : [];
     const regionAll = Array.isArray(db.region_summary) ? db.region_summary : [];
+    const funnelAll = Array.isArray(db.funnel_by_channel) ? db.funnel_by_channel : [];
     const econRows = (cs.tables && cs.tables.channel_economics) || [];
     const benchmarks = db.benchmarks || { revenue_target_idr: 4e9, discount_cap_pct: 12, m6_survival_target_pct: 30 };
 
@@ -537,6 +986,33 @@
       : factFiltered.reduce(function (s, r) { return s + (Number(r.orders) || 0); }, 0);
     const aov = orders > 0 ? netRev / orders : 0;
     const revShareOfCompany = totalAllNetRev > 0 ? (netRev / totalAllNetRev) * 100 : 0;
+
+    // Monthly sparkline series (real filtered monthly revenue, orders, discount%)
+    const byMonthSpark = {};
+    monthlyFiltered.forEach(function (m) {
+      if (!byMonthSpark[m.month]) byMonthSpark[m.month] = { rev: 0, ord: 0, disc: 0 };
+      byMonthSpark[m.month].rev += Number(m.net_revenue_idr) || 0;
+      byMonthSpark[m.month].ord += Number(m.orders) || 0;
+      byMonthSpark[m.month].disc += Number(m.discount_idr) || 0;
+    });
+    const sparkMonths = Object.keys(byMonthSpark).sort();
+    const revSpark = sparkMonths.map(function (m) { return byMonthSpark[m].rev; });
+    const ordSpark = sparkMonths.map(function (m) { return byMonthSpark[m].ord; });
+    const discSpark = sparkMonths.map(function (m) {
+      const g = byMonthSpark[m].rev + byMonthSpark[m].disc;
+      return g > 0 ? (byMonthSpark[m].disc / g) * 100 : 0;
+    });
+
+    // Survival sparkline for active channel or overall average
+    const survChans = (cs.charts && cs.charts.survival_curves && cs.charts.survival_curves.channels) || {};
+    const survKeys = Object.keys(survChans);
+    const survSpark = state.channel !== "all" && Array.isArray(survChans[state.channel])
+      ? survChans[state.channel].map(function (v) { return v * 100; })
+      : (survKeys.length
+          ? survChans[survKeys[0]].map(function (_v, idx) {
+              return survKeys.reduce(function (s, k) { return s + (Number(survChans[k][idx]) || 0); }, 0) / survKeys.length * 100;
+            })
+          : []);
 
     // Channel economics for selected channel or weighted across all channels
     const econScope = state.channel === "all"
@@ -647,14 +1123,12 @@
     const regionList = Object.keys(regMap).map(function (k) { return regMap[k]; })
       .sort(function (a, b) { return b.net_revenue_idr - a.net_revenue_idr; });
 
-    // Scope label
     const scopeParts = [
       state.channel === "all" ? (fl.all_channels || tr("All Channels", "Semua Kanal")) : state.channel,
       state.quarter === "all" ? (fl.all_quarters || tr("All Quarters", "Semua Kuartal")) : state.quarter,
       state.category === "all" ? (fl.all_categories || tr("All Categories", "Semua Kategori")) : state.category
     ];
 
-    // Sidebar filter controls
     const filterControls = [
       buildSelectFilter(
         "bi-c1-channel",
@@ -699,6 +1173,7 @@
     let kpis = [];
     let panels = [];
     let drawFns = [];
+    let csvExport = null;
     let insight = "";
     let conclusion = "";
 
@@ -710,13 +1185,16 @@
 
       kpis = [
         {
+          icon: "wallet",
           label: tr("Net Completed Revenue", "Pendapatan Bersih Selesai"),
           value: fmtIdr(netRev),
+          anim: { target: netRev, format: fmtIdr },
           deltaDir: useTarget ? (targetPct >= 100 ? "up" : "down") : null,
           deltaTone: useTarget ? (targetPct >= 95 ? "positive" : "neutral") : "neutral",
           deltaText: useTarget
             ? fmtPct(targetPct, 1) + " " + tKey("case.bi_vs_target", tr("vs Target", "vs Target"))
             : fmtPct(revShareOfCompany, 1) + tr(" of total sales", " dari total omzet"),
+          spark: state.category === "all" ? revSpark : null,
           progress: {
             pct: targetPct,
             tone: useTarget && targetPct >= 95 ? "positive" : "default",
@@ -726,20 +1204,26 @@
           }
         },
         {
+          icon: "layers",
           label: tr("Completed Orders", "Pesanan Selesai"),
           value: fmtNum(orders),
+          anim: { target: orders, format: function (v) { return fmtNum(Math.round(v)); } },
           deltaTone: "neutral",
           deltaText: tr("AOV ", "Rata-rata ") + fmtIdr(aov),
-          sub: fmtNum(units) + tr(" units sold", " unit terjual")
+          sub: fmtNum(units) + tr(" units sold", " unit terjual"),
+          spark: state.category === "all" ? ordSpark : null
         },
         {
+          icon: "percent",
           label: tr("Effective Discount Rate", "Rasio Diskon Efektif"),
           value: fmtPct(discPct, 2),
+          anim: { target: discPct, format: function (v) { return fmtPct(v, 2); } },
           deltaDir: discOverCap ? "up" : "down",
           deltaTone: discOverCap ? "negative" : "positive",
           deltaText: discOverCap
             ? "+" + fmtPct(discPct - benchmarks.discount_cap_pct, 2) + tr(" over 12% cap", " di atas batas 12%")
             : fmtPct(benchmarks.discount_cap_pct - discPct, 2) + tr(" under 12% cap", " di bawah batas 12%"),
+          spark: state.category === "all" ? discSpark : null,
           progress: {
             pct: (discPct / 20) * 100,
             tone: discOverCap ? "negative" : "positive",
@@ -747,70 +1231,127 @@
           }
         },
         {
+          icon: "scale",
           label: tr("12M LTV : CAC Ratio", "Rasio LTV 12B : CAC"),
           value: fmtNum(weightedLtvCac, 2) + "x",
+          anim: { target: weightedLtvCac, format: function (v) { return fmtNum(v, 2) + "x"; } },
           deltaDir: weightedLtvCac >= 3 ? "up" : "down",
           deltaTone: weightedLtvCac >= 5 ? "positive" : (weightedLtvCac >= 3 ? "neutral" : "negative"),
           deltaText: tr("M6 Survival ", "Bertahan M6 ") + fmtPct(weightedM6, 1),
-          sub: tr("LTV ", "LTV ") + fmtIdr(weightedLtv) + " / CAC " + fmtIdr(weightedCac)
+          sub: tr("LTV ", "LTV ") + fmtIdr(weightedLtv) + " / CAC " + fmtIdr(weightedCac),
+          spark: survSpark
         }
       ];
 
-      // Panel 1: Monthly trend (when category==='all') or Quarterly exact trend (when category selected)
+      // Panel 1: Monthly / Quarterly Trend with monthly target threshold line
       const trendId = "bi-c1-trend";
       const byQuarterMode = state.category !== "all";
       panels.push(
         buildChartPanel({
           canvasId: trendId,
+          guideKey: trendId,
           wide: true,
           title: byQuarterMode
             ? tr("Quarterly Net Revenue & Orders — ", "Pendapatan & Pesanan per Kuartal — ") + state.category
             : tr("Monthly Net Revenue & Completed Orders", "Pendapatan Bersih & Pesanan Selesai Bulanan"),
           subtitle: byQuarterMode
             ? tr("Exact category revenue and distinct orders by quarter for the active channel scope.", "Pendapatan dan jumlah pesanan aktual kategori per kuartal pada kanal aktif.")
-            : tr("Dual-axis trend filtered live by acquisition channel and quarter.", "Tren dua sumbu yang diperbarui langsung sesuai kanal akuisisi dan kuartal."),
+            : tr("Dual-axis trend with monthly target reference line (Rp 4B / 12).", "Tren dua sumbu dilengkapi garis referensi target bulanan (Rp 4 M / 12)."),
           tag: state.channel === "all" ? (fl.all_channels || tr("All Channels", "Semua Kanal")) : state.channel
-        })
+        }, guides)
       );
 
-      // Panel 2: Revenue by Category horizontal bar
+      // Panel 2: Category Horizontal Bar (click-to-filter category)
       const catId = "bi-c1-cat";
       panels.push(
         buildChartPanel({
           canvasId: catId,
+          guideKey: catId,
+          clickHint: true,
           title: tr("Net Revenue by Product Category", "Pendapatan Bersih per Kategori Produk"),
           subtitle: tr("Sorted highest to lowest within active channel and quarter.", "Diurutkan dari tertinggi ke terendah pada kanal dan kuartal aktif."),
           tag: state.quarter === "all" ? "Q1–Q4" : state.quarter
-        })
+        }, guides)
       );
 
-      // Panel 3: Revenue Share by Channel donut
+      // Panel 3: Channel Share Donut (click-to-filter channel)
       const donutId = "bi-c1-ch-donut";
       panels.push(
         buildChartPanel({
           canvasId: donutId,
+          guideKey: donutId,
+          clickHint: true,
           title: tr("Revenue Share by Acquisition Channel", "Porsi Pendapatan per Kanal Akuisisi"),
           subtitle: tr("Contribution of each channel under active quarter and category filters.", "Kontribusi tiap kanal pada filter kuartal dan kategori yang aktif."),
           tag: fmtIdr(chList.reduce(function (s, c) { return s + c.net_revenue_idr; }, 0))
-        })
+        }, guides)
       );
 
-      // Panel 4: Conditional Table
+      // Panel 4 (NEW): Category Revenue Share Proportional CSS Treemap (click-to-filter category)
+      const catTotalRev = catList.reduce(function (s, c) { return s + c.net_revenue_idr; }, 0);
+      const treemapEl = L.createEl("div", {
+        className: "bi-treemap",
+        attrs: { role: "group", "aria-label": tr("Category revenue share treemap", "Treemap porsi omzet per kategori") },
+        children: catList.map(function (c, idx) {
+          const share = catTotalRev > 0 ? (c.net_revenue_idr / catTotalRev) * 100 : 20;
+          const isAct = state.category === c.category;
+          const tile = L.createEl("button", {
+            className: "bi-treemap-cell is-clickable" + (isAct ? " is-active" : ""),
+            attrs: {
+              type: "button",
+              "aria-pressed": isAct ? "true" : "false",
+              "data-category": c.category
+            },
+            children: [
+              L.createEl("span", { className: "bi-treemap-label", text: c.category }),
+              L.createEl("span", {
+                className: "bi-treemap-val",
+                text: fmtIdr(c.net_revenue_idr) + " · " + fmtPct(share, 1)
+              })
+            ]
+          });
+          tile.style.flexBasis = Math.max(18, share * 1.45).toFixed(1) + "%";
+          tile.style.flexGrow = String(Math.max(1, Math.round(share)));
+          if (!isAct) {
+            const alpha = clamp(0.06 + (catList.length - idx) * 0.032, 0.06, 0.24);
+            tile.style.backgroundColor = "rgba(var(--heatmap-rgb), " + alpha.toFixed(3) + ")";
+          }
+          tile.addEventListener("click", function () {
+            state.category = state.category === c.category ? "all" : c.category;
+            rerenderActive();
+          });
+          return tile;
+        })
+      });
+      panels.push(
+        buildCustomPanel({
+          guideKey: "bi-c1-treemap",
+          wide: true,
+          clickHint: true,
+          title: tr("Category Revenue Share Treemap", "Treemap Porsi Omzet Kategori"),
+          subtitle: tr("Tile area reflects each category's share of completed net revenue under active filters.", "Luas kotak mencerminkan porsi omzet bersih tiap kategori pada filter aktif."),
+          tag: catList.length + tr(" Categories", " Kategori")
+        }, treemapEl, guides)
+      );
+
+      // Panel 5: Conditional Sales & Discount Table
       const tableRows = state.channel === "all" && state.category === "all"
         ? chList.map(function (c) { return { name: c.channel, orders: c.orders, gross: c.gross_revenue_idr, disc_pct: c.discount_pct, net: c.net_revenue_idr, isSelected: false }; })
         : (state.category === "all"
             ? catList.map(function (c) { return { name: c.category, orders: c.orders, gross: c.gross_revenue_idr, disc_pct: c.discount_pct, net: c.net_revenue_idr, isSelected: false }; })
             : chList.map(function (c) { return { name: c.channel, orders: c.orders, gross: c.gross_revenue_idr, disc_pct: c.discount_pct, net: c.net_revenue_idr, isSelected: c.channel === state.channel }; }));
       const maxTableNet = tableRows.reduce(function (m, r) { return Math.max(m, r.net); }, 1);
+      const col0Label = state.channel !== "all" && state.category === "all" ? tr("Category", "Kategori") : tr("Channel", "Kanal");
       panels.push(
         buildTablePanel({
+          guideKey: "bi-c1-tbl-sales",
           wide: true,
           title: state.channel === "all" && state.category === "all"
             ? tr("Channel Sales & Discount Discipline Summary", "Ringkasan Penjualan & Disiplin Diskon per Kanal")
             : tr("Filtered Sales & Discount Breakdown", "Rincian Penjualan & Diskon pada Scope Aktif"),
           subtitle: tr("Inline data-bars scale dynamically to the highest net revenue row; status flags discount rates above 12%.", "Batang data proporsional terhadap pendapatan bersih tertinggi; status menandai rasio diskon di atas batas 12%."),
           columns: [
-            { key: "name", label: state.channel !== "all" && state.category === "all" ? tr("Category", "Kategori") : tr("Channel", "Kanal") },
+            { key: "name", label: col0Label },
             { key: "orders", label: tr("Orders", "Pesanan"), numeric: true, format: function (v) { return fmtNum(v); } },
             { key: "gross", label: tr("Gross Sales", "Penjualan Bruto"), numeric: true, format: function (v) { return fmtIdr(v); } },
             { key: "disc_pct", label: tr("Discount %", "Diskon %"), numeric: true, format: function (v) { return fmtPct(v, 2); } },
@@ -827,8 +1368,16 @@
           ],
           rows: tableRows,
           highlightFn: function (r) { return r.isSelected; }
-        })
+        }, guides)
       );
+
+      csvExport = {
+        filename: "case1-overview-sales.csv",
+        headers: [col0Label, "Orders", "Gross_Revenue_IDR", "Discount_Pct", "Net_Revenue_IDR"],
+        rows: tableRows.map(function (r) {
+          return [r.name, r.orders, Math.round(r.gross), r.disc_pct.toFixed(2), Math.round(r.net)];
+        })
+      };
 
       drawFns.push(function () {
         const C = global.PortfolioCharts;
@@ -855,22 +1404,27 @@
             y1Title: tr("Orders", "Pesanan")
           }));
         } else {
-          const byMonth = {};
-          monthlyFiltered.forEach(function (m) {
-            if (!byMonth[m.month]) byMonth[m.month] = { rev: 0, ord: 0 };
-            byMonth[m.month].rev += Number(m.net_revenue_idr) || 0;
-            byMonth[m.month].ord += Number(m.orders) || 0;
-          });
-          const months = Object.keys(byMonth).sort();
+          const monthlyTargetM = +(benchmarks.revenue_target_idr / 12 / 1e6).toFixed(2);
+          const showTargetLine = state.channel === "all";
           trackChart(trendId, C.renderBiComboChart(trendId, {
-            labels: months,
+            labels: sparkMonths,
             barLabel: tr("Net Revenue (Rp M)", "Pendapatan Bersih (Rp Jt)"),
-            barData: months.map(function (m) { return +(byMonth[m].rev / 1e6).toFixed(2); }),
+            barData: sparkMonths.map(function (m) { return +(byMonthSpark[m].rev / 1e6).toFixed(2); }),
             lineLabel: tr("Completed Orders", "Pesanan Selesai"),
-            lineData: months.map(function (m) { return byMonth[m].ord; }),
+            lineData: sparkMonths.map(function (m) { return byMonthSpark[m].ord; }),
             xTitle: tr("Month", "Bulan"),
             yTitle: tr("Net Revenue (Rp M)", "Pendapatan (Rp Jt)"),
-            y1Title: tr("Orders", "Pesanan")
+            y1Title: tr("Orders", "Pesanan"),
+            ySuggestedMax: showTargetLine ? Math.ceil(monthlyTargetM * 1.12) : undefined,
+            thresholdLines: showTargetLine
+              ? [{
+                  axis: "y",
+                  value: monthlyTargetM,
+                  label: tr("Monthly Target ", "Target Bulanan ") + fmtIdrMillion(monthlyTargetM, 0),
+                  color: p.chart3,
+                  dash: [5, 4]
+                }]
+              : []
           }));
         }
 
@@ -882,6 +1436,14 @@
           xTitle: tr("Net Revenue (Rp M)", "Pendapatan Bersih (Rp Jt)"),
           tooltipCallbacks: {
             label: function (ctx) { return fmtIdrMillion(ctx.parsed.x, 2); }
+          },
+          onClick: function (_ev, elements) {
+            if (!elements || !elements.length) return;
+            const clickedCat = catList[elements[0].index] && catList[elements[0].index].category;
+            if (clickedCat) {
+              state.category = state.category === clickedCat ? "all" : clickedCat;
+              rerenderActive();
+            }
           }
         }));
 
@@ -898,6 +1460,14 @@
               const v = Number(ctx.parsed) || 0;
               const pct = chTotal > 0 ? (v * 1e6 / chTotal) * 100 : 0;
               return ctx.label + ": " + fmtIdrMillion(v, 1) + " (" + fmtPct(pct, 1) + ")";
+            }
+          },
+          onClick: function (_ev, elements) {
+            if (!elements || !elements.length) return;
+            const clickedCh = chList[elements[0].index] && chList[elements[0].index].channel;
+            if (clickedCh) {
+              state.channel = state.channel === clickedCh ? "all" : clickedCh;
+              rerenderActive();
             }
           }
         }));
@@ -926,31 +1496,40 @@
       const m6Diff = weightedM6 - benchmarks.m6_survival_target_pct;
       kpis = [
         {
+          icon: "activity",
           label: tr("Month-6 Survival Rate", "Tingkat Bertahan Bulan ke-6"),
           value: fmtPct(weightedM6, 1),
+          anim: { target: weightedM6, format: function (v) { return fmtPct(v, 1); } },
           deltaDir: m6Diff >= 0 ? "up" : "down",
           deltaTone: m6Diff >= 0 ? "positive" : "negative",
           deltaText: fmtSignedPct(m6Diff, 1) + tr(" vs 30% goal", " vs target 30%"),
+          spark: survSpark,
           progress: { pct: weightedM6, tone: m6Diff >= 0 ? "positive" : "negative", caption: tr("Kaplan-Meier estimate", "Estimasi Kaplan-Meier") }
         },
         {
+          icon: "repeat",
           label: tr("Repeat Buyer Rate", "Rasio Pembeli Berulang"),
           value: fmtPct(weightedRepeat, 1),
+          anim: { target: weightedRepeat, format: function (v) { return fmtPct(v, 1); } },
           deltaTone: weightedRepeat >= 70 ? "positive" : "neutral",
           deltaText: tr("2+ completed orders", "2+ pesanan selesai"),
           sub: fmtNum(econCust) + tr(" buyers in scope", " pembeli di kanal aktif")
         },
         {
+          icon: "pie",
           label: tr("Champions Revenue Share", "Porsi Omzet Segmen Champions"),
           value: fmtPct(champRow.rev_share_pct, 1),
+          anim: { target: champRow.rev_share_pct, format: function (v) { return fmtPct(v, 1); } },
           deltaDir: "up",
           deltaTone: "positive",
           deltaText: tr("from ", "dari ") + fmtPct(champRow.cust_share_pct, 1) + tr(" of buyers", " pembeli"),
           sub: fmtNum(champRow.customers) + tr(" Champions customers", " pelanggan Champions")
         },
         {
+          icon: "users",
           label: tr("Avg Spend per Active Buyer", "Rata-Rata Belanja per Pembeli"),
           value: fmtIdr(rfmTotalCust > 0 ? rfmTotalRev / rfmTotalCust : 0),
+          anim: { target: rfmTotalCust > 0 ? rfmTotalRev / rfmTotalCust : 0, format: fmtIdr },
           deltaTone: "neutral",
           deltaText: tr("RFM scope: ", "Total RFM: ") + fmtIdr(rfmTotalRev),
           sub: fmtNum(rfmTotalCust) + tr(" segmented buyers", " pembeli tersegmentasi")
@@ -962,32 +1541,87 @@
       panels.push(
         buildChartPanel({
           canvasId: survId,
+          guideKey: survId,
           wide: true,
           title: tr("Kaplan-Meier Customer Survival Curves (M0–M11)", "Kurva Bertahan Pelanggan Kaplan-Meier (M0–M11)"),
           subtitle: state.channel === "all"
             ? tr("Select a channel in the sidebar to isolate its 95% Greenwood confidence band.", "Pilih satu kanal di panel kiri untuk menyorot pita kepercayaan Greenwood 95%.")
             : tr("Highlighting " + state.channel + " with 95% Greenwood confidence interval.", "Menyorot kanal " + state.channel + " lengkap dengan pita kepercayaan Greenwood 95%."),
           tag: state.channel === "all" ? tr("4 Channels", "4 Kanal") : state.channel
-        })
+        }, guides)
       );
+
+      // Panel 2 (NEW): Customer Repeat Funnel (.bi-funnel) from cs.dashboard.funnel_by_channel
+      const funnelScope = funnelAll.filter(function (row) {
+        return state.channel === "all" || row.channel === state.channel;
+      });
+      const fTotals = funnelScope.reduce(function (acc, r) {
+        acc.customers += Number(r.customers) || 0;
+        acc.b1 += Number(r.buyers_1plus) || 0;
+        acc.b2 += Number(r.buyers_2plus) || 0;
+        acc.b3 += Number(r.buyers_3plus) || 0;
+        acc.b5 += Number(r.buyers_5plus) || 0;
+        return acc;
+      }, { customers: 0, b1: 0, b2: 0, b3: 0, b5: 0 });
+      const funnelSteps = [
+        { label: tr("Registered Customers", "Pelanggan Terdaftar"), count: fTotals.customers },
+        { label: tr("1+ Completed Order", "1+ Pesanan Selesai"), count: fTotals.b1 },
+        { label: tr("2+ Orders (Repeat Buyers)", "2+ Pesanan (Pembeli Ulang)"), count: fTotals.b2 },
+        { label: tr("3+ Orders (Regular Buyers)", "3+ Pesanan (Pembeli Rutin)"), count: fTotals.b3 },
+        { label: tr("5+ Orders (Core Loyalists)", "5+ Pesanan (Pelanggan Inti)"), count: fTotals.b5 }
+      ];
+      const funnelEl = L.createEl("div", {
+        className: "bi-funnel",
+        children: funnelSteps.map(function (st) {
+          const pct = fTotals.customers > 0 ? (st.count / fTotals.customers) * 100 : 0;
+          const bar = L.createEl("div", { className: "bi-funnel-bar", text: fmtPct(pct, 1) });
+          bar.style.width = clamp(pct, 4, 100).toFixed(1) + "%";
+          return L.createEl("div", {
+            className: "bi-funnel-step",
+            children: [
+              L.createEl("div", {
+                className: "bi-funnel-meta",
+                children: [
+                  L.createEl("span", { text: st.label }),
+                  L.createEl("strong", { text: fmtNum(st.count) + " (" + fmtPct(pct, 1) + ")" })
+                ]
+              }),
+              L.createEl("div", { className: "bi-funnel-bar-track", children: [bar] })
+            ]
+          });
+        })
+      });
+      panels.push(
+        buildCustomPanel({
+          guideKey: "bi-c1-funnel",
+          title: tr("Customer Repeat-Order Funnel", "Corong Pembelian Berulang Pelanggan"),
+          subtitle: tr("Shows how many registered buyers advance from first order to 5+ repeat orders.", "Menunjukkan berapa banyak pelanggan bertahan dari pesanan pertama hingga 5+ pesanan."),
+          tag: state.channel === "all" ? tr("All Channels", "Semua Kanal") : state.channel
+        }, funnelEl, guides)
+      );
+
       panels.push(
         buildChartPanel({
           canvasId: rfmId,
+          guideKey: rfmId,
           title: tr("RFM Segment: Buyer Share vs Revenue Share", "Segmen RFM: Porsi Pembeli vs Porsi Omzet"),
           subtitle: tr("Pareto concentration recomputed live for the selected channel.", "Konsentrasi Pareto dihitung langsung untuk kanal terpilih."),
           tag: "NTILE(4)"
-        })
+        }, guides)
       );
 
       const maxRfmRev = rfmList.reduce(function (m, r) { return Math.max(m, r.revenue_idr); }, 1);
       panels.push(
         buildTablePanel({
+          guideKey: "bi-c1-tbl-rfm",
+          wide: true,
           title: tr("RFM Behavioral Segment Breakdown", "Rincian Segmen Perilaku RFM"),
           subtitle: tr("Live buyer counts, repeat frequency, and revenue contribution.", "Jumlah pembeli, frekuensi pesan, dan kontribusi omzet aktual."),
           columns: [
             { key: "segment", label: tr("Segment", "Segmen") },
             { key: "customers", label: tr("Buyers", "Pembeli"), numeric: true, format: function (v) { return fmtNum(v); } },
             { key: "avg_orders", label: tr("Avg Orders", "Rata Pesan"), numeric: true, format: function (v) { return fmtNum(v, 2); } },
+            { key: "avg_spend_idr", label: tr("Avg Spend", "Rata Belanja"), numeric: true, format: function (v) { return fmtIdr(v); } },
             { key: "revenue_idr", label: tr("Revenue", "Pendapatan"), databar: true, maxVal: maxRfmRev, format: function (v) { return fmtIdr(v); } },
             {
               key: "segment",
@@ -1000,16 +1634,28 @@
             }
           ],
           rows: rfmList
-        })
+        }, guides)
       );
 
       panels.push(
         buildHeatmapPanel(
           cs.charts.cohort_heatmap,
-          tr("Monthly Cohort Retention Matrix (M0–M11)", "Matriks Retensi Kohort Bulanan (M0–M11)"),
-          tr("Diagonal empty cells (—) lie beyond the final observation month (right-censored).", "Sel diagonal bertanda (—) berada di luar batas bulan pengamatan terakhir.")
+          {
+            guideKey: "bi-c1-heatmap",
+            title: tr("Monthly Cohort Retention Matrix (M0–M11)", "Matriks Retensi Kohort Bulanan (M0–M11)"),
+            subtitle: tr("Diagonal empty cells (—) lie beyond the final observation month (right-censored).", "Sel diagonal bertanda (—) berada di luar batas bulan pengamatan terakhir.")
+          },
+          guides
         )
       );
+
+      csvExport = {
+        filename: "case1-retention-rfm.csv",
+        headers: ["Segment", "Buyers", "Buyer_Share_Pct", "Revenue_Share_Pct", "Avg_Orders", "Avg_Spend_IDR", "Revenue_IDR"],
+        rows: rfmList.map(function (r) {
+          return [r.segment, r.customers, r.cust_share_pct.toFixed(2), r.rev_share_pct.toFixed(2), r.avg_orders.toFixed(2), Math.round(r.avg_spend_idr), Math.round(r.revenue_idr)];
+        })
+      };
 
       drawFns.push(function () {
         const C = global.PortfolioCharts;
@@ -1031,12 +1677,13 @@
       });
 
       const hibernating = rfmList.find(function (r) { return r.segment === "Hibernating"; }) || { cust_share_pct: 0, rev_share_pct: 0 };
+      const loyal5Pct = fTotals.customers > 0 ? (fTotals.b5 / fTotals.customers) * 100 : 0;
       insight = tr(
         "Under " + (state.channel === "all" ? "all channels" : state.channel) + ", Month-6 survival stands at " + fmtPct(weightedM6, 1) +
-          " (" + fmtPct(weightedRepeat, 1) + " repeat rate). Champions make up " + fmtPct(champRow.cust_share_pct, 1) +
+          " (" + fmtPct(loyal5Pct, 1) + " reach 5+ completed orders). Champions make up " + fmtPct(champRow.cust_share_pct, 1) +
           " of buyers yet generate " + fmtPct(champRow.rev_share_pct, 1) + " of revenue, while Hibernating buyers contribute just " + fmtPct(hibernating.rev_share_pct, 1) + ".",
         "Pada scope " + (state.channel === "all" ? "semua kanal" : state.channel) + ", tingkat bertahan bulan ke-6 tercatat " + fmtPct(weightedM6, 1) +
-          " (belanja ulang " + fmtPct(weightedRepeat, 1) + "). Segmen Champions hanya " + fmtPct(champRow.cust_share_pct, 1) +
+          " (" + fmtPct(loyal5Pct, 1) + " mencapai 5+ pesanan selesai). Segmen Champions hanya " + fmtPct(champRow.cust_share_pct, 1) +
           " dari pembeli namun menyumbang " + fmtPct(champRow.rev_share_pct, 1) + " omzet, sedangkan Hibernating hanya " + fmtPct(hibernating.rev_share_pct, 1) + "."
       );
       conclusion = weightedM6 < benchmarks.m6_survival_target_pct
@@ -1068,28 +1715,35 @@
 
       kpis = [
         {
+          icon: "coins",
           label: tr("12M Survival LTV", "Nilai Pelanggan (LTV 12B)"),
           value: fmtIdr(weightedLtv),
+          anim: { target: weightedLtv, format: fmtIdr },
           deltaTone: "positive",
           deltaText: tr("Discounted 1%/mo", "Diskonto 1%/bln"),
           sub: state.channel === "all" ? tr("Customer-weighted avg", "Rata-rata tertimbang") : state.channel
         },
         {
+          icon: "wallet",
           label: tr("Customer Acquisition Cost", "Biaya Akuisisi (CAC)"),
           value: fmtIdr(weightedCac),
+          anim: { target: weightedCac, format: fmtIdr },
           deltaTone: weightedCac <= 180000 ? "positive" : "negative",
           deltaText: tr("Payback ", "Balik modal ") + fmtNum(weightedLtvCac, 2) + "x",
           sub: tr("Benchmark: >= 3.0x", "Acuan sehat: >= 3,0x")
         },
         {
+          icon: "percent",
           label: tr("Discount Leakage (Scope)", "Kebocoran Diskon (Scope)"),
           value: fmtIdr(discountIdr),
+          anim: { target: discountIdr, format: fmtIdr },
           deltaDir: discPct > benchmarks.discount_cap_pct ? "up" : "down",
           deltaTone: discPct > benchmarks.discount_cap_pct ? "negative" : "positive",
           deltaText: fmtPct(discPct, 2) + tr(" of gross sales", " dari bruto"),
           sub: tr("Across ", "Dari ") + fmtNum(orders) + tr(" orders", " pesanan")
         },
         {
+          icon: "target",
           label: tr("Top Revenue Region", "Wilayah Omzet Tertinggi"),
           value: topRegion.region,
           deltaTone: "neutral",
@@ -1103,23 +1757,26 @@
       panels.push(
         buildChartPanel({
           canvasId: ltvId,
+          guideKey: ltvId,
           title: tr("12-Month Survival LTV vs Channel CAC", "LTV 12 Bulan vs Biaya Akuisisi (CAC) per Kanal"),
           subtitle: tr("Compares long-term discounted revenue against upfront acquisition spend (Rp thousands).", "Membandingkan nilai pelanggan 12 bulan dengan biaya akuisisi awal (Rp ribu)."),
           tag: tr("Unit Economics", "Ekonomi Unit")
-        })
+        }, guides)
       );
       panels.push(
         buildChartPanel({
           canvasId: regId,
+          guideKey: regId,
           title: tr("Net Revenue by Region", "Pendapatan Bersih per Wilayah"),
           subtitle: tr("Filtered live by acquisition channel.", "Diperbarui langsung berdasarkan kanal akuisisi terpilih."),
           tag: state.channel === "all" ? tr("All Channels", "Semua Kanal") : state.channel
-        })
+        }, guides)
       );
 
       const maxRatio = econWithDisc.reduce(function (m, r) { return Math.max(m, r.ltv_cac_ratio); }, 1);
       panels.push(
         buildTablePanel({
+          guideKey: "bi-c1-tbl-econ",
           wide: true,
           title: tr("Channel Payback & Discount Leakage Scorecard", "Kartu Skor Balik Modal & Kebocoran Diskon per Kanal"),
           subtitle: tr("Green >= 5.0x strong payback, Amber 3.0x–5.0x watch, Red < 3.0x inefficient acquisition.", "Hijau >= 5,0x sangat sehat, Kuning 3,0x–5,0x pantau, Merah < 3,0x kurang efisien."),
@@ -1143,8 +1800,16 @@
           ],
           rows: econWithDisc,
           highlightFn: function (r) { return state.channel !== "all" && r.channel === state.channel; }
-        })
+        }, guides)
       );
+
+      csvExport = {
+        filename: "case1-channel-economics.csv",
+        headers: ["Channel", "Customers", "M6_Survival_Pct", "Discount_Pct", "LTV_12M_IDR", "CAC_IDR", "LTV_CAC_Ratio"],
+        rows: econWithDisc.map(function (r) {
+          return [r.channel, r.customers, r.m6_survival_pct.toFixed(2), r.discount_pct.toFixed(2), Math.round(r.ltv_12m_idr), Math.round(r.cac_idr), r.ltv_cac_ratio.toFixed(2)];
+        })
+      };
 
       drawFns.push(function () {
         const C = global.PortfolioCharts;
@@ -1204,6 +1869,7 @@
       kpis: kpis,
       panels: panels,
       drawFns: drawFns,
+      csvExport: csvExport,
       insight: insight,
       conclusion: conclusion
     };
@@ -1214,8 +1880,11 @@
   /* ------------------------------------------------------------------------ */
 
   function buildCase2Model(cs, loc, state) {
+    const L = global.PortfolioLoader;
     const db = cs.dashboard || {};
-    const fl = (loc && loc.dashboard_copy && loc.dashboard_copy.filter_labels) || {};
+    const dc = (loc && loc.dashboard_copy) || {};
+    const fl = dc.filter_labels || {};
+    const guides = dc.panel_guides || {};
     const factAll = Array.isArray(db.fact_device_tier_variant) ? db.fact_device_tier_variant : [];
     const bounds = db.spend_tier_bounds || { low: "<= Rp 228k", mid: "Rp 228k–425k", high: "> Rp 425k" };
     const guardrails = db.guardrails || {};
@@ -1255,6 +1924,7 @@
       const latT = nT > 0 ? latSumT / nT : 0;
       const preMean = (nC + nT) > 0 ? (preSumC + preSumT) / (nC + nT) : 0;
       const zRes = twoProportionZ(convC, nC, convT, nT);
+      const probB = betaApproxProbBBeatsA(convC, nC, convT, nT);
       return {
         nC: nC, nT: nT, nTotal: nC + nT,
         convC: convC, convT: convT,
@@ -1269,7 +1939,8 @@
         latDelta: latT - latC,
         preMean: preMean,
         z: zRes.z,
-        p: zRes.p
+        p: zRes.p,
+        probB: probB
       };
     }
 
@@ -1280,7 +1951,6 @@
     const slice = aggSlice(filteredRows);
     const isFullScope = state.device === "all" && state.spend_tier === "all";
 
-    // Build all 6 device x tier cells
     const allCells = [];
     (db.devices || ["Mobile", "Desktop"]).forEach(function (dev) {
       (db.spend_tiers || ["low", "mid", "high"]).forEach(function (tier) {
@@ -1364,47 +2034,55 @@
     let kpis = [];
     let panels = [];
     let drawFns = [];
+    let csvExport = null;
     let insight = "";
     let conclusion = "";
 
     if (state.tab === "overview") {
+      const displayProb = isFullScope ? (Number(guardrails.prob_b_beats_a_pct) || slice.probB) : slice.probB;
       kpis = [
         {
+          icon: "trending-up",
           label: tr("Conversion Lift (B vs A)", "Kenaikan Konversi (B vs A)"),
           value: (slice.liftPp >= 0 ? "+" : "") + fmtNum(slice.liftPp, 2) + " pp",
+          anim: { target: slice.liftPp, format: function (v) { return (v >= 0 ? "+" : "") + fmtNum(v, 2) + " pp"; } },
           deltaDir: slice.liftPp >= 0 ? "up" : "down",
           deltaTone: slice.liftPp > 0 ? "positive" : "negative",
           deltaText: fmtSignedPct(slice.relLiftPct, 1) + tr(" relative", " relatif"),
           sub: fmtPct(slice.crC, 2) + " → " + fmtPct(slice.crT, 2)
         },
         {
+          icon: "coins",
           label: tr("Revenue per Session Lift", "Kenaikan Omzet per Sesi"),
           value: fmtSignedIdr(slice.rpsLift),
+          anim: { target: slice.rpsLift, format: fmtSignedIdr },
           deltaDir: slice.rpsLift >= 0 ? "up" : "down",
           deltaTone: slice.rpsLift > 0 ? "positive" : "negative",
           deltaText: fmtSignedPct(slice.rpsRelPct, 1) + tr(" vs Control", " vs Kontrol"),
           sub: fmtIdr(slice.rpsC) + " → " + fmtIdr(slice.rpsT)
         },
         {
+          icon: "gauge",
           label: isFullScope
             ? tr("Bayesian P(Treatment > Control)", "Peluang Bayesian P(B > A)")
-            : tr("Slice Z-Test Significance", "Signifikansi Uji-Z Slice"),
-          value: isFullScope
-            ? fmtPct(guardrails.prob_b_beats_a_pct || 100, 1)
-            : "Z = " + fmtNum(slice.z, 2),
+            : tr("Slice P(B > A) Approx.", "Aproksimasi P(B > A) Irisan"),
+          value: fmtPct(displayProb, 1),
+          anim: { target: displayProb, format: function (v) { return fmtPct(v, 1); } },
           deltaTone: slice.p < 0.05 ? "positive" : "neutral",
           deltaText: slice.p < 0.001
-            ? "p < 0.001 (" + tr("Decisive", "Sangat Kuat") + ")"
-            : "p = " + fmtNum(slice.p, 4),
+            ? "Z = " + fmtNum(slice.z, 2) + " (p < 0.001)"
+            : "Z = " + fmtNum(slice.z, 2) + " (p = " + fmtNum(slice.p, 3) + ")",
           progress: {
-            pct: isFullScope ? (guardrails.prob_b_beats_a_pct || 100) : (1 - slice.p) * 100,
-            tone: slice.p < 0.05 ? "positive" : "default",
-            caption: isFullScope ? tr("Decision: SHIP to 100%", "Keputusan: Rilis 100%") : tr("Active filter slice", "Irisan filter aktif")
+            pct: displayProb,
+            tone: displayProb >= 95 ? "positive" : "default",
+            caption: isFullScope ? tr("Decision: SHIP to 100%", "Keputusan: Rilis 100%") : tr("Normal Beta approximation", "Aproksimasi Beta-normal")
           }
         },
         {
+          icon: "shield-check",
           label: tr("Page Latency Guardrail", "Batas Kecepatan Halaman"),
           value: (slice.latDelta >= 0 ? "+" : "") + fmtNum(slice.latDelta, 2) + " ms",
+          anim: { target: slice.latDelta, format: function (v) { return (v >= 0 ? "+" : "") + fmtNum(v, 2) + " ms"; } },
           deltaDir: slice.latDelta <= 0 ? "down" : "up",
           deltaTone: latSafe ? "positive" : "negative",
           deltaText: latSafe
@@ -1416,28 +2094,67 @@
 
       const cmpId = "bi-c2-compare";
       const postId = "bi-c2-posterior";
+      const gaugeId = "bi-c2-gauge";
       const activeCells = allCells.filter(function (c) { return c.inScope; });
 
       panels.push(
         buildChartPanel({
           canvasId: cmpId,
+          guideKey: cmpId,
+          clickHint: true,
           title: tr("Control vs Treatment — ", "Kontrol vs Perlakuan — ") + metricLabels[state.metric],
           subtitle: tr("Updates live with Device, Spend Tier, and Metric Focus selectors.", "Berubah langsung mengikuti filter Perangkat, Kelompok Belanja, dan Fokus Metrik."),
           tag: metricLabels[state.metric]
-        })
+        }, guides)
       );
+
+      // Panel 2 (NEW): Bayesian Half-Doughnut Gauge (bi-c2-gauge) with explicit approximation note
+      const gaugeWrap = L.createEl("div", {
+        className: "bi-gauge-wrap",
+        children: [
+          L.createEl("canvas", {
+            attrs: {
+              id: gaugeId,
+              role: "img",
+              "aria-label": tr("Bayesian ship probability gauge: ", "Gauge peluang menang Bayesian: ") + fmtPct(displayProb, 1)
+            }
+          }),
+          L.createEl("div", {
+            className: "bi-gauge-center",
+            children: [
+              L.createEl("span", { className: "bi-gauge-val", text: fmtPct(displayProb, 1) }),
+              L.createEl("span", { className: "bi-gauge-sub", text: tr("P(Treatment > Control)", "Peluang B > A") })
+            ]
+          })
+        ]
+      });
+      panels.push(
+        buildCustomPanel({
+          guideKey: gaugeId,
+          title: tr("Win Probability Gauge — P(B > A)", "Gauge Peluang Menang — P(B > A)"),
+          subtitle: tr(
+            "Beta(1+conv, 1+n−conv) normal approximation computed live for the active device & spend slice.",
+            "Aproksimasi normal dari posterior Beta(1+conv, 1+n−conv) yang dihitung langsung pada irisan perangkat & belanja aktif."
+          ),
+          tag: displayProb >= 95 ? tr("SHIP READY", "SIAP RILIS") : tr("WATCH", "PANTAU")
+        }, gaugeWrap, guides)
+      );
+
       panels.push(
         buildChartPanel({
           canvasId: postId,
+          guideKey: postId,
+          wide: true,
           title: tr("Bayesian Posterior Conversion Density", "Distribusi Posterior Konversi Bayesian"),
-          subtitle: tr("Full-experiment Beta posterior curves showing near-zero overlap between Control and Treatment.", "Kurva posterior Beta seluruh eksperimen menunjukkan pemisahan jelas antara Kontrol dan Perlakuan."),
+          subtitle: tr("Full-experiment Beta posterior curves with zero-lift Control baseline line.", "Kurva posterior Beta seluruh eksperimen dilengkapi garis batas nol-lift Kontrol."),
           tag: "Beta(1,1)"
-        })
+        }, guides)
       );
 
       const maxLift = activeCells.reduce(function (m, c) { return Math.max(m, Math.abs(c.liftPp)); }, 0.5);
       panels.push(
         buildTablePanel({
+          guideKey: "bi-c2-tbl-summary",
           wide: true,
           title: tr("Filtered Experiment Performance Matrix", "Matriks Performa Eksperimen (Scope Aktif)"),
           subtitle: tr("Conversion lift, revenue per session, and latency check per device × prior spend tier.", "Kenaikan konversi, omzet per sesi, dan cek kecepatan di tiap kombinasi perangkat × kelompok belanja."),
@@ -1466,8 +2183,16 @@
             }
           ],
           rows: activeCells
-        })
+        }, guides)
       );
+
+      csvExport = {
+        filename: "case2-experiment-overview.csv",
+        headers: ["Device", "Spend_Tier", "Sessions", "Control_CR_Pct", "Treatment_CR_Pct", "Lift_pp", "RPS_Lift_IDR", "Latency_Delta_ms"],
+        rows: activeCells.map(function (c) {
+          return [c.device, c.spend_tier, c.nTotal, c.crC.toFixed(3), c.crT.toFixed(3), c.liftPp.toFixed(3), Math.round(c.rpsLift), c.latDelta.toFixed(2)];
+        })
+      };
 
       drawFns.push(function () {
         const C = global.PortfolioCharts;
@@ -1496,18 +2221,46 @@
             { label: tr("Treatment", "Perlakuan"), data: trtVals, color: p.chart1 }
           ],
           yTitle: yLabel,
-          beginAtZero: state.metric !== "latency"
+          beginAtZero: state.metric !== "latency",
+          onClick: function (_ev, elements) {
+            if (!elements || !elements.length) return;
+            const clickedDev = activeCells[elements[0].index] && activeCells[elements[0].index].device;
+            if (clickedDev) {
+              state.device = state.device === clickedDev ? "all" : clickedDev;
+              rerenderActive();
+            }
+          }
         }));
-        trackChart(postId, C.renderCase2Posterior(postId, cs.charts.bayesian_posterior));
+
+        trackChart(gaugeId, C.renderBiHalfGauge(gaugeId, {
+          valuePct: displayProb,
+          activeLabel: tr("P(B > A)", "Peluang B > A"),
+          restLabel: tr("Downside Chance", "Peluang Kalah")
+        }));
+
+        const bp = cs.charts.bayesian_posterior;
+        const zeroLiftVal = Number(sm.cr_control_pct) || (bp && bp.p_pct ? bp.p_pct[Math.floor(bp.p_pct.length / 3)] : 11.36);
+        trackChart(postId, C.renderCase2Posterior(postId, bp, {
+          thresholdLines: [
+            {
+              axis: "x",
+              value: zeroLiftVal,
+              numericValues: bp && bp.p_pct,
+              label: tr("Zero-Lift (Control ", "Nol Lift (Kontrol ") + fmtPct(zeroLiftVal, 2) + ")",
+              color: p.chart3,
+              dash: [4, 4]
+            }
+          ]
+        }));
       });
 
       insight = tr(
         "Across " + fmtNum(slice.nTotal) + " sessions in the active slice, Treatment lifts conversion from " + fmtPct(slice.crC, 2) +
           " to " + fmtPct(slice.crT, 2) + " (+" + fmtNum(slice.liftPp, 2) + " pp / " + fmtSignedPct(slice.relLiftPct, 1) +
-          ") and adds " + fmtSignedIdr(slice.rpsLift) + " per session, with latency shifting by only " + (slice.latDelta >= 0 ? "+" : "") + fmtNum(slice.latDelta, 2) + " ms.",
+          ") with " + fmtPct(displayProb, 1) + " estimated win probability and latency shifting by only " + (slice.latDelta >= 0 ? "+" : "") + fmtNum(slice.latDelta, 2) + " ms.",
         "Pada " + fmtNum(slice.nTotal) + " sesi di filter aktif, varian Perlakuan menaikkan konversi dari " + fmtPct(slice.crC, 2) +
           " menjadi " + fmtPct(slice.crT, 2) + " (+" + fmtNum(slice.liftPp, 2) + " pp / " + fmtSignedPct(slice.relLiftPct, 1) +
-          ") dan menambah " + fmtSignedIdr(slice.rpsLift) + " per sesi, sementara kecepatan halaman hanya berubah " + (slice.latDelta >= 0 ? "+" : "") + fmtNum(slice.latDelta, 2) + " ms."
+          ") dengan peluang menang " + fmtPct(displayProb, 1) + " dan kecepatan halaman hanya berubah " + (slice.latDelta >= 0 ? "+" : "") + fmtNum(slice.latDelta, 2) + " ms."
       );
       conclusion = tr(
         "Ship the Rp 120k free-shipping threshold + bundle nudge to 100% of traffic: lift is positive across all " + positiveCellsCount +
@@ -1524,6 +2277,7 @@
 
       kpis = [
         {
+          icon: "scale",
           label: tr("Mobile vs Desktop Lift", "Lift Mobile vs Desktop"),
           value: "+" + fmtNum(mobileSlice.liftPp, 2) + " / +" + fmtNum(desktopSlice.liftPp, 2) + " pp",
           deltaDir: "up",
@@ -1532,6 +2286,7 @@
           sub: tr("Both devices lift positively", "Keduanya naik konsisten")
         },
         {
+          icon: "target",
           label: tr("Strongest Lift Segment", "Segmen Kenaikan Tertinggi"),
           value: bestCell ? bestCell.key : "—",
           deltaDir: "up",
@@ -1540,15 +2295,19 @@
           sub: bestCell ? fmtSignedIdr(bestCell.rpsLift) + tr(" / session", " / sesi") : ""
         },
         {
+          icon: "wallet",
           label: tr("Avg Prior 30-Day Spend", "Rata-Rata Belanja 30 Hari Lalu"),
           value: fmtIdr(slice.preMean),
+          anim: { target: slice.preMean, format: fmtIdr },
           deltaTone: "neutral",
           deltaText: tr("CUPED covariate", "Kovariat CUPED"),
           sub: tr("Used to cut noise -27.8%", "Memangkas noise -27,8%")
         },
         {
+          icon: "coins",
           label: tr("Est. Incremental Revenue", "Estimasi Tambahan Omzet"),
           value: fmtSignedIdr(incRevScope),
+          anim: { target: incRevScope, format: fmtSignedIdr },
           deltaDir: incRevScope >= 0 ? "up" : "down",
           deltaTone: incRevScope >= 0 ? "positive" : "negative",
           deltaText: tr("on ", "pada ") + fmtNum(slice.nT) + tr(" Treatment sessions", " sesi Perlakuan"),
@@ -1561,14 +2320,17 @@
       panels.push(
         buildChartPanel({
           canvasId: segBarId,
+          guideKey: segBarId,
+          clickHint: true,
           title: tr("All 6 Device × Spend Strata — ", "Seluruh 6 Strata Perangkat × Belanja — ") + metricLabels[state.metric],
           subtitle: tr("Active filter strata remain full saturation while out-of-scope strata dim for comparison.", "Strata aktif tampil penuh sementara strata lain meredup sebagai pembanding."),
           tag: tr("6 Strata", "6 Strata")
-        })
+        }, guides)
       );
       panels.push(
         buildChartPanel({
           canvasId: liftDivId,
+          guideKey: liftDivId,
           title: state.metric === "revenue"
             ? tr("Revenue per Session Lift by Stratum (IDR)", "Kenaikan Omzet per Sesi per Strata (IDR)")
             : state.metric === "latency"
@@ -1576,14 +2338,15 @@
               : tr("Conversion Lift by Stratum (pp) — Parity Check", "Kenaikan Konversi per Strata (pp) — Cek Paritas"),
           subtitle: state.metric === "latency"
             ? tr("All 6 strata remain well below the +5.0 ms engineering latency limit.", "Seluruh 6 strata jauh di bawah batas toleransi latensi +5,0 ms.")
-            : tr("Every bar staying above zero rules out Simpson's Paradox mix-shift illusion.", "Semua batang di atas nol memastikan hasil bukan ilusi perubahan komposisi segmen."),
+            : tr("Every bar staying above the zero-lift line rules out Simpson's Paradox.", "Semua batang di atas garis nol-lift memastikan hasil bebas Simpson's Paradox."),
           tag: state.metric === "latency" ? "< +5 ms" : (positiveCellsCount + "/" + allCells.length + " +")
-        })
+        }, guides)
       );
 
       const maxRps = allCells.reduce(function (m, c) { return Math.max(m, c.rpsT); }, 1);
       panels.push(
         buildTablePanel({
+          guideKey: "bi-c2-tbl-segments",
           wide: true,
           title: tr("Prior Spend & Revenue per Session Breakdown", "Rincian Belanja Sebelumnya & Omzet per Sesi"),
           subtitle: tr("Shows how pre_spend_30d tracks closely with checkout revenue — why CUPED variance reduction works.", "Menunjukkan kuatnya kaitan belanja 30 hari lalu dengan omzet checkout — alasan reduksi varians CUPED bekerja."),
@@ -1605,8 +2368,16 @@
           ],
           rows: allCells,
           highlightFn: function (r) { return r.inScope && !isFullScope; }
-        })
+        }, guides)
       );
+
+      csvExport = {
+        filename: "case2-device-spend-segments.csv",
+        headers: ["Device", "Spend_Tier", "Pre_Spend_Band", "Mean_Pre_Spend_IDR", "Control_RPS_IDR", "Treatment_RPS_IDR", "Lift_pp"],
+        rows: allCells.map(function (c) {
+          return [c.device, c.spend_tier, c.bounds, Math.round(c.preMean), Math.round(c.rpsC), Math.round(c.rpsT), c.liftPp.toFixed(3)];
+        })
+      };
 
       drawFns.push(function () {
         const C = global.PortfolioCharts;
@@ -1633,7 +2404,15 @@
             }
           ],
           yTitle: metricLabels[state.metric],
-          beginAtZero: state.metric !== "latency"
+          beginAtZero: state.metric !== "latency",
+          onClick: function (_ev, elements) {
+            if (!elements || !elements.length) return;
+            const clickedDev = allCells[elements[0].index] && allCells[elements[0].index].device;
+            if (clickedDev) {
+              state.device = state.device === clickedDev ? "all" : clickedDev;
+              rerenderActive();
+            }
+          }
         }));
 
         trackChart(liftDivId, C.renderBiDivergingBar(liftDivId, {
@@ -1652,7 +2431,17 @@
             ? tr("IDR / Session", "IDR / Sesi")
             : state.metric === "latency"
               ? tr("Delta (ms)", "Selisih (ms)")
-              : tr("Lift (pp)", "Lift (pp)")
+              : tr("Lift (pp)", "Lift (pp)"),
+          thresholdLines: [
+            {
+              axis: "y",
+              value: 0,
+              label: tr("Zero Lift (0)", "Nol Lift (0)"),
+              color: p.inkMuted,
+              dash: [4, 4],
+              labelPosition: "left"
+            }
+          ]
         }));
       });
 
@@ -1673,6 +2462,7 @@
 
       kpis = [
         {
+          icon: "shield-check",
           label: tr("Traffic Split (SRM Check)", "Uji Kewajaran Trafik (SRM)"),
           value: guardrails.srm_pass ? tr("PASS", "LOLOS") : tr("FAIL", "GAGAL"),
           deltaTone: guardrails.srm_pass ? "positive" : "negative",
@@ -1680,8 +2470,10 @@
           sub: tr("Active slice Treatment share: ", "Porsi Perlakuan aktif: ") + fmtPct(trtShare, 2)
         },
         {
+          icon: "trending-down",
           label: tr("CUPED Variance Cut (SE²)", "Pemangkasan Varians CUPED"),
           value: "-" + fmtPct(cupedVarCut, 2),
+          anim: { target: cupedVarCut, format: function (v) { return "-" + fmtPct(v, 2); } },
           deltaDir: "down",
           deltaTone: "positive",
           deltaText: tr("Faster A/B readouts", "Deteksi efek lebih cepat"),
@@ -1692,15 +2484,19 @@
           }
         },
         {
+          icon: "activity",
           label: tr("Latency Guardrail", "Batas Kecepatan Halaman"),
           value: "+" + fmtNum(guardrails.latency_delta_ms, 2) + " ms",
+          anim: { target: Number(guardrails.latency_delta_ms) || 0, format: function (v) { return "+" + fmtNum(v, 2) + " ms"; } },
           deltaTone: guardrails.latency_pass ? "positive" : "negative",
           deltaText: guardrails.latency_pass ? tr("PASS (< 5.0 ms)", "LOLOS (< 5,0 ms)") : tr("FAIL", "GAGAL"),
           sub: tr("Active slice: ", "Irisan aktif: ") + (slice.latDelta >= 0 ? "+" : "") + fmtNum(slice.latDelta, 2) + " ms"
         },
         {
+          icon: "coins",
           label: tr("CUPED Adjusted RPU Lift", "Lift Omzet/Sesi CUPED"),
           value: "+" + fmtIdr(sm.cuped_rpu_diff_idr),
+          anim: { target: Number(sm.cuped_rpu_diff_idr) || 0, format: function (v) { return "+" + fmtIdr(v); } },
           deltaDir: "up",
           deltaTone: "positive",
           deltaText: "p = " + Number(sm.cuped_p_value || 0).toExponential(2),
@@ -1713,21 +2509,22 @@
       panels.push(
         buildChartPanel({
           canvasId: pwrId,
+          guideKey: pwrId,
           title: tr("Statistical Power Curve: Raw vs CUPED", "Kurva Power Statistik: Mentah vs CUPED"),
           subtitle: tr("CUPED reaches the 80% detection target with fewer sessions per arm.", "CUPED mencapai target power 80% dengan jumlah sesi yang jauh lebih sedikit."),
           tag: "-" + fmtPct(cupedVarCut, 1) + " SE²"
-        })
+        }, guides)
       );
       panels.push(
         buildChartPanel({
           canvasId: cupedId,
+          guideKey: cupedId,
           title: tr("Precision Gain: Raw vs CUPED Standard Error", "Peningkatan Presisi: Standard Error Mentah vs CUPED"),
           subtitle: tr("Removing pre-experiment spend noise shrinks the 95% confidence band without biasing the mean.", "Membuang variasi belanja sebelumnya mempersempit rentang ketidakpastian tanpa menggeser rata-rata."),
           tag: "pre_spend_30d"
-        })
+        }, guides)
       );
 
-      const L = global.PortfolioLoader;
       const guardrailStrip = L.createEl("div", {
         className: "bi-guardrail-grid",
         children: [
@@ -1799,6 +2596,7 @@
 
       panels.push(
         buildTablePanel({
+          guideKey: "bi-c2-tbl-guardrail",
           wide: true,
           title: tr("Experiment Guardrails & Statistical Audit", "Audit Guardrail & Validitas Eksperimen"),
           subtitle: tr("Every trustworthiness check must pass before promoting a checkout change to production.", "Seluruh pemeriksaan kualitas harus lolos sebelum perubahan checkout dirilis penuh."),
@@ -1816,8 +2614,16 @@
             }
           ],
           rows: auditRows
-        })
+        }, guides)
       );
+
+      csvExport = {
+        filename: "case2-validity-guardrails.csv",
+        headers: ["Audit_Check", "Measured_Result", "Guardrail_Rule", "Status"],
+        rows: auditRows.map(function (r) {
+          return [r.check, r.measured, r.rule, r.pass ? "PASS" : "FAIL"];
+        })
+      };
 
       drawFns.push(function () {
         const C = global.PortfolioCharts;
@@ -1845,6 +2651,7 @@
       kpis: kpis,
       panels: panels,
       drawFns: drawFns,
+      csvExport: csvExport,
       insight: insight,
       conclusion: conclusion
     };
@@ -1855,8 +2662,11 @@
   /* ------------------------------------------------------------------------ */
 
   function buildCase3Model(cs, loc, state) {
+    const L = global.PortfolioLoader;
     const db = cs.dashboard || {};
-    const fl = (loc && loc.dashboard_copy && loc.dashboard_copy.filter_labels) || {};
+    const dc = (loc && loc.dashboard_copy) || {};
+    const fl = dc.filter_labels || {};
+    const guides = dc.panel_guides || {};
     const cellsAll = Array.isArray(db.holdout_cells) ? db.holdout_cells : [];
     const ue = db.unit_economics || { interest_margin_pct: 18, lgd_pct: 70, breakeven_pd_pct: 20.45, optimal_cutoff_pct: 20 };
     const pc = (cs.charts && cs.charts.profit_curve) || {};
@@ -1923,6 +2733,11 @@
     }
 
     const activeStats = evalCutoff(state.cutoff);
+    const sparkCutoffs = [5, 10, 15, 20, 25, 30, 35, 40, 45];
+    const sparkSweep = sparkCutoffs.map(evalCutoff);
+    const expProfSpark = sparkSweep.map(function (s) { return s.expProfit; });
+    const realProfSpark = sparkSweep.map(function (s) { return s.realProfit; });
+    const appRateSpark = sparkSweep.map(function (s) { return s.approvalRatePct; });
 
     // Decile aggregation for active scope
     const decMap = {};
@@ -1963,7 +2778,6 @@
     ];
 
     // Sidebar controls including #bi-cutoff-slider (5% - 45%)
-    const L = global.PortfolioLoader;
     const sliderValEl = L.createEl("span", {
       className: "bi-filter-value",
       attrs: { id: "bi-cutoff-slider-val" },
@@ -2051,17 +2865,27 @@
     let kpis = [];
     let panels = [];
     let drawFns = [];
+    let csvExport = null;
     let insight = "";
     let conclusion = "";
+
+    function handleDecileClick(decileNum) {
+      const band = decileNum <= 3 ? "high" : (decileNum <= 6 ? "medium" : "low");
+      state.risk_band = state.risk_band === band ? "all" : band;
+      rerenderActive();
+    }
 
     if (state.tab === "overview") {
       const nplDelta = activeStats.realNplPct - activeStats.allNplPct;
       kpis = [
         {
+          icon: "users",
           label: tr("Approval Rate", "Tingkat Persetujuan"),
           value: fmtPct(activeStats.approvalRatePct, 1),
+          anim: { target: activeStats.approvalRatePct, format: function (v) { return fmtPct(v, 1); } },
           deltaTone: "neutral",
           deltaText: fmtNum(activeStats.appLoans) + " / " + fmtNum(activeStats.totalLoans) + tr(" loans", " pinjaman"),
+          spark: appRateSpark,
           progress: {
             pct: activeStats.approvalRatePct,
             tone: "default",
@@ -2069,28 +2893,36 @@
           }
         },
         {
+          icon: "alert-circle",
           label: tr("Realized Holdout NPL", "NPL Aktual Holdout"),
           value: fmtPct(activeStats.realNplPct, 2),
+          anim: { target: activeStats.realNplPct, format: function (v) { return fmtPct(v, 2); } },
           deltaDir: nplDelta <= 0 ? "down" : "up",
           deltaTone: activeStats.realNplPct <= ue.breakeven_pd_pct ? "positive" : "negative",
           deltaText: (nplDelta <= 0 ? "" : "+") + fmtNum(nplDelta, 2) + tr(" pp vs all", " pp vs semua"),
           sub: tr("Expected PD: ", "Estimasi PD: ") + fmtPct(activeStats.expNplPct, 2) + tr(" · Break-even: ", " · Impas: ") + fmtPct(ue.breakeven_pd_pct, 2)
         },
         {
+          icon: "wallet",
           label: tr("Expected Profit (Scope)", "Estimasi Laba (Scope)"),
           value: fmtIdr(activeStats.expProfit),
+          anim: { target: activeStats.expProfit, format: fmtIdr },
           deltaDir: activeStats.expLift >= 0 ? "up" : "down",
           deltaTone: activeStats.expLift >= 0 ? "positive" : "negative",
           deltaText: fmtSignedIdr(activeStats.expLift) + tr(" vs approve-all", " vs setujui semua"),
-          sub: tr("Baseline: ", "Baseline: ") + fmtIdr(activeStats.allExpProfit)
+          sub: tr("Baseline: ", "Baseline: ") + fmtIdr(activeStats.allExpProfit),
+          spark: expProfSpark
         },
         {
+          icon: "coins",
           label: tr("Realized Holdout Profit", "Laba Aktual Holdout"),
           value: fmtIdr(activeStats.realProfit),
+          anim: { target: activeStats.realProfit, format: fmtIdr },
           deltaDir: activeStats.realLift >= 0 ? "up" : "down",
           deltaTone: activeStats.realLift >= 0 ? "positive" : "negative",
           deltaText: fmtSignedIdr(activeStats.realLift) + tr(" vs approve-all", " vs setujui semua"),
-          sub: tr("Blocked ", "Menahan ") + fmtNum(activeStats.blockedDefaults) + " / " + fmtNum(activeStats.totalDefaults) + tr(" defaults", " gagal bayar")
+          sub: tr("Blocked ", "Menahan ") + fmtNum(activeStats.blockedDefaults) + " / " + fmtNum(activeStats.totalDefaults) + tr(" defaults", " gagal bayar"),
+          spark: realProfSpark
         }
       ];
 
@@ -2099,23 +2931,28 @@
       panels.push(
         buildChartPanel({
           canvasId: drId,
+          guideKey: drId,
+          clickHint: true,
           title: tr("Actual Default Rate by Risk Decile", "Tingkat Gagal Bayar per Desil Risiko"),
-          subtitle: tr("Decile 1 = highest predicted default risk; Decile 10 = safest borrowers.", "Desil 1 = risiko gagal bayar tertinggi; Desil 10 = peminjam paling aman."),
+          subtitle: tr("Decile 1 = highest default risk; horizontal line marks average default rate.", "Desil 1 = risiko gagal bayar tertinggi; garis horizontal menandai rata-rata gagal bayar."),
           tag: tr("Holdout Split", "Data Uji")
-        })
+        }, guides)
       );
       panels.push(
         buildChartPanel({
           canvasId: volId,
+          guideKey: volId,
+          clickHint: true,
           title: tr("Approved vs Declined Volume at PD <= ", "Volume Disetujui vs Ditolak di PD <= ") + fmtNum(state.cutoff, 0) + "%",
-          subtitle: tr("Drag the PD Cutoff slider to watch high-risk deciles shift from approved to declined live.", "Geser slider Cutoff PD untuk melihat desil berisiko tinggi bergeser dari disetujui ke ditolak."),
+          subtitle: tr("Drag the PD Cutoff slider or click a decile bar to isolate its risk band.", "Geser slider Cutoff PD atau klik batang desil untuk memfilter kelompok risikonya."),
           tag: fmtPct(activeStats.approvalRatePct, 1)
-        })
+        }, guides)
       );
 
       const maxDr = decRows.reduce(function (m, r) { return Math.max(m, r.default_rate_pct); }, 10);
       panels.push(
         buildTablePanel({
+          guideKey: "bi-c3-tbl-decile",
           wide: true,
           title: tr("Live Holdout Risk Decile Capture & Approval Status", "Tangkapan Risiko & Status Persetujuan per Desil (Live)"),
           subtitle: tr("Recalculated strictly from untouched holdout cells for active cutoff, past-due history, and risk band.", "Dihitung langsung dari sel data uji untuk batas PD, riwayat telat bayar, dan kelompok risiko aktif."),
@@ -2146,8 +2983,16 @@
           ],
           rows: decRows,
           highlightFn: function (r) { return r.decile <= 3; }
-        })
+        }, guides)
       );
+
+      csvExport = {
+        filename: "case3-decile-overview.csv",
+        headers: ["Decile", "Risk_Band", "Loans", "Approved", "Defaults", "Default_Rate_Pct", "Approved_Realized_Profit_IDR"],
+        rows: decRows.map(function (r) {
+          return ["D" + r.decile, r.risk_band, r.loans, r.approved, r.defaults, r.default_rate_pct.toFixed(2), Math.round(r.realized_profit)];
+        })
+      };
 
       drawFns.push(function (opts) {
         const C = global.PortfolioCharts;
@@ -2170,7 +3015,21 @@
           ],
           showLegend: false,
           xTitle: tr("Risk Decile (D1 Highest Risk)", "Desil Risiko (D1 Risiko Tertinggi)"),
-          yTitle: tr("Default Rate (%)", "Gagal Bayar (%)")
+          yTitle: tr("Default Rate (%)", "Gagal Bayar (%)"),
+          thresholdLines: [
+            {
+              axis: "y",
+              value: +activeStats.allNplPct.toFixed(2),
+              label: tr("Avg Default ", "Rata Default ") + fmtPct(activeStats.allNplPct, 1),
+              color: p.chart3,
+              dash: [5, 4]
+            }
+          ],
+          onClick: function (_ev, elements) {
+            if (!elements || !elements.length) return;
+            const row = decRows[elements[0].index];
+            if (row) handleDecileClick(row.decile);
+          }
         }));
 
         trackChart(volId, C.renderBiGroupedBar(volId, {
@@ -2182,7 +3041,12 @@
             { label: tr("Declined", "Ditolak"), data: decRows.map(function (r) { return r.declined; }), color: p.chart4, alpha: 0.7 }
           ],
           xTitle: tr("Risk Decile", "Desil Risiko"),
-          yTitle: tr("Loan Count", "Jumlah Pinjaman")
+          yTitle: tr("Loan Count", "Jumlah Pinjaman"),
+          onClick: function (_ev, elements) {
+            if (!elements || !elements.length) return;
+            const row = decRows[elements[0].index];
+            if (row) handleDecileClick(row.decile);
+          }
         }));
       });
 
@@ -2224,6 +3088,7 @@
 
       kpis = [
         {
+          icon: "target",
           label: tr("Top Risk Driver (IV)", "Faktor Risiko Terkuat (IV)"),
           value: topFeat.feature,
           deltaDir: "up",
@@ -2232,22 +3097,28 @@
           sub: tr("Very Strong predictive signal", "Sinyal prediktif sangat kuat")
         },
         {
+          icon: "gauge",
           label: tr("Holdout ROC-AUC", "ROC-AUC Data Uji"),
           value: fmtNum(roc.auc, 3),
+          anim: { target: Number(roc.auc) || 0, format: function (v) { return fmtNum(v, 3); } },
           deltaTone: "positive",
           deltaText: tr("Out-of-sample discrimination", "Daya pisah di luar data latih"),
           progress: { pct: roc.auc * 100, tone: "positive", caption: tr("6,000 train / 2,000 holdout", "6.000 latih / 2.000 uji") }
         },
         {
+          icon: "scale",
           label: tr("KS Separation Stat", "Statistik Pemisah KS"),
           value: fmtPct((roc.ks_stat || 0) * 100, 1),
+          anim: { target: (Number(roc.ks_stat) || 0) * 100, format: function (v) { return fmtPct(v, 1); } },
           deltaTone: "positive",
           deltaText: tr("Strong good/bad separation", "Pemisahan lancar vs macet kuat"),
           sub: tr("Benchmark: > 40% strong", "Acuan kuat: > 40%")
         },
         {
+          icon: "alert-circle",
           label: tr("Active Slice Base Default", "Default Dasar Scope Aktif"),
           value: fmtPct(activeStats.allNplPct, 2),
+          anim: { target: activeStats.allNplPct, format: function (v) { return fmtPct(v, 2); } },
           deltaTone: activeStats.allNplPct <= 15 ? "positive" : "negative",
           deltaText: fmtNum(activeStats.totalDefaults) + " / " + fmtNum(activeStats.totalLoans) + tr(" defaults", " macet"),
           sub: pastDueLabel(state.past_due) + " · " + riskBandLabel(state.risk_band)
@@ -2259,23 +3130,100 @@
       panels.push(
         buildChartPanel({
           canvasId: ivId,
+          guideKey: ivId,
           title: tr("Information Value (IV) Feature Ranking", "Peringkat Kekuatan Fitur (Information Value)"),
           subtitle: tr("Computed strictly on the 6,000-row training split to prevent data leakage.", "Dihitung ketat pada 6.000 data latih untuk mencegah kebocoran informasi."),
           tag: tr("Train-Only", "Data Latih")
-        })
+        }, guides)
       );
       panels.push(
         buildChartPanel({
           canvasId: rocId,
+          guideKey: rocId,
           title: tr("Untouched Holdout ROC Curve", "Kurva ROC pada Data Uji (Holdout)"),
           subtitle: tr("Measures how reliably the logistic scorecard ranks riskier borrowers above safer ones.", "Mengukur seberapa andal scorecard mengurutkan peminjam berisiko di atas peminjam aman."),
           tag: "AUC " + fmtNum(roc.auc, 3)
-        })
+        }, guides)
+      );
+
+      // Panel 3 (NEW): Past-Due x Risk Band Risk Matrix (.bi-matrix)
+      const pdGroups = db.past_due_groups || ["0", "1", "2+"];
+      const rbGroups = db.risk_bands || ["low", "medium", "high"];
+      const matrixHead = L.createEl("tr", {
+        children: [
+          L.createEl("th", { className: "bi-matrix-head", text: tr("Past-Due \\ Risk Band", "Telat Bayar \\ Risiko") })
+        ].concat(rbGroups.map(function (rb) {
+          const lbl = rb === "low" ? tr("Low (D7–10)", "Rendah (D7–10)") : (rb === "medium" ? tr("Medium (D4–6)", "Menengah (D4–6)") : tr("High (D1–3)", "Tinggi (D1–3)"));
+          return L.createEl("th", { className: "bi-matrix-head", text: lbl });
+        }))
+      });
+      const matrixBody = L.createEl("tbody");
+      pdGroups.forEach(function (pdg) {
+        const trEl = L.createEl("tr", {
+          children: [L.createEl("th", { className: "bi-matrix-head", text: pastDueLabel(pdg) })]
+        });
+        rbGroups.forEach(function (rb) {
+          const matching = cellsAll.filter(function (c) { return c.past_due_group === pdg && c.risk_band === rb; });
+          const tot = matching.reduce(function (s, c) { return s + (Number(c.loans) || 0); }, 0);
+          const defs = matching.reduce(function (s, c) { return s + (Number(c.defaults) || 0); }, 0);
+          const app = matching.reduce(function (s, c) {
+            return s + (Number(c.pd_max_pct) <= state.cutoff + 1e-9 ? (Number(c.loans) || 0) : 0);
+          }, 0);
+          const dr = tot > 0 ? (defs / tot) * 100 : 0;
+          const cell = L.createEl("td", {
+            className: "bi-matrix-cell",
+            children: [
+              document.createTextNode(tot > 0 ? fmtPct(dr, 1) : "—"),
+              L.createEl("small", {
+                text: tot > 0
+                  ? (fmtNum(app) + "/" + fmtNum(tot) + tr(" appr.", " diset."))
+                  : tr("No loans", "Kosong")
+              })
+            ]
+          });
+          if (tot > 0) {
+            const isDanger = dr >= 15;
+            const alpha = isDanger
+              ? clamp((dr / 70) * 0.44, 0.1, 0.44)
+              : clamp(((15 - dr) / 15) * 0.24, 0.06, 0.24);
+            cell.style.backgroundColor = isDanger
+              ? "rgba(var(--bi-matrix-neg-rgb), " + alpha.toFixed(3) + ")"
+              : "rgba(var(--bi-matrix-pos-rgb), " + alpha.toFixed(3) + ")";
+          }
+          if ((state.past_due === pdg || state.past_due === "all") &&
+              (state.risk_band === rb || state.risk_band === "all") &&
+              !(state.past_due === "all" && state.risk_band === "all")) {
+            cell.style.outline = "2px solid var(--accent-primary)";
+            cell.style.outlineOffset = "-2px";
+          }
+          trEl.appendChild(cell);
+        });
+        matrixBody.appendChild(trEl);
+      });
+      const matrixScroll = L.createEl("div", {
+        className: "bi-matrix-scroll",
+        children: [
+          L.createEl("table", {
+            className: "bi-matrix",
+            attrs: { "aria-label": tr("Past-due history by risk band default matrix", "Matriks gagal bayar berdasarkan riwayat telat bayar dan kelompok risiko") },
+            children: [L.createEl("thead", { children: [matrixHead] }), matrixBody]
+          })
+        ]
+      });
+      panels.push(
+        buildCustomPanel({
+          guideKey: "bi-c3-risk-matrix",
+          wide: true,
+          title: tr("Risk Matrix: Past-Due History × Risk Band (Default % & Approved Loans)", "Matriks Risiko: Riwayat Telat Bayar × Kelompok Risiko"),
+          subtitle: tr("Live approved counts update as you drag the PD cutoff slider (active cutoff <= ", "Jumlah pinjaman disetujui berubah langsung saat slider PD digeser (cutoff aktif <= ") + fmtNum(state.cutoff, 0) + "%).",
+          tag: "PD <= " + fmtNum(state.cutoff, 0) + "%"
+        }, matrixScroll, guides)
       );
 
       const maxIv = woeRows.reduce(function (m, r) { return Math.max(m, Number(r.iv) || 0); }, 0.5);
       panels.push(
         buildTablePanel({
+          guideKey: "bi-c3-tbl-iv",
           wide: true,
           title: tr("Weight of Evidence (WoE) & Information Value Scorecard", "Ringkasan Weight of Evidence (WoE) & Information Value"),
           subtitle: tr("Standard credit-risk IV thresholds: >0.50 Very Strong, 0.30–0.50 Strong, 0.10–0.30 Medium.", "Standar industri kredit: >0,50 Sangat Kuat, 0,30–0,50 Kuat, 0,10–0,30 Menengah."),
@@ -2299,8 +3247,14 @@
             }
           ],
           rows: woeRows
-        })
+        }, guides)
       );
+
+      csvExport = {
+        filename: "case3-risk-drivers-iv.csv",
+        headers: ["Feature", "Information_Value", "Predictive_Power"],
+        rows: woeRows.map(function (r) { return [r.feature, r.iv, r.predictive_power]; })
+      };
 
       drawFns.push(function () {
         const C = global.PortfolioCharts;
@@ -2339,6 +3293,7 @@
       const calGapPp = activeStats.realNplPct - activeStats.expNplPct;
       kpis = [
         {
+          icon: "sliders",
           label: tr("Active PD Cutoff", "Batas Cutoff PD Aktif"),
           value: "<= " + fmtNum(state.cutoff, 0) + "%",
           deltaTone: Math.abs(state.cutoff - ue.breakeven_pd_pct) <= 2.5 ? "positive" : "neutral",
@@ -2346,23 +3301,30 @@
           sub: tr("Peak scope cutoff: ", "Puncak di scope: ") + fmtNum(bestSweep.cutoff, 1) + "%"
         },
         {
+          icon: "scale",
           label: tr("Calibration Gap (Real − Exp NPL)", "Selisih Kalibrasi NPL"),
           value: (calGapPp >= 0 ? "+" : "") + fmtNum(calGapPp, 2) + " pp",
+          anim: { target: calGapPp, format: function (v) { return (v >= 0 ? "+" : "") + fmtNum(v, 2) + " pp"; } },
           deltaTone: Math.abs(calGapPp) <= 1.5 ? "positive" : "neutral",
           deltaText: tr("Exp ", "Est ") + fmtPct(activeStats.expNplPct, 2) + " vs " + fmtPct(activeStats.realNplPct, 2),
           sub: tr("Close alignment = well-calibrated", "Selisih kecil = kalibrasi akurat")
         },
         {
+          icon: "coins",
           label: tr("Profit Saved vs Approve-All", "Tambahan Laba vs Setujui Semua"),
           value: fmtSignedIdr(activeStats.realLift),
+          anim: { target: activeStats.realLift, format: fmtSignedIdr },
           deltaDir: activeStats.realLift >= 0 ? "up" : "down",
           deltaTone: activeStats.realLift >= 0 ? "positive" : "negative",
           deltaText: tr("Realized: ", "Aktual: ") + fmtIdr(activeStats.realProfit),
-          sub: tr("Approve-all: ", "Setujui semua: ") + fmtIdr(activeStats.allRealProfit)
+          sub: tr("Approve-all: ", "Setujui semua: ") + fmtIdr(activeStats.allRealProfit),
+          spark: realProfSpark
         },
         {
+          icon: "shield-check",
           label: tr("Defaults Prevented", "Gagal Bayar Dicegah"),
           value: fmtPct(activeStats.blockedPct, 1),
+          anim: { target: activeStats.blockedPct, format: function (v) { return fmtPct(v, 1); } },
           deltaDir: "up",
           deltaTone: "positive",
           deltaText: fmtNum(activeStats.blockedDefaults) + " / " + fmtNum(activeStats.totalDefaults) + tr(" defaults", " macet"),
@@ -2374,12 +3336,13 @@
       panels.push(
         buildChartPanel({
           canvasId: curveId,
+          guideKey: curveId,
           wide: true,
           height: "tall",
           title: tr("Expected vs Realized Profit Across PD Cutoffs (Live Filtered)", "Kurva Laba Ekspektasi vs Realisasi di Berbagai Cutoff PD (Live)"),
-          subtitle: tr("Recomputed dynamically from holdout cells for active past-due and risk-band filters; dashed marker tracks your slider.", "Dihitung langsung dari data uji sesuai filter riwayat telat bayar & kelompok risiko; garis putus-putus mengikuti slider."),
+          subtitle: tr("Shows both your active slider cutoff (top marker) and mathematical break-even PD (bottom marker).", "Menampilkan batas slider aktif (penanda atas) sekaligus titik impas PD matematis (penanda bawah)."),
           tag: "PD <= " + fmtNum(state.cutoff, 0) + "%"
-        })
+        }, guides)
       );
 
       const benchCutoffs = [10, 15, 20, 25, 35, 100];
@@ -2404,6 +3367,7 @@
 
       panels.push(
         buildTablePanel({
+          guideKey: "bi-c3-tbl-cutoff",
           wide: true,
           title: tr("PD Cutoff Policy Benchmark Comparison", "Perbandingan Skenario Kebijakan Cutoff PD"),
           subtitle: tr("Compares strict, optimal (~20% break-even), loose, and approve-all policies on the active slice.", "Membandingkan kebijakan ketat, optimal (~20% impas), longgar, dan setujui semua pada filter aktif."),
@@ -2427,8 +3391,16 @@
           ],
           rows: benchRows,
           highlightFn: function (r) { return r.isActive; }
-        })
+        }, guides)
       );
+
+      csvExport = {
+        filename: "case3-cutoff-simulation.csv",
+        headers: ["Policy_Threshold", "Approval_Pct", "Expected_NPL_Pct", "Realized_NPL_Pct", "Expected_Profit_IDR", "Realized_Profit_IDR"],
+        rows: benchRows.map(function (r) {
+          return [r.label, r.approval.toFixed(2), r.expNpl.toFixed(2), r.realNpl.toFixed(2), Math.round(r.expProfit), Math.round(r.realProfit)];
+        })
+      };
 
       drawFns.push(function (opts) {
         const C = global.PortfolioCharts;
@@ -2466,8 +3438,25 @@
               pointRadius: 0
             }
           ],
-          markerIndex: activeSweepIdx,
-          markerLabel: "PD <= " + fmtNum(state.cutoff, 0) + "%",
+          thresholdLines: [
+            {
+              axis: "x",
+              index: activeSweepIdx,
+              label: "PD <= " + fmtNum(state.cutoff, 0) + "%",
+              color: p.chart3,
+              dash: [5, 4],
+              labelPosition: "top"
+            },
+            {
+              axis: "x",
+              value: ue.breakeven_pd_pct,
+              numericValues: sweepCutoffs,
+              label: tr("Break-even ", "Impas ") + fmtPct(ue.breakeven_pd_pct, 2),
+              color: p.chart4,
+              dash: [3, 3],
+              labelPosition: "bottom"
+            }
+          ],
           xTitle: tr("Approval PD Cutoff (%)", "Batas Cutoff PD Persetujuan (%)"),
           yTitle: tr("Holdout Profit (Rp Million)", "Laba Holdout (Rp Juta)"),
           yGrace: "16%"
@@ -2495,6 +3484,7 @@
       kpis: kpis,
       panels: panels,
       drawFns: drawFns,
+      csvExport: csvExport,
       insight: insight,
       conclusion: conclusion
     };
@@ -2505,11 +3495,15 @@
   /* ------------------------------------------------------------------------ */
 
   function buildCase4Model(cs, loc, state) {
+    const L = global.PortfolioLoader;
     const db = cs.dashboard || {};
-    const fl = (loc && loc.dashboard_copy && loc.dashboard_copy.filter_labels) || {};
+    const dc = (loc && loc.dashboard_copy) || {};
+    const fl = dc.filter_labels || {};
+    const guides = dc.panel_guides || {};
     const stratMetricsByYear = db.yearly_strategy_metrics || {};
     const tickerMetricsByYear = db.yearly_ticker_metrics || {};
     const monthlyNav = Array.isArray(db.monthly_nav_series) ? db.monthly_nav_series : [];
+    const corrMat = db.correlation_matrix || { tickers: [], matrix: [] };
     const compRows = (cs.tables && cs.tables.portfolio_comparison) || [];
     const meta = cs.metadata || {};
     const refCap = Number(meta.reference_capital_idr) || 100000000;
@@ -2566,6 +3560,10 @@
         };
       }
     }
+    const navSpark = navSlice.map(function (m) {
+      return (Number(m[activeStrat.navKey]) / (baseNav[activeStrat.navKey] || 100)) * 100;
+    });
+    const mRetSpark = navSlice.map(function (m) { return Number(m[activeStrat.retKey]) || 0; });
 
     const yearLabel = state.year === "all" ? (fl.all || tr("Full Window (2023–2026)", "Semua Periode (2023–2026)")) : state.year;
     const scopeParts = [activeStrat.short, fmtCapitalChip(state.capital), yearLabel];
@@ -2605,6 +3603,7 @@
     let kpis = [];
     let panels = [];
     let drawFns = [];
+    let csvExport = null;
     let insight = "";
     let conclusion = "";
 
@@ -2612,32 +3611,42 @@
       const volDiffEq = curM.ann_vol_pct - eqM.ann_vol_pct;
       kpis = [
         {
+          icon: curM.cum_return_pct >= 0 ? "trending-up" : "trending-down",
           label: tr("Period Cumulative Return", "Return Kumulatif Periode"),
           value: fmtSignedPct(curM.cum_return_pct, 2),
+          anim: { target: curM.cum_return_pct, format: function (v) { return fmtSignedPct(v, 2); } },
           deltaDir: curM.cum_return_pct >= 0 ? "up" : "down",
           deltaTone: curM.cum_return_pct >= 0 ? "positive" : "negative",
           deltaText: fmtSignedIdr(simPnl) + tr(" on ", " dari ") + fmtCapitalChip(state.capital),
-          sub: tr("Ending NAV value: ", "Nilai akhir: ") + fmtIdr(simEndVal)
+          sub: tr("Ending NAV value: ", "Nilai akhir: ") + fmtIdr(simEndVal),
+          spark: navSpark
         },
         {
+          icon: "activity",
           label: tr("Annualized Volatility", "Volatilitas Tahunan"),
           value: fmtPct(curM.ann_vol_pct, 2),
+          anim: { target: curM.ann_vol_pct, format: function (v) { return fmtPct(v, 2); } },
           deltaDir: volDiffEq <= 0 ? "down" : "up",
           deltaTone: volDiffEq <= 0 ? "positive" : "negative",
           deltaText: (volDiffEq >= 0 ? "+" : "") + fmtNum(volDiffEq, 2) + tr(" pp vs Equal-Wt", " pp vs Bobot Merata"),
-          sub: tr("252 trading-day scaling", "Skala 252 hari bursa")
+          sub: tr("252 trading-day scaling", "Skala 252 hari bursa"),
+          spark: mRetSpark
         },
         {
+          icon: "scale",
           label: tr("Sharpe Ratio (rf=", "Sharpe Ratio (rf=") + fmtNum(rfPct, 1) + "%)",
           value: (curM.sharpe_ratio >= 0 ? "+" : "") + fmtNum(curM.sharpe_ratio, 3),
+          anim: { target: curM.sharpe_ratio, format: function (v) { return (v >= 0 ? "+" : "") + fmtNum(v, 3); } },
           deltaDir: curM.sharpe_ratio >= 0 ? "up" : "down",
           deltaTone: curM.sharpe_ratio >= 0 ? "positive" : "negative",
           deltaText: tr("Ann. Return ", "Return/Thn ") + fmtSignedPct(curM.ann_return_pct, 2),
           sub: tr("vs 6.0% BI-Rate hurdle", "vs acuan BI-Rate 6,0%")
         },
         {
+          icon: "alert-circle",
           label: tr("Max Drawdown (Period)", "Penurunan Maksimal (Drawdown)"),
           value: "-" + fmtPct(curM.max_drawdown_pct, 2),
+          anim: { target: curM.max_drawdown_pct, format: function (v) { return "-" + fmtPct(v, 2); } },
           deltaDir: "down",
           deltaTone: curM.max_drawdown_pct <= 25 ? "neutral" : "negative",
           deltaText: "-" + fmtIdr((curM.max_drawdown_pct / 100) * state.capital) + tr(" peak drop", " turun puncak"),
@@ -2650,19 +3659,21 @@
       panels.push(
         buildChartPanel({
           canvasId: navId,
+          guideKey: navId,
           wide: true,
           title: tr("Cumulative Portfolio Value (NAV, Base = 100)", "Nilai Portofolio Kumulatif (NAV, Basis = 100)"),
-          subtitle: tr("Real compounded month-end IDX returns filtered by period; active strategy is highlighted.", "Return bulanan aktual saham IDX yang dimajemukkan sesuai periode; strategi aktif disorot."),
+          subtitle: tr("Real compounded month-end IDX returns with horizontal baseline 100 reference line.", "Return bulanan aktual saham IDX dilengkapi garis referensi basis 100."),
           tag: yearLabel
-        })
+        }, guides)
       );
       panels.push(
         buildChartPanel({
           canvasId: mRetId,
+          guideKey: mRetId,
           title: tr("Monthly Return Distribution — ", "Distribusi Return Bulanan — ") + activeStrat.short,
           subtitle: tr("Green bars mark winning months; red bars mark drawdown months.", "Batang hijau menandai bulan untung; batang merah menandai bulan turun."),
           tag: navSlice.length + tr(" mos", " bln")
-        })
+        }, guides)
       );
 
       const compPeriodRows = stratDefs.map(function (s) {
@@ -2681,6 +3692,8 @@
       const maxEndCap = compPeriodRows.reduce(function (mx, r) { return Math.max(mx, r.endCap); }, 1);
       panels.push(
         buildTablePanel({
+          guideKey: "bi-c4-tbl-strategy",
+          clickHint: tr("Click any strategy row to switch active portfolio", "Klik baris strategi untuk mengaktifkan portofolio tersebut"),
           title: tr("Strategy Comparison (", "Perbandingan Strategi (") + yearLabel + ")",
           subtitle: tr("Ending capital scaled to ", "Nilai akhir modal dihitung pada ") + fmtCapitalChip(state.capital) + ".",
           columns: [
@@ -2692,9 +3705,23 @@
             { key: "endCap", label: tr("Ending Capital", "Nilai Akhir"), databar: true, maxVal: maxEndCap, format: function (v) { return fmtIdr(v); } }
           ],
           rows: compPeriodRows,
-          highlightFn: function (r) { return r.id === state.strategy; }
-        })
+          highlightFn: function (r) { return r.id === state.strategy; },
+          onRowClick: function (row) {
+            if (row && row.id && row.id !== state.strategy) {
+              state.strategy = row.id;
+              rerenderActive();
+            }
+          }
+        }, guides)
       );
+
+      csvExport = {
+        filename: "case4-strategy-overview.csv",
+        headers: ["Strategy", "Period", "Cumulative_Return_Pct", "Ann_Return_Pct", "Ann_Vol_Pct", "Sharpe_Ratio", "Max_Drawdown_Pct", "Ending_Capital_IDR"],
+        rows: compPeriodRows.map(function (r) {
+          return [r.name, yearLabel, r.cum.toFixed(2), r.ann.toFixed(2), r.vol.toFixed(2), r.sharpe.toFixed(3), (-r.dd).toFixed(2), Math.round(r.endCap)];
+        })
+      };
 
       drawFns.push(function () {
         const C = global.PortfolioCharts;
@@ -2718,6 +3745,16 @@
               pointRadius: navSlice.length <= 14 && isAct ? 2.5 : 0
             };
           }),
+          thresholdLines: [
+            {
+              axis: "y",
+              value: 100,
+              label: tr("Baseline 100", "Basis 100"),
+              color: p.inkMuted,
+              dash: [4, 4],
+              labelPosition: "left"
+            }
+          ],
           xTitle: tr("Month", "Bulan"),
           yTitle: tr("Rebased NAV (Start = 100)", "Indeks NAV (Awal = 100)"),
           maxXTicks: 10
@@ -2763,30 +3800,37 @@
 
       kpis = [
         {
+          icon: "alert-circle",
           label: tr("1M 95% VaR (Scaled)", "VaR 95% 1 Bulan (Skala Modal)"),
           value: fmtIdr(var95Idr),
+          anim: { target: var95Idr, format: fmtIdr },
           deltaDir: "down",
           deltaTone: "neutral",
           deltaText: "-" + fmtPct(compRow.var_95_1m_pct, 2) + tr(" of capital", " dari modal"),
           sub: tr("1-in-20 bad month floor", "Batas kerugian 1 dari 20 bulan")
         },
         {
+          icon: "trending-down",
           label: tr("1M 95% CVaR (Expected Shortfall)", "CVaR 95% 1 Bulan (Rata Ekor)"),
           value: fmtIdr(cvar95Idr),
+          anim: { target: cvar95Idr, format: fmtIdr },
           deltaDir: "down",
           deltaTone: state.strategy === "min_variance" ? "positive" : "negative",
           deltaText: "-" + fmtPct(compRow.cvar_95_1m_pct, 2) + tr(" avg worst 5%", " rata 5% terburuk"),
           sub: tr("10,000 Cholesky MC paths", "Simulasi 10.000 jalur MC")
         },
         {
+          icon: "shield",
           label: tr("1M 99% Extreme Tail CVaR", "CVaR Ekstrem 99% (1 Bulan)"),
           value: fmtIdr(cvar99Idr),
+          anim: { target: cvar99Idr, format: fmtIdr },
           deltaDir: "down",
           deltaTone: "negative",
           deltaText: "-" + fmtPct(compRow.cvar_99_1m_pct, 2) + tr(" crash stress", " skenario krisis"),
           sub: tr("Worst 1% tail average", "Rata-rata 1% skenario terparah")
         },
         {
+          icon: "shield-check",
           label: state.strategy === "max_sharpe"
             ? tr("Extra Tail Exposure vs Min-Var", "Risiko Tambahan vs Min-Var")
             : tr("1M CVaR Cushion vs Max-Sharpe", "Penghematan Risiko vs Max-Sharpe"),
@@ -2810,35 +3854,56 @@
       panels.push(
         buildChartPanel({
           canvasId: efId,
+          guideKey: efId,
           title: tr("Markowitz Efficient Frontier (Long-Only)", "Kurva Efficient Frontier Markowitz"),
           subtitle: tr("Shows optimal risk-return boundary and highlights the active strategy marker.", "Menunjukkan batas risiko-imbal hasil optimal serta menyorot titik strategi aktif."),
           tag: activeStrat.short
-        })
+        }, guides)
       );
       panels.push(
         buildChartPanel({
           canvasId: mcId,
+          guideKey: mcId,
           title: tr("21-Day Monte Carlo Tail Losses on ", "Potensi Rugi Ekstrem 21 Hari pada ") + fmtCapitalChip(state.capital),
           subtitle: tr("Scales 95% VaR, 95% CVaR, and 99% CVaR dynamically to your selected rupiah capital.", "Menghitung langsung VaR 95%, CVaR 95%, dan CVaR 99% sesuai modal rupiah yang dipilih."),
           tag: tr("10,000 MC", "10.000 MC")
-        })
+        }, guides)
       );
       panels.push(
         buildChartPanel({
           canvasId: ewmaId,
+          guideKey: ewmaId,
           title: tr("EWMA Volatility Regime (", "Rezim Volatilitas EWMA (") + yearLabel + ")",
           subtitle: tr("RiskMetrics λ = 0.94 tracks volatility spikes across IDX trading sessions.", "Model RiskMetrics λ = 0,94 melacak lonjakan volatilitas harian bursa IDX."),
           tag: tr("λ = 0.94", "λ = 0,94")
-        })
+        }, guides)
       );
       panels.push(
         buildChartPanel({
           canvasId: ddId,
+          guideKey: ddId,
           title: tr("Underwater Drawdown Curve (", "Kurva Penurunan Historis / Drawdown (") + yearLabel + ")",
           subtitle: tr("Percentage decline from previous portfolio peak across trading dates.", "Persentase penurunan dari titik puncak sebelumnya sepanjang hari bursa."),
           tag: "-" + fmtPct(curM.max_drawdown_pct, 1)
-        })
+        }, guides)
       );
+
+      csvExport = {
+        filename: "case4-tail-risk-var-cvar.csv",
+        headers: ["Strategy", "Capital_IDR", "VaR_95_1M_Pct", "VaR_95_1M_IDR", "CVaR_95_1M_Pct", "CVaR_95_1M_IDR", "CVaR_99_1M_Pct", "CVaR_99_1M_IDR"],
+        rows: compRows.map(function (r) {
+          return [
+            r.strategy,
+            state.capital,
+            Number(r.var_95_1m_pct).toFixed(2),
+            Math.round(r.var_95_1m_idr * capScale),
+            Number(r.cvar_95_1m_pct).toFixed(2),
+            Math.round(r.cvar_95_1m_idr * capScale),
+            Number(r.cvar_99_1m_pct).toFixed(2),
+            Math.round(r.cvar_99_1m_idr * capScale)
+          ];
+        })
+      };
 
       drawFns.push(function () {
         const C = global.PortfolioCharts;
@@ -2910,6 +3975,7 @@
 
       kpis = [
         {
+          icon: "wallet",
           label: tr("Simulated Mandate", "Simulasi Modal"),
           value: fmtCapitalChip(state.capital),
           deltaTone: "neutral",
@@ -2917,6 +3983,7 @@
           sub: tr("Long-only, fully invested (100%)", "Long-only, terinvestasi penuh 100%")
         },
         {
+          icon: "pie",
           label: tr("Active IDX Holdings", "Jumlah Saham Aktif"),
           value: activeTickers.length + " / " + tickerRows.length,
           deltaTone: activeTickers.length >= 4 ? "positive" : "negative",
@@ -2924,6 +3991,7 @@
           progress: { pct: (activeTickers.length / Math.max(1, tickerRows.length)) * 100, tone: activeTickers.length >= 4 ? "positive" : "negative", caption: tr("Weight > 0.5% threshold", "Bobot di atas 0,5%") }
         },
         {
+          icon: "coins",
           label: tr("Largest Position", "Porsi Saham Terbesar"),
           value: topWeightRow.ticker + " (" + fmtPct(topWeightRow.weight_pct, 1) + ")",
           deltaTone: topWeightRow.weight_pct > 50 ? "negative" : "neutral",
@@ -2931,8 +3999,10 @@
           sub: tr("Period return: ", "Return periode: ") + fmtSignedPct(topWeightRow.cum_return_pct, 1)
         },
         {
+          icon: "grid",
           label: tr("Effective Diversification (1/HHI)", "Diversifikasi Efektif (1/HHI)"),
           value: fmtNum(effN, 2) + " " + tr("stocks", "saham"),
+          anim: { target: effN, format: function (v) { return fmtNum(v, 2) + " " + tr("stocks", "saham"); } },
           deltaTone: effN >= 3.5 ? "positive" : (effN >= 2 ? "neutral" : "negative"),
           deltaText: tr("Max possible: ", "Maksimal: ") + tickerRows.length + ".00",
           sub: tr("Higher = lower single-stock risk", "Makin tinggi = risiko tunggal makin kecil")
@@ -2944,23 +4014,120 @@
       panels.push(
         buildChartPanel({
           canvasId: allocId,
+          guideKey: allocId,
           title: tr("Target Rupiah Allocation by Ticker (", "Alokasi Modal Rupiah per Emiten (") + fmtCapitalChip(state.capital) + ")",
           subtitle: tr("Exact rupiah split under the selected strategy weights.", "Pembagian dana rupiah sesuai bobot strategi yang sedang dipilih."),
           tag: activeStrat.short
-        })
+        }, guides)
       );
       panels.push(
         buildChartPanel({
           canvasId: tickRetId,
+          guideKey: tickRetId,
           title: tr("Constituent Cumulative Return (", "Return Kumulatif Tiap Emiten (") + yearLabel + ")",
           subtitle: tr("Actual IDX stock performance in the selected period.", "Performa aktual 6 saham blue-chip IDX pada periode terpilih."),
           tag: yearLabel
+        }, guides)
+      );
+
+      // Panel 3 (NEW): Allocation Proportional CSS Treemap (bi-c4-alloc-treemap)
+      const sortedByAlloc = tickerRows.slice().sort(function (a, b) { return b.weight_pct - a.weight_pct; });
+      const allocTreemapEl = L.createEl("div", {
+        className: "bi-treemap",
+        attrs: { role: "group", "aria-label": tr("IDX capital allocation treemap", "Treemap alokasi modal IDX") },
+        children: sortedByAlloc.map(function (t, idx) {
+          const hasWeight = t.weight_pct > 0.05;
+          const tile = L.createEl("div", {
+            className: "bi-treemap-cell" + (hasWeight && t.weight_pct >= 30 ? " is-active" : ""),
+            children: [
+              L.createEl("span", { className: "bi-treemap-label", text: t.ticker }),
+              L.createEl("span", {
+                className: "bi-treemap-val",
+                text: fmtPct(t.weight_pct, 1) + " · " + fmtIdr(t.alloc_idr)
+              })
+            ]
+          });
+          tile.style.flexBasis = hasWeight ? Math.max(18, t.weight_pct * 0.9).toFixed(1) + "%" : "14%";
+          tile.style.flexGrow = hasWeight ? String(Math.max(2, Math.round(t.weight_pct))) : "1";
+          if (!hasWeight) {
+            tile.style.opacity = "0.55";
+            tile.style.backgroundColor = "var(--bg-subtle)";
+          } else if (t.weight_pct < 30) {
+            const alpha = clamp(0.08 + (sortedByAlloc.length - idx) * 0.03, 0.08, 0.24);
+            tile.style.backgroundColor = "rgba(var(--heatmap-rgb), " + alpha.toFixed(3) + ")";
+          }
+          return tile;
         })
+      });
+      panels.push(
+        buildCustomPanel({
+          guideKey: "bi-c4-alloc-treemap",
+          wide: true,
+          title: tr("Capital Allocation Treemap (", "Treemap Alokasi Modal (") + fmtCapitalChip(state.capital) + ")",
+          subtitle: tr("Area scales directly with each IDX stock's target weight; muted 0% tiles are excluded by the optimizer.", "Luas kotak mengikuti bobot target tiap saham IDX; kotak redup 0% tidak dipilih oleh optimasi."),
+          tag: activeTickers.length + "/" + tickerRows.length + tr(" Held", " Dipilih")
+        }, allocTreemapEl, guides)
+      );
+
+      // Panel 4 (NEW): 6x6 Pearson Correlation Matrix Heatmap (bi-c4-corr)
+      const cTickers = Array.isArray(corrMat.tickers) ? corrMat.tickers : [];
+      const cRows = Array.isArray(corrMat.matrix) ? corrMat.matrix : [];
+      const corrHead = L.createEl("tr", {
+        children: [L.createEl("th", { className: "bi-matrix-head", text: tr("Ticker", "Emiten") })].concat(
+          cTickers.map(function (tk) {
+            return L.createEl("th", { className: "bi-matrix-head", text: String(tk).replace(".JK", "") });
+          })
+        )
+      });
+      const corrBody = L.createEl("tbody");
+      cTickers.forEach(function (rowTk, rIdx) {
+        const trEl = L.createEl("tr", {
+          children: [L.createEl("th", { className: "bi-matrix-head", text: String(rowTk).replace(".JK", "") })]
+        });
+        cTickers.forEach(function (_colTk, cIdx) {
+          const val = Number((cRows[rIdx] && cRows[rIdx][cIdx]) ?? 0);
+          const isDiag = rIdx === cIdx;
+          const cell = L.createEl("td", {
+            className: "bi-matrix-cell",
+            text: fmtNum(val, 2)
+          });
+          if (isDiag) {
+            cell.style.backgroundColor = "var(--bg-subtle)";
+            cell.style.fontWeight = "600";
+          } else {
+            const alpha = clamp(Math.abs(val) * 0.44, 0.05, 0.44);
+            cell.style.backgroundColor = val >= 0
+              ? "rgba(var(--bi-matrix-pos-rgb), " + alpha.toFixed(3) + ")"
+              : "rgba(var(--bi-matrix-neg-rgb), " + alpha.toFixed(3) + ")";
+          }
+          trEl.appendChild(cell);
+        });
+        corrBody.appendChild(trEl);
+      });
+      const corrScroll = L.createEl("div", {
+        className: "bi-matrix-scroll",
+        children: [
+          L.createEl("table", {
+            className: "bi-matrix",
+            attrs: { "aria-label": tr("6x6 IDX daily log-return correlation matrix", "Matriks korelasi return harian 6 saham IDX") },
+            children: [L.createEl("thead", { children: [corrHead] }), corrBody]
+          })
+        ]
+      });
+      panels.push(
+        buildCustomPanel({
+          guideKey: "bi-c4-corr",
+          wide: true,
+          title: tr("6×6 IDX Pairwise Correlation Matrix (Daily Log Returns)", "Matriks Korelasi 6×6 Antar Saham IDX (Return Harian)"),
+          subtitle: tr("Lower off-diagonal correlation unlocks diversification; high banking co-movement limits risk reduction.", "Korelasi lebih rendah membuka peluang diversifikasi; korelasi tinggi antar bank membatasi peredaman risiko."),
+          tag: "Pearson r"
+        }, corrScroll, guides)
       );
 
       const maxWt = tickerRows.reduce(function (m, t) { return Math.max(m, t.weight_pct); }, 10);
       panels.push(
         buildTablePanel({
+          guideKey: "bi-c4-tbl-ticker",
           wide: true,
           title: tr("IDX Blue-Chip Constituent Risk & Capital Split", "Rincian Risiko & Pembagian Modal 6 Saham IDX"),
           subtitle: tr("Combines period performance metrics with live rupiah allocations for ", "Menggabungkan performa saham periode aktif dengan alokasi rupiah untuk ") + activeStrat.short + ".",
@@ -2983,8 +4150,16 @@
           ],
           rows: tickerRows,
           highlightFn: function (r) { return r.weight_pct >= 20; }
-        })
+        }, guides)
       );
+
+      csvExport = {
+        filename: "case4-idx-allocation.csv",
+        headers: ["Ticker", "Period_Return_Pct", "Ann_Vol_Pct", "Max_DD_Pct", "Target_Weight_Pct", "Allocated_IDR"],
+        rows: tickerRows.map(function (t) {
+          return [t.ticker, t.cum_return_pct.toFixed(2), t.ann_vol_pct.toFixed(2), (-t.max_drawdown_pct).toFixed(2), t.weight_pct.toFixed(2), Math.round(t.alloc_idr)];
+        })
+      };
 
       drawFns.push(function () {
         const C = global.PortfolioCharts;
@@ -3043,14 +4218,52 @@
       kpis: kpis,
       panels: panels,
       drawFns: drawFns,
+      csvExport: csvExport,
       insight: insight,
       conclusion: conclusion
     };
   }
 
   /* ------------------------------------------------------------------------ */
-  /* Studio Shell Renderer & Public Mount API                                 */
+  /* Focus Mode Helper & Studio Shell Renderer                                */
   /* ------------------------------------------------------------------------ */
+
+  function syncFocusMode(mountObj, nextFocus, restoreFocus) {
+    if (!mountObj || !mountObj.containerEl) return;
+    mountObj.isFocus = Boolean(nextFocus);
+    if (mountObj.containerEl.classList) {
+      mountObj.containerEl.classList.toggle("is-focus", mountObj.isFocus);
+    }
+    const btn = mountObj.refs && mountObj.refs.focusBtn;
+    if (btn && global.PortfolioLoader) {
+      const L = global.PortfolioLoader;
+      L.clearEl(btn);
+      btn.setAttribute("aria-pressed", mountObj.isFocus ? "true" : "false");
+      btn.appendChild(L.createSvgIcon(mountObj.isFocus ? "minimize" : "maximize"));
+      btn.appendChild(
+        L.createEl("span", {
+          text: mountObj.isFocus
+            ? tKey("case.bi_exit_fullscreen", tr("Exit focus", "Keluar mode fokus"))
+            : tKey("case.bi_fullscreen", tr("Focus mode", "Mode fokus"))
+        })
+      );
+      if (restoreFocus && typeof btn.focus === "function") {
+        btn.focus();
+      }
+    }
+  }
+
+  function bindGlobalFocusEscape() {
+    if (focusKeyHandlerBound || typeof document === "undefined" || typeof document.addEventListener !== "function") {
+      return;
+    }
+    focusKeyHandlerBound = true;
+    document.addEventListener("keydown", function (ev) {
+      if (ev && ev.key === "Escape" && activeMount && activeMount.isFocus) {
+        syncFocusMode(activeMount, false, true);
+      }
+    });
+  }
 
   function renderStudio(mountObj, renderOpts) {
     if (!mountObj || !mountObj.containerEl || !mountObj.cs) return;
@@ -3081,7 +4294,9 @@
     }
     if (!model) return;
 
+    mountObj.csvExport = model.csvExport;
     clearDashboardCharts();
+    cancelAllAnimations();
 
     // Fast in-place canvas refresh (preserves slider drag / keyboard focus seamlessly)
     if (renderOpts && renderOpts.canvasOnly && mountObj.refs && mountObj.refs.mainCanvas) {
@@ -3092,7 +4307,7 @@
       L.clearEl(refs.mainCanvas);
       refs.mainCanvas.appendChild(L.createEl("div", {
         className: "bi-kpi-strip",
-        children: (model.kpis || []).map(buildKpiCard)
+        children: (model.kpis || []).map(function (k) { return buildKpiCard(k, renderOpts); })
       }));
       refs.mainCanvas.appendChild(L.createEl("div", {
         className: "bi-panels-grid",
@@ -3106,8 +4321,64 @@
     }
 
     L.clearEl(containerEl);
+    if (containerEl.classList) {
+      containerEl.classList.toggle("is-focus", Boolean(mountObj.isFocus));
+    }
 
-    // Topbar
+    // Topbar Toolbar buttons: Download CSV, Copy view link, Focus mode, Reset Filters
+    const csvBtn = L.createEl("button", {
+      className: "bi-tool-btn",
+      attrs: { id: "bi-csv-btn", type: "button" },
+      children: [
+        L.createSvgIcon("download"),
+        L.createEl("span", { text: tKey("case.bi_download_csv", tr("Download CSV", "Unduh CSV")) })
+      ]
+    });
+    csvBtn.addEventListener("click", function () {
+      const ok = downloadCsvExport(mountObj.csvExport);
+      showToast(ok
+        ? tr("CSV exported", "File CSV diunduh")
+        : tr("Export unavailable in this environment", "Ekspor tidak tersedia di lingkungan ini"));
+    });
+
+    const copyLinkBtn = L.createEl("button", {
+      className: "bi-tool-btn",
+      attrs: { id: "bi-copy-link-btn", type: "button" },
+      children: [
+        L.createSvgIcon("link"),
+        L.createEl("span", { text: tKey("case.bi_copy_link", tr("Copy view link", "Salin tautan tampilan")) })
+      ]
+    });
+    copyLinkBtn.addEventListener("click", function () {
+      const shareUrl = buildShareUrl(cs, state);
+      const copiedLabel = tKey("case.bi_link_copied", tr("Link copied", "Tautan disalin"));
+      copyTextSafely(shareUrl).then(function () {
+        showToast(copiedLabel);
+      }).catch(function () {
+        showToast(copiedLabel);
+      });
+    });
+
+    const focusBtn = L.createEl("button", {
+      className: "bi-tool-btn",
+      attrs: {
+        id: "bi-focus-btn",
+        type: "button",
+        "aria-pressed": mountObj.isFocus ? "true" : "false"
+      },
+      children: [
+        L.createSvgIcon(mountObj.isFocus ? "minimize" : "maximize"),
+        L.createEl("span", {
+          text: mountObj.isFocus
+            ? tKey("case.bi_exit_fullscreen", tr("Exit focus", "Keluar mode fokus"))
+            : tKey("case.bi_fullscreen", tr("Focus mode", "Mode fokus"))
+        })
+      ]
+    });
+    focusBtn.addEventListener("click", function () {
+      syncFocusMode(mountObj, !mountObj.isFocus, false);
+    });
+
     const resetLabel = (dc.filter_labels && dc.filter_labels.reset) || tKey("case.bi_reset_filter", tr("Reset Filters", "Reset Filter"));
     const resetBtn = L.createEl("button", {
       className: "btn btn-secondary btn-sm bi-reset-btn",
@@ -3128,6 +4399,11 @@
       text: model.scopeText
     });
 
+    const toolbar = L.createEl("div", {
+      className: "bi-toolbar",
+      children: [csvBtn, copyLinkBtn, focusBtn, resetBtn]
+    });
+
     const topbar = L.createEl("div", {
       className: "bi-topbar",
       children: [
@@ -3146,7 +4422,7 @@
         }),
         L.createEl("div", {
           className: "bi-topbar-right",
-          children: [scopePill, resetBtn]
+          children: [scopePill, toolbar]
         })
       ]
     });
@@ -3216,7 +4492,7 @@
     // Main canvas
     const kpiStrip = L.createEl("div", {
       className: "bi-kpi-strip",
-      children: (model.kpis || []).map(buildKpiCard)
+      children: (model.kpis || []).map(function (k) { return buildKpiCard(k, renderOpts); })
     });
     const panelsGrid = L.createEl("div", {
       className: "bi-panels-grid",
@@ -3233,7 +4509,8 @@
       scopePill: scopePill,
       footVal: footVal,
       footSub: footSub,
-      mainCanvas: mainCanvas
+      mainCanvas: mainCanvas,
+      focusBtn: focusBtn
     };
 
     containerEl.appendChild(topbar);
@@ -3243,6 +4520,8 @@
         children: [sidebar, mainCanvas]
       })
     );
+
+    bindGlobalFocusEscape();
 
     // Draw all synchronized Chart.js visualizations
     (model.drawFns || []).forEach(function (fn) {
@@ -3266,12 +4545,14 @@
   function mount(containerEl, activeCase, loc, options) {
     if (!containerEl || !activeCase || !activeCase.dashboard) return null;
     const opts = options || {};
+    const prevFocus = Boolean(activeMount && activeMount.containerEl === containerEl && activeMount.isFocus);
     const state = getOrInitState(activeCase, opts.state);
     activeMount = {
       containerEl: containerEl,
       cs: activeCase,
       loc: loc || {},
-      state: state
+      state: state,
+      isFocus: prevFocus
     };
     renderStudio(activeMount, opts);
     return {
@@ -3284,8 +4565,14 @@
 
   function unmount() {
     clearDashboardCharts();
-    if (activeMount && activeMount.containerEl && global.PortfolioLoader) {
-      global.PortfolioLoader.clearEl(activeMount.containerEl);
+    cancelAllAnimations();
+    if (activeMount && activeMount.containerEl) {
+      if (activeMount.containerEl.classList) {
+        activeMount.containerEl.classList.remove("is-focus");
+      }
+      if (global.PortfolioLoader) {
+        global.PortfolioLoader.clearEl(activeMount.containerEl);
+      }
     }
     activeMount = null;
   }

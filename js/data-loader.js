@@ -104,6 +104,81 @@
     ],
     code: [
       { tag: "path", attrs: { d: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" } }
+    ],
+    users: [
+      { tag: "path", attrs: { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" } },
+      { tag: "circle", attrs: { cx: "9", cy: "7", r: "4" } },
+      { tag: "path", attrs: { d: "M22 21v-2a4 4 0 0 0-3-3.87" } },
+      { tag: "path", attrs: { d: "M16 3.13a4 4 0 0 1 0 7.75" } }
+    ],
+    repeat: [
+      { tag: "path", attrs: { d: "M17 2l4 4-4 4" } },
+      { tag: "path", attrs: { d: "M3 11v-1a4 4 0 0 1 4-4h14" } },
+      { tag: "path", attrs: { d: "M7 22l-4-4 4-4" } },
+      { tag: "path", attrs: { d: "M21 13v1a4 4 0 0 1-4 4H3" } }
+    ],
+    wallet: [
+      { tag: "path", attrs: { d: "M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5" } },
+      { tag: "path", attrs: { d: "M16 12h5v4h-5a2 2 0 0 1 0-4Z" } }
+    ],
+    percent: [
+      { tag: "path", attrs: { d: "M19 5L5 19" } },
+      { tag: "circle", attrs: { cx: "6.5", cy: "6.5", r: "2.5" } },
+      { tag: "circle", attrs: { cx: "17.5", cy: "17.5", r: "2.5" } }
+    ],
+    "trending-up": [
+      { tag: "path", attrs: { d: "M22 7l-8.5 8.5-5-5L2 17" } },
+      { tag: "path", attrs: { d: "M16 7h6v6" } }
+    ],
+    "trending-down": [
+      { tag: "path", attrs: { d: "M22 17l-8.5-8.5-5 5L2 7" } },
+      { tag: "path", attrs: { d: "M16 17h6v-6" } }
+    ],
+    "shield-check": [
+      { tag: "path", attrs: { d: "M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4Z" } },
+      { tag: "path", attrs: { d: "M9 12l2 2 4-4" } }
+    ],
+    gauge: [
+      { tag: "path", attrs: { d: "M12 14l4-4" } },
+      { tag: "path", attrs: { d: "M3.34 19a10 10 0 1 1 17.32 0" } },
+      { tag: "circle", attrs: { cx: "12", cy: "14", r: "1.5" } }
+    ],
+    pie: [
+      { tag: "path", attrs: { d: "M21.21 15.89A10 10 0 1 1 8 2.83" } },
+      { tag: "path", attrs: { d: "M22 12A10 10 0 0 0 12 2v10Z" } }
+    ],
+    grid: [
+      { tag: "rect", attrs: { x: "3", y: "3", width: "7", height: "7", rx: "1" } },
+      { tag: "rect", attrs: { x: "14", y: "3", width: "7", height: "7", rx: "1" } },
+      { tag: "rect", attrs: { x: "3", y: "14", width: "7", height: "7", rx: "1" } },
+      { tag: "rect", attrs: { x: "14", y: "14", width: "7", height: "7", rx: "1" } }
+    ],
+    filter: [
+      { tag: "path", attrs: { d: "M3 4h18l-7 8.5V19l-4 2v-8.5L3 4Z" } }
+    ],
+    link: [
+      { tag: "path", attrs: { d: "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" } },
+      { tag: "path", attrs: { d: "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" } }
+    ],
+    maximize: [
+      { tag: "path", attrs: { d: "M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" } }
+    ],
+    minimize: [
+      { tag: "path", attrs: { d: "M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" } }
+    ],
+    activity: [
+      { tag: "path", attrs: { d: "M22 12h-4l-3 9L9 3l-3 9H2" } }
+    ],
+    coins: [
+      { tag: "circle", attrs: { cx: "8", cy: "8", r: "6" } },
+      { tag: "path", attrs: { d: "M18.09 10.37A6 6 0 1 1 10.34 18" } },
+      { tag: "path", attrs: { d: "M7 6h1v4" } },
+      { tag: "path", attrs: { d: "M16.71 13.88l.7.71-2.82 2.82" } }
+    ],
+    scale: [
+      { tag: "path", attrs: { d: "M12 3v18M5 21h14M3 7h18" } },
+      { tag: "path", attrs: { d: "M6 7L3 14a3 3 0 0 0 6 0L6 7Z" } },
+      { tag: "path", attrs: { d: "M18 7l-3 7a3 3 0 0 0 6 0l-3-7Z" } }
     ]
   };
 
