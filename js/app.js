@@ -68,7 +68,7 @@
       "contact.cv_value": "Download PDF",
       "footer.brand": "Fatkhul Barri · Data Analyst Portfolio",
       "footer.generated": "Updated: ",
-      "footer.creative_mode": "Creative Portfolio (Persona 3 Style) →",
+      "footer.creative_mode": "Creative Portfolio →",
       "idx.load_error_title": "Could not load portfolio data"
     },
     id: {
@@ -135,7 +135,7 @@
       "contact.cv_value": "Unduh PDF",
       "footer.brand": "Fatkhul Barri · Portofolio Data Analyst",
       "footer.generated": "Diperbarui: ",
-      "footer.creative_mode": "Portofolio Kreatif (Gaya Persona 3) →",
+      "footer.creative_mode": "Portofolio Kreatif →",
       "idx.load_error_title": "Data portofolio gagal dimuat"
     }
   };
